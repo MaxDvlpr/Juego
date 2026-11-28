@@ -1,10 +1,23 @@
 extends Label
 
+var _amount: float = 0.0
+
 
 func _ready() -> void:
 	GameState.tacos_changed.connect(_on_tacos_changed)
-	_on_tacos_changed(GameState.tacos)
+	_amount = GameState.tacos
+	_refresh()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh()
 
 
 func _on_tacos_changed(new_amount: float) -> void:
-	text = "Tacos: %d" % int(new_amount)
+	_amount = new_amount
+	_refresh()
+
+
+func _refresh() -> void:
+	text = tr("TACOS_LABEL").format({"amount": int(_amount)})

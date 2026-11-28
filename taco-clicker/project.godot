@@ -32,6 +32,11 @@ window/stretch/scale_mode="integer"
 
 theme/custom="uid://dber2mjthbx3w"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/translations/strings.en.translation", "res://data/translations/strings.es.translation")
+locale/test="en"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
