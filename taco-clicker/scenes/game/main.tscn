@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dymwu52ie646l"]
 
 [ext_resource type="Script" uid="uid://c4qv4gq81eypr" path="res://scripts/ui/taco_button.gd" id="1_oekm8"]
-[ext_resource type="Script" uid="uid://k4rxbxjg2647" path="res://scripts/ui/tacos_label.gd" id="2_yd8kv"]
+[ext_resource type="PackedScene" uid="uid://0210eh31ig6a" path="res://scenes/ui/currency_counter.tscn" id="2_oekm8"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -21,11 +21,13 @@ offset_bottom = 212.0
 color = Color(0.8039216, 0.35686275, 0, 1)
 script = ExtResource("1_oekm8")
 
-[node name="TacosLabel" type="Label" parent="." unique_id=1683379294]
+[node name="CurrencyCounter" parent="." unique_id=2137351887 instance=ExtResource("2_oekm8")]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 23.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_top = 8.0
+offset_right = 20.0
+offset_bottom = 48.0
 grow_horizontal = 2
-horizontal_alignment = 1
-script = ExtResource("2_yd8kv")

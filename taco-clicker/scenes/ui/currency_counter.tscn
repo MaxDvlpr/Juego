@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://0210eh31ig6a"]
+
+[ext_resource type="Script" uid="uid://k4rxbxjg2647" path="res://scripts/ui/tacos_label.gd" id="1_ac00i"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yd8kv"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+
+[node name="CurrencyCounter" type="PanelContainer" unique_id=2137351887]
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_yd8kv")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1912515534]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="ColorRect" parent="Row" unique_id=145716343]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(1, 1, 0, 1)
+
+[node name="TacosLabel" type="Label" parent="Row" unique_id=756534327]
+layout_mode = 2
+script = ExtResource("1_ac00i")
