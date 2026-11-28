@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://dber2mjthbx3w"]
+
+[ext_resource type="FontFile" uid="uid://bs42h55jsl00a" path="res://assets/fonts/Silkscreen-Regular.ttf" id="1_rjgu6"]
+
+[resource]
+default_font = ExtResource("1_rjgu6")
+default_font_size = 16
