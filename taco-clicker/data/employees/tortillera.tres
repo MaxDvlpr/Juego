@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EmployeeData" format=3 uid="uid://swoysi12osk8"]
+
+[ext_resource type="Script" uid="uid://dn2b0hj2iqasx" path="res://scripts/core/employee_data.gd" id="1_52f8g"]
+
+[resource]
+script = ExtResource("1_52f8g")
+id = &"tortillera"
+name_key = "EMPLOYEE_TORTILLERA_NAME"
+metadata/_custom_type_script = "uid://dn2b0hj2iqasx"
