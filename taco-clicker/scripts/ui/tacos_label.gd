@@ -20,4 +20,4 @@ func _on_tacos_changed(new_amount: float) -> void:
 
 
 func _refresh() -> void:
-	text = str(int(_amount))
+	text = NumberFormat.compact(_amount)
