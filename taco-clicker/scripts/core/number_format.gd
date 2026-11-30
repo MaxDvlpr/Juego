@@ -6,7 +6,7 @@ extends RefCounted
 ## rate():    producción por segundo. Decimales bajo 1K (0.1 / 3.75), luego como short().
 
 const SUFFIXES: Array[String] = [
-	"", "K", "M", "B", "T", "Qt", "Qn", "Sx", "Sp", "Oct", "No", "De"
+	"", "K", "M", "B", "T", "Qt", "Qn", "Sx", "Sp", "Oc", "No", "De"
 ]
 const DECIMAL_SEPARATOR: String = "."
 const THOUSANDS_SEPARATOR: String = ","
