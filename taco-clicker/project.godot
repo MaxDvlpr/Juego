@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GameClock="*uid://cvhxyxns7te0j"
 GameState="*uid://2m84wvcf31ff"
 
 [display]

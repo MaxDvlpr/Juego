@@ -16,10 +16,12 @@ var _employee_levels: Dictionary = {}
 
 
 func _ready() -> void:
+	GameClock.game_tick.connect(_on_game_tick)
 	_recalculate_production()
+	set_employee_level(&"tortillera", 25) # PRUEBA TEMPORAL: borrar
 
 
-func _process(delta: float) -> void:
+func _on_game_tick(delta: float) -> void:
 	if tacos_per_second > 0.0:
 		add_tacos(tacos_per_second * delta)
 
