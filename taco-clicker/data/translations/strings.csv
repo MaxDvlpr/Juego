@@ -1,2 +1,11 @@
 keys,es,en
 TACOS_LABEL,Tacos: {amount},Tacos served: {amount}
+SHOP_BUTTON,Tienda,Shop
+TAB_UPGRADES,Mejoras,Upgrades
+TAB_EMPLOYEES,Empleados,Staff
+UPGRADES_EMPTY,Próximamente...,Coming soon...
+EMPLOYEE_DETAIL,Nv. {level} - {tps}/s,Lv. {level} - {tps}/s
+BUY_COST,{cost},{cost}
+MAX_LEVEL,MAX,MAX
+EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
+TPS_LABEL,{rate} tacos/s,{rate} tacos/s

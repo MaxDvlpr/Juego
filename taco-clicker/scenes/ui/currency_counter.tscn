@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://0210eh31ig6a"]
 
 [ext_resource type="Script" uid="uid://k4rxbxjg2647" path="res://scripts/ui/tacos_label.gd" id="1_ac00i"]
+[ext_resource type="Script" uid="uid://dksciq1308gth" path="res://scripts/ui/tps_label.gd" id="2_whbef"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yd8kv"]
 content_margin_left = 6.0
@@ -13,16 +14,27 @@ offset_right = 40.0
 offset_bottom = 40.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_yd8kv")
 
-[node name="Row" type="HBoxContainer" parent="." unique_id=1912515534]
+[node name="Content" type="VBoxContainer" parent="." unique_id=673070035]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Row" type="HBoxContainer" parent="Content" unique_id=1912515534]
 layout_mode = 2
 theme_override_constants/separation = 6
+alignment = 1
 
-[node name="Icon" type="ColorRect" parent="Row" unique_id=145716343]
+[node name="Icon" type="ColorRect" parent="Content/Row" unique_id=145716343]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 size_flags_vertical = 4
 color = Color(1, 1, 0, 1)
 
-[node name="TacosLabel" type="Label" parent="Row" unique_id=756534327]
+[node name="TacosLabel" type="Label" parent="Content/Row" unique_id=756534327]
 layout_mode = 2
+theme_override_font_sizes/font_size = 16
 script = ExtResource("1_ac00i")
+
+[node name="TpsLabel" type="Label" parent="Content" unique_id=1426354412]
+layout_mode = 2
+horizontal_alignment = 1
+script = ExtResource("2_whbef")

@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://dymwu52ie646l"]
 
 [ext_resource type="Script" uid="uid://c4qv4gq81eypr" path="res://scripts/ui/taco_button.gd" id="1_oekm8"]
+[ext_resource type="Script" uid="uid://0lpiptv76cgt" path="res://scripts/ui/main.gd" id="1_uaf1y"]
 [ext_resource type="PackedScene" uid="uid://0210eh31ig6a" path="res://scenes/ui/currency_counter.tscn" id="2_oekm8"]
+[ext_resource type="PackedScene" uid="uid://63pxsjmi0874" path="res://scenes/ui/shop_panel.tscn" id="3_yd8kv"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -10,6 +12,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_uaf1y")
 
 [node name="TacoButton" type="ColorRect" parent="." unique_id=1219969043]
 custom_minimum_size = Vector2(64, 64)
@@ -31,3 +34,32 @@ offset_top = 8.0
 offset_right = 20.0
 offset_bottom = 48.0
 grow_horizontal = 2
+
+[node name="ShopPanel" parent="." unique_id=1166028568 instance=ExtResource("3_yd8kv")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -166.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="ShopButton" type="Button" parent="." unique_id=896702313]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -69.0
+offset_top = -37.0
+offset_right = 69.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "SHOP_BUTTON"

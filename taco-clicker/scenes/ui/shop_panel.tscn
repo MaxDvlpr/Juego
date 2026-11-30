@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://63pxsjmi0874"]
+
+[ext_resource type="Script" uid="uid://qe22k2ps2rfw" path="res://scripts/ui/shop_panel.gd" id="1_3b8rw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uaf1y"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[node name="ShopPanel" type="PanelContainer" unique_id=1166028568]
+custom_minimum_size = Vector2(180, 0)
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_uaf1y")
+script = ExtResource("1_3b8rw")
+
+[node name="Tabs" type="TabContainer" parent="." unique_id=960510539]
+unique_name_in_owner = true
+layout_mode = 2
+current_tab = 0
+
+[node name="Upgrades" type="VBoxContainer" parent="Tabs" unique_id=755319855]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="EmptyLabel" type="Label" parent="Tabs/Upgrades" unique_id=116515190]
+layout_mode = 2
+text = "UPGRADES_EMPTY"
+
+[node name="Employees" type="VBoxContainer" parent="Tabs" unique_id=1377425425]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+metadata/_tab_index = 1

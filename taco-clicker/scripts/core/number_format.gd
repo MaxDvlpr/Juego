@@ -1,21 +1,38 @@
 class_name NumberFormat
 extends RefCounted
 ## Convierte números del juego en texto legible.
-## Menores a 1 millón: completos con separador de miles (1,023 / 890,010).
-## Desde 1 millón: compactos y truncados, sin ceros sobrantes (1M, 1.01M, 4.5B).
+## compact(): contador principal. Completo con separador hasta 1M (890,010), luego 1.01M.
+## short():   espacios pequeños. Abrevia desde 1K (1.5K, 2.35M).
+## rate():    producción por segundo. Decimales bajo 1K (0.1 / 3.75), luego como short().
 
 const SUFFIXES: Array[String] = [
-	"", "K", "M", "B", "T", "Qa", "Qn", "Sx", "Sp", "Oc", "No", "De"
+	"", "K", "M", "B", "T", "Qt", "Qn", "Sx", "Sp", "Oct", "No", "De"
 ]
 const DECIMAL_SEPARATOR: String = "."
 const THOUSANDS_SEPARATOR: String = ","
 const COMPACT_FROM: float = 1000000.0
+const SHORT_FROM: float = 1000.0
 
 
 static func compact(value: float) -> String:
 	if value < COMPACT_FROM:
 		return _group_thousands(int(value))
+	return _abbreviate(value)
 
+
+static func short(value: float) -> String:
+	if value < SHORT_FROM:
+		return str(int(value))
+	return _abbreviate(value)
+
+
+static func rate(value: float) -> String:
+	if value >= SHORT_FROM:
+		return _abbreviate(value)
+	return _with_decimals(floori(value * 100.0 + 0.000000001))
+
+
+static func _abbreviate(value: float) -> String:
 	var tier: int = 0
 	var scaled: float = value
 	while scaled >= 1000.0 and tier < SUFFIXES.size() - 1:
@@ -25,15 +42,17 @@ static func compact(value: float) -> String:
 	if scaled >= 1000.0:
 		return String.num_scientific(value)
 
-	# Truncamos a centésimas (nunca mostramos más de lo que hay).
 	var hundredths: int = mini(floori(scaled * 100.0 + 0.000000001), 99999)
+	return _with_decimals(hundredths) + SUFFIXES[tier]
+
+
+static func _with_decimals(hundredths: int) -> String:
 	var whole: int = floori(hundredths / 100.0)
 	var fraction: int = hundredths - whole * 100
-
 	var text: String = str(whole)
 	if fraction > 0:
 		text += DECIMAL_SEPARATOR + ("%02d" % fraction).rstrip("0")
-	return text + SUFFIXES[tier]
+	return text
 
 
 static func _group_thousands(n: int) -> String:

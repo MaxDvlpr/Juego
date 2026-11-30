@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dcpl7m78yndjo"]
+
+[ext_resource type="Script" uid="uid://c2vg4isggudv" path="res://scripts/ui/employee_row.gd" id="1_0hxqm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rnc0g"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+anti_aliasing = false
+
+[node name="EmployeeRow" type="PanelContainer" unique_id=416113645]
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rnc0g")
+script = ExtResource("1_0hxqm")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1115547620]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="ColorRect" parent="Row" unique_id=1863734721]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.34599873, 0.7323683, 0.5652893, 1)
+
+[node name="Info" type="VBoxContainer" parent="Row" unique_id=545698351]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="Row/Info" unique_id=1411811039]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="DetailLabel" type="Label" parent="Row/Info" unique_id=150409025]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="BuyButton" type="Button" parent="Row" unique_id=996415408]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2

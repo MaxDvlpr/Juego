@@ -6,4 +6,5 @@
 script = ExtResource("1_52f8g")
 id = &"tortillera"
 name_key = "EMPLOYEE_TORTILLERA_NAME"
+max_level = 2
 metadata/_custom_type_script = "uid://dn2b0hj2iqasx"
