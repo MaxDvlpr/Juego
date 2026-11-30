@@ -50,18 +50,3 @@ func _on_day_tick(delta: float) -> void:
 		state = State.SUMMARY
 		state_changed.emit(state)
 		day_finished.emit(day_number)
-
-
-# --- PRUEBA TEMPORAL: borrar este bloque al terminar ---
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_3:
-			day_time = DAY_DURATION - 5.0
-			print("Saltando a 5 s del final del día %d" % day_number)
-		elif event.keycode == KEY_4:
-			next_day()
-			print("next_day() -> día %d, estado %s" % [day_number, State.keys()[state]])
-		elif event.keycode == KEY_5:
-			GameState.set_employee_level(&"tortillera", 25)
-			print("Tortillera a nivel 25")
-# --- FIN PRUEBA TEMPORAL ---
