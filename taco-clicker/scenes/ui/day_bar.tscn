@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://bd1kn5uu3y0xb"]
+
+[ext_resource type="Script" uid="uid://bhmevaphbnrlt" path="res://scripts/ui/day_bar.gd" id="1_gg1k4"]
+
+[node name="DayBar" type="VBoxContainer" unique_id=2140774865]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_gg1k4")
+
+[node name="DayLabel" type="Label" parent="." unique_id=222636561]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Bar" type="Control" parent="." unique_id=2073416880]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 200)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Track" type="ColorRect" parent="Bar" unique_id=1348631763]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = 14.0
+grow_vertical = 2
+color = Color(0.5689727, 0.56897277, 0.56897265, 1)
+
+[node name="Sun" type="ColorRect" parent="Bar" unique_id=1420273431]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 16.0
+color = Color(1, 0.89411765, 0.03137255, 1)
+
+[node name="HourLabel" type="Label" parent="." unique_id=951457393]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
