@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://63pxsjmi0874" path="res://scenes/ui/shop_panel.tscn" id="3_yd8kv"]
 [ext_resource type="PackedScene" uid="uid://bd1kn5uu3y0xb" path="res://scenes/ui/day_bar.tscn" id="6_j7lav"]
 [ext_resource type="Script" uid="uid://dfrkidc3ggpni" path="res://scripts/ui/sign_button.gd" id="7_g38uy"]
+[ext_resource type="PackedScene" uid="uid://crsogsp01fbfm" path="res://scenes/ui/day_summary.tscn" id="8_5v64u"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -105,3 +106,6 @@ focus_mode = 0
 text_overrun_behavior = 3
 clip_text = true
 script = ExtResource("7_g38uy")
+
+[node name="DaySummary" parent="." unique_id=2130830518 instance=ExtResource("8_5v64u")]
+layout_mode = 1

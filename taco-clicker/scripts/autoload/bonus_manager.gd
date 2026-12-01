@@ -3,11 +3,14 @@ extends Node
 ## Solo hay un bono vivo a la vez: el del letrero con el que empezó el día.
 ## Si el día termina con un letrero distinto al de inicio, el bono del letrero nuevo
 ## empieza desde cero.
+## Al terminar cada día emite day_report_ready con los datos del resumen.
 
 enum DayResult { BAD, REGULAR, EXCELLENT }
 
 signal stars_changed(stars: int)
 signal popularity_changed(level: int)
+## report: day, mode, tacos, clicks, result (-1 si no se evaluó), was_reset, bonus.
+signal day_report_ready(report: Dictionary)
 
 ## Multiplicador según el número de estrellas (índice 0 a 5).
 const STAR_MULTIPLIERS: Array[float] = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
@@ -25,6 +28,7 @@ var popularity: int = 0
 ## Letrero al que pertenece el bono vigente (valores de DayCycle.Mode).
 var _bonus_mode: int = DayCycle.Mode.ACTIVE
 var _clicks_today: int = 0
+var _tacos_at_day_start: float = 0.0
 
 
 func _ready() -> void:
@@ -41,26 +45,40 @@ func _on_clicked() -> void:
 
 func _on_day_started(_day_number: int) -> void:
 	_clicks_today = 0
+	_tacos_at_day_start = GameState.tacos_earned_total
 	# Si el letrero cambió entre un día y otro (durante el resumen), el bono nuevo empieza de cero.
 	if DayCycle.day_start_mode != _bonus_mode:
 		_reset_to_mode(DayCycle.day_start_mode)
 	_apply_bonus()
 
 
-func _on_day_finished(_day_number: int) -> void:
+func _on_day_finished(day_number: int) -> void:
+	var result: int = -1
+	var was_reset: bool = false
 	if DayCycle.mode != DayCycle.day_start_mode:
 		# Empezó en un letrero y terminó en otro: el letrero nuevo empieza de cero.
 		_reset_to_mode(DayCycle.mode)
+		was_reset = true
 	elif DayCycle.mode == DayCycle.Mode.IDLE:
 		_set_stars(mini(stars + 1, STAR_MULTIPLIERS.size() - 1))
 	else:
-		match _evaluate_day():
+		result = _evaluate_day()
+		match result:
 			DayResult.EXCELLENT:
 				_set_popularity(mini(popularity + 1, POPULARITY_MULTIPLIERS.size() - 1))
 			DayResult.BAD:
 				_set_popularity(0)
 			# REGULAR: se mantiene.
 	_apply_bonus()
+	day_report_ready.emit({
+		"day": day_number,
+		"mode": DayCycle.mode,
+		"tacos": GameState.tacos_earned_total - _tacos_at_day_start,
+		"clicks": _clicks_today,
+		"result": result,
+		"was_reset": was_reset,
+		"bonus": GameState.get_global_multiplier(),
+	})
 
 
 ## PROVISIONAL: sustituir por el criterio real cuando exista el Rush.

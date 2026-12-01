@@ -3,13 +3,15 @@ extends Node
 signal tacos_changed(new_amount: float)
 signal production_changed(tacos_per_second: float)
 signal employee_level_changed(id: StringName, new_level: int)
-## Se emite en cada clic del jugador (la usarán los bonos y las estadísticas).
+## Se emite en cada clic del jugador (la usan los bonos y las estadísticas).
 signal clicked
 
 const CATALOG: EmployeeCatalog = preload("res://data/employee_catalog.tres")
 const BASE_TACOS_PER_CLICK: float = 1.0
 
 var tacos: float = 0.0
+## Todo lo que se ha ganado en la partida (no baja al comprar).
+var tacos_earned_total: float = 0.0
 var tacos_per_click: float = BASE_TACOS_PER_CLICK
 var tacos_per_second: float = 0.0
 
@@ -38,6 +40,7 @@ func click() -> void:
 
 func add_tacos(amount: float) -> void:
 	tacos += amount
+	tacos_earned_total += amount
 	tacos_changed.emit(tacos)
 
 

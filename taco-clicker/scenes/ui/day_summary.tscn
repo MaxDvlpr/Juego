@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://crsogsp01fbfm"]
+
+[ext_resource type="Script" uid="uid://b5ortyndvycw4" path="res://scripts/ui/day_summary.gd" id="1_581kk"]
+
+[node name="DaySummary" type="Control" unique_id=2130830518]
+z_index = 10
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_581kk")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1946901983]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -49.0
+offset_right = 20.0
+offset_bottom = 49.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Panel" unique_id=1830346551]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Panel/Layout" unique_id=512098786]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="TacosLabel" type="Label" parent="Panel/Layout" unique_id=299431847]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ClicksLabel" type="Label" parent="Panel/Layout" unique_id=1856209681]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="Panel/Layout" unique_id=116636554]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BonusLabel" type="Label" parent="Panel/Layout" unique_id=1784384383]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NoteLabel" type="Label" parent="Panel/Layout" unique_id=1615192478]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="Panel/Layout" unique_id=1334308370]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Toast" type="Label" parent="." unique_id=2042089435]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 70.0
+offset_bottom = 81.0
+grow_horizontal = 2
+horizontal_alignment = 1
