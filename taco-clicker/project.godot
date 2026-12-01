@@ -23,6 +23,7 @@ GameClock="*uid://cvhxyxns7te0j"
 DayCycle="*uid://dnrr3wpo1vfxi"
 GameState="*uid://2m84wvcf31ff"
 BonusManager="*uid://c2ks3qndyj85t"
+DebugTools="*uid://kmgcidehmpb0"
 
 [display]
 

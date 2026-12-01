@@ -1,0 +1,126 @@
+extends Node
+## Herramientas de prueba. Solo existen en ejecuciones de depuración: en una versión
+## exportada este nodo se elimina solo. Usa únicamente funciones públicas del juego.
+
+const HELP: String = """DebugTools activo:
+  1 / 2 / 3  velocidad del juego x1 / x5 / x20 (el día NO se acelera)
+  P          pausa del reloj
+  4          adelantar el día 60 s
+  5          primer empleado a nivel 25
+  6 / 7      +1,000 / +1,000,000 tacos
+  8          simular 150 clics
+  9          terminar el día ahora
+  H          simular un tirón de 3 s (prueba de la protección de fotograma)
+  0          correr autopruebas
+  I          imprimir estado"""
+
+var _failures: int = 0
+
+
+func _ready() -> void:
+	if not OS.is_debug_build():
+		queue_free()
+		return
+	print(HELP)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	match (event as InputEventKey).keycode:
+		KEY_1:
+			_set_time_scale(1.0)
+		KEY_2:
+			_set_time_scale(5.0)
+		KEY_3:
+			_set_time_scale(20.0)
+		KEY_P:
+			GameClock.paused = not GameClock.paused
+			print("paused=%s" % GameClock.paused)
+		KEY_4:
+			GameClock.day_tick.emit(60.0)
+		KEY_5:
+			_give_levels(25)
+		KEY_6:
+			GameState.add_tacos(1000.0)
+		KEY_7:
+			GameState.add_tacos(1000000.0)
+		KEY_8:
+			for i: int in 150:
+				GameState.click()
+		KEY_9:
+			GameClock.day_tick.emit(DayCycle.DAY_DURATION)
+		KEY_H:
+			print("Simulando un tirón de 3 s...")
+			OS.delay_msec(3000)
+		KEY_0:
+			_run_self_tests()
+		KEY_I:
+			_print_state()
+
+
+func _set_time_scale(value: float) -> void:
+	GameClock.time_scale = value
+	print("time_scale=%s" % value)
+
+
+func _give_levels(level: int) -> void:
+	var employees: Array[EmployeeData] = GameState.CATALOG.employees
+	if employees.is_empty():
+		return
+	GameState.set_employee_level(employees[0].id, level)
+	print("%s a nivel %d" % [employees[0].id, level])
+
+
+func _print_state() -> void:
+	print("Día %d %s | modo %s (empezó %s) | estado %s | estrellas %d | popularidad %d | x%s | tps %s | tacos %s" % [
+		DayCycle.day_number, DayCycle.get_clock_text(),
+		DayCycle.Mode.keys()[DayCycle.mode], DayCycle.Mode.keys()[DayCycle.day_start_mode],
+		DayCycle.State.keys()[DayCycle.state], BonusManager.stars, BonusManager.popularity,
+		GameState.get_global_multiplier(), GameState.tacos_per_second,
+		NumberFormat.short(GameState.tacos)])
+
+
+# --- Autopruebas ---
+
+func _run_self_tests() -> void:
+	_failures = 0
+
+	# NumberFormat
+	_expect("compact(0)", NumberFormat.compact(0.0), "0")
+	_expect("compact(890010)", NumberFormat.compact(890010.0), "890,010")
+	_expect("compact(999999.99)", NumberFormat.compact(999999.99), "999,999")
+	_expect("compact(1000000)", NumberFormat.compact(1000000.0), "1M")
+	_expect("compact(1010000)", NumberFormat.compact(1010000.0), "1.01M")
+	_expect("short(999)", NumberFormat.short(999.0), "999")
+	_expect("short(1000)", NumberFormat.short(1000.0), "1K")
+	_expect("short(1500)", NumberFormat.short(1500.0), "1.5K")
+	_expect("short(2350000)", NumberFormat.short(2350000.0), "2.35M")
+	_expect("rate(0.1)", NumberFormat.rate(0.1), "0.1")
+	_expect("rate(3.75)", NumberFormat.rate(3.75), "3.75")
+	_expect("rate(1000)", NumberFormat.rate(1000.0), "1K")
+
+	# EmployeeData (con los valores por defecto del script, sin depender de los .tres)
+	var data := EmployeeData.new()
+	_expect("costo nivel 0", data.cost_for_next_level(0), 15.0)
+	_expect("costo nivel 1", data.cost_for_next_level(1), 18.0)
+	_expect("hitos en 24", data.milestones_reached(24), 0)
+	_expect("hitos en 25", data.milestones_reached(25), 1)
+	_expect("hitos en 100", data.milestones_reached(100), 4)
+	_expect("tps nivel 0", data.tps_at_level(0), 0.0)
+	_expect("tps nivel 10", data.tps_at_level(10), 1.0)
+	_expect("tps nivel 25", data.tps_at_level(25), 3.75)
+	_expect("tps nivel 50", data.tps_at_level(50), 11.25)
+
+	print("Autopruebas: %d fallos" % _failures)
+
+
+func _expect(label: String, actual: Variant, expected: Variant) -> void:
+	var same: bool = false
+	if actual is float and expected is float:
+		same = is_equal_approx(actual, expected)
+	else:
+		same = actual == expected
+	if not same:
+		_failures += 1
+		push_error("FALLO %s: esperaba %s y salió %s" % [label, expected, actual])

@@ -6,6 +6,10 @@ extends Node
 signal game_tick(delta: float)
 signal day_tick(delta: float)
 
+## Un fotograma nunca aporta más que esto (en segundos). Protege contra suspensiones del
+## equipo y tirones largos, que de otro modo regalarían producción de golpe.
+const MAX_FRAME_DELTA: float = 1.0
+
 var time_scale: float = 1.0
 var paused: bool = false
 
@@ -13,5 +17,6 @@ var paused: bool = false
 func _process(delta: float) -> void:
 	if paused:
 		return
+	delta = minf(delta, MAX_FRAME_DELTA)
 	day_tick.emit(delta)
 	game_tick.emit(delta * time_scale)
