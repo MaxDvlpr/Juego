@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 GameClock="*uid://cvhxyxns7te0j"
 DayCycle="*uid://dnrr3wpo1vfxi"
 GameState="*uid://2m84wvcf31ff"
+BonusManager="*uid://c2ks3qndyj85t"
 
 [display]
 

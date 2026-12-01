@@ -3,6 +3,8 @@ extends Node
 signal tacos_changed(new_amount: float)
 signal production_changed(tacos_per_second: float)
 signal employee_level_changed(id: StringName, new_level: int)
+## Se emite en cada clic del jugador (la usarán los bonos y las estadísticas).
+signal clicked
 
 const CATALOG: EmployeeCatalog = preload("res://data/employee_catalog.tres")
 const BASE_TACOS_PER_CLICK: float = 1.0
@@ -13,6 +15,8 @@ var tacos_per_second: float = 0.0
 
 # id del empleado -> nivel actual
 var _employee_levels: Dictionary = {}
+# nombre del bono -> multiplicador (se multiplican entre sí)
+var _bonuses: Dictionary = {}
 
 
 func _ready() -> void:
@@ -29,6 +33,7 @@ func _on_game_tick(delta: float) -> void:
 
 func click() -> void:
 	add_tacos(tacos_per_click)
+	clicked.emit()
 
 
 func add_tacos(amount: float) -> void:
@@ -85,9 +90,29 @@ func set_employee_level(id: StringName, level: int) -> void:
 	employee_level_changed.emit(id, level)
 
 
+## Pone (o reemplaza) un bono de producción identificado por nombre.
+func set_bonus(source: StringName, multiplier: float) -> void:
+	_bonuses[source] = multiplier
+	_recalculate_production()
+
+
+## Quita un bono por completo.
+func remove_bonus(source: StringName) -> void:
+	if _bonuses.erase(source):
+		_recalculate_production()
+
+
+## Producto de todos los bonos activos (1.0 si no hay ninguno).
+func get_global_multiplier() -> float:
+	var result: float = 1.0
+	for multiplier: float in _bonuses.values():
+		result *= multiplier
+	return result
+
+
 func _recalculate_production() -> void:
 	var total: float = 0.0
 	for employee: EmployeeData in CATALOG.employees:
 		total += employee.tps_at_level(get_employee_level(employee.id))
-	tacos_per_second = total
+	tacos_per_second = total * get_global_multiplier()
 	production_changed.emit(tacos_per_second)

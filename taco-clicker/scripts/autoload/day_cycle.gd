@@ -26,11 +26,10 @@ const PHASE_START_HOURS: Array[float] = [8.0, 12.0, 17.0, 19.0]
 var state: State = State.RUNNING
 var phase: Phase = Phase.MORNING
 var mode: Mode = Mode.ACTIVE
+## Letrero con el que empezó la jornada actual. Se compara con `mode` al terminar el día.
+var day_start_mode: Mode = Mode.ACTIVE
 var day_number: int = 1
 var day_time: float = 0.0
-## true si se cambió de modo durante la jornada: ese día no cuenta para rachas.
-## Se reinicia al empezar el día siguiente, después de day_finished.
-var mode_switched_today: bool = false
 
 
 func _ready() -> void:
@@ -71,13 +70,11 @@ func is_production_active() -> bool:
 	return state == State.RUNNING
 
 
-## Cambia el modo (letrero). Si se cambia a mitad de jornada, el día no cuenta para rachas.
+## Cambia el modo (letrero). Qué bono corresponde lo decide BonusManager al terminar el día.
 func set_mode(new_mode: Mode) -> void:
 	if new_mode == mode:
 		return
 	mode = new_mode
-	if state == State.RUNNING:
-		mode_switched_today = true
 	mode_changed.emit(mode)
 	# Si se pasa a idle mientras se ve el resumen, se continúa solo.
 	if mode == Mode.IDLE and state == State.SUMMARY:
@@ -90,7 +87,7 @@ func next_day() -> void:
 		return
 	day_number += 1
 	day_time = 0.0
-	mode_switched_today = false
+	day_start_mode = mode
 	day_time_changed.emit(get_progress())
 	_update_phase()
 	state = State.RUNNING
