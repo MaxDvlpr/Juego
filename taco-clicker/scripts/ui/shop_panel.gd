@@ -1,9 +1,10 @@
 extends PanelContainer
-## Panel de tienda con dos pestañas:
+## Ventana de tienda con dos pestañas:
 ## mejoras del local (ingreso activo) y empleados (ingreso pasivo).
 
 const EMPLOYEE_ROW: PackedScene = preload("res://scenes/ui/employee_row.tscn")
 
+@onready var _title_label: Label = %TitleLabel
 @onready var _tabs: TabContainer = %Tabs
 @onready var _employees: VBoxContainer = %Employees
 
@@ -22,5 +23,6 @@ func _notification(what: int) -> void:
 
 
 func _refresh_titles() -> void:
+	_title_label.text = tr("SHOP_BUTTON")
 	_tabs.set_tab_title(0, tr("TAB_UPGRADES"))
 	_tabs.set_tab_title(1, tr("TAB_EMPLOYEES"))

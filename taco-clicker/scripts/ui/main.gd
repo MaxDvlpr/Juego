@@ -11,3 +11,5 @@ func _ready() -> void:
 
 func _on_shop_button_pressed() -> void:
 	_shop_panel.visible = not _shop_panel.visible
+	if _shop_panel.visible:
+		_shop_panel.move_to_front()

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://63pxsjmi0874"]
 
 [ext_resource type="Script" uid="uid://qe22k2ps2rfw" path="res://scripts/ui/shop_panel.gd" id="1_3b8rw"]
+[ext_resource type="Script" uid="uid://vwvf4x4oemyv" path="res://scripts/ui/window_title_bar.gd" id="2_jr3vq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uaf1y"]
 content_margin_left = 6.0
@@ -15,20 +16,39 @@ offset_bottom = 40.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_uaf1y")
 script = ExtResource("1_3b8rw")
 
-[node name="Tabs" type="TabContainer" parent="." unique_id=960510539]
+[node name="Layout" type="VBoxContainer" parent="." unique_id=2054651284]
+layout_mode = 2
+
+[node name="TitleBar" type="HBoxContainer" parent="Layout" unique_id=1202598324]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_jr3vq")
+
+[node name="TitleLabel" type="Label" parent="Layout/TitleBar" unique_id=2113344863]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseButton" type="Button" parent="Layout/TitleBar" unique_id=1175523926]
+unique_name_in_owner = true
+layout_mode = 2
+offset_transform_enabled = true
+text = "X"
+
+[node name="Tabs" type="TabContainer" parent="Layout" unique_id=960510539]
 unique_name_in_owner = true
 layout_mode = 2
 current_tab = 0
 
-[node name="Upgrades" type="VBoxContainer" parent="Tabs" unique_id=755319855]
+[node name="Upgrades" type="VBoxContainer" parent="Layout/Tabs" unique_id=755319855]
 layout_mode = 2
 metadata/_tab_index = 0
 
-[node name="EmptyLabel" type="Label" parent="Tabs/Upgrades" unique_id=116515190]
+[node name="EmptyLabel" type="Label" parent="Layout/Tabs/Upgrades" unique_id=116515190]
 layout_mode = 2
 text = "UPGRADES_EMPTY"
 
-[node name="Employees" type="VBoxContainer" parent="Tabs" unique_id=1377425425]
+[node name="Employees" type="VBoxContainer" parent="Layout/Tabs" unique_id=1377425425]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
