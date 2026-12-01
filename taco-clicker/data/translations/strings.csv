@@ -9,16 +9,16 @@ BUY_COST,{cost},{cost}
 MAX_LEVEL,MAX,MAX
 EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
 TPS_LABEL,{rate} tacos/s,{rate} tacos/s
-DAY_LABEL, Día {day}, Day {day}
-SIGN_ACTIVE, Abierto, Open
-SIGN_IDLE, Descanso, Resting
-SUMMARY_TITLE, Día {day} terminado, Day {day} finished
-SUMMARY_TACOS, Tacos ganados: {amount}, Tacos earned: {amount}
-SUMMARY_CLICKS, Clics: {count}, Clicks: {count}
-SUMMARY_RESULT_EXCELLENT, Jornada excelente, Excellent shift
-SUMMARY_RESULT_REGULAR, Jornada regular, Average shift
-SUMMARY_RESULT_BAD, Jornada mala, Bad shift
-SUMMARY_BONUS, Bono para mañana: x{bonus}, Bonus for tomorrow: x{bonus}
-SUMMARY_RESET_NOTE, El bono se reinició por cambiar de letrero, The bonus was reset after switching signs
-SUMMARY_NEXT, Siguiente día, Next day
-SUMMARY_TOAST, Día {day} completado: +{amount} tacos, Day {day} complete: +{amount} tacos
+DAY_LABEL,Día {day},Day {day}
+SIGN_ACTIVE,Abierto,Open
+SIGN_IDLE,Descanso,Resting
+SUMMARY_TITLE,Día {day} terminado,Day {day} finished
+SUMMARY_TACOS,Tacos ganados: {amount},Tacos earned: {amount}
+SUMMARY_CLICKS,Clics: {count},Clicks: {count}
+SUMMARY_RESULT_EXCELLENT,Jornada excelente,Excellent shift
+SUMMARY_RESULT_REGULAR,Jornada regular,Average shift
+SUMMARY_RESULT_BAD,Jornada mala,Bad shift
+SUMMARY_BONUS,Bono para mañana: x{bonus},Bonus for tomorrow: x{bonus}
+SUMMARY_RESET_NOTE,Bono reiniciado: cambiaste de letrero,Bonus reset: you switched signs
+SUMMARY_NEXT,Siguiente día,Next day
+SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
