@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://0210eh31ig6a" path="res://scenes/ui/currency_counter.tscn" id="2_oekm8"]
 [ext_resource type="PackedScene" uid="uid://63pxsjmi0874" path="res://scenes/ui/shop_panel.tscn" id="3_yd8kv"]
 [ext_resource type="PackedScene" uid="uid://bd1kn5uu3y0xb" path="res://scenes/ui/day_bar.tscn" id="6_j7lav"]
+[ext_resource type="Script" uid="uid://dfrkidc3ggpni" path="res://scripts/ui/sign_button.gd" id="7_g38uy"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -86,3 +87,19 @@ offset_top = -115.0
 offset_right = 48.0
 offset_bottom = 115.00018
 grow_vertical = 2
+
+[node name="SignButton" type="Button" parent="." unique_id=1044774808]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 16.0
+grow_horizontal = 0
+focus_mode = 0
+text_overrun_behavior = 3
+clip_text = true
+script = ExtResource("7_g38uy")

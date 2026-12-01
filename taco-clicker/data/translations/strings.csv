@@ -10,3 +10,5 @@ MAX_LEVEL,MAX,MAX
 EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
 TPS_LABEL,{rate} tacos/s,{rate} tacos/s
 DAY_LABEL, Día {day}, Day {day}
+SIGN_ACTIVE, Abierto, Open
+SIGN_IDLE, Descanso, Resting

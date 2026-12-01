@@ -5,12 +5,15 @@ extends Node
 enum State { RUNNING, SUMMARY }
 ## El orden debe coincidir con PHASE_START_HOURS.
 enum Phase { MORNING, AFTERNOON, EVENING, NIGHT }
+## ACTIVE = letrero "Abierto"; IDLE = letrero en modo pasivo.
+enum Mode { ACTIVE, IDLE }
 
 signal state_changed(new_state: State)
 signal day_started(day_number: int)
 signal day_finished(day_number: int)
 signal day_time_changed(progress: float)
 signal phase_changed(new_phase: Phase)
+signal mode_changed(new_mode: Mode)
 
 ## Duración de la jornada en segundos (8 minutos).
 const DAY_DURATION: float = 480.0
@@ -22,8 +25,12 @@ const PHASE_START_HOURS: Array[float] = [8.0, 12.0, 17.0, 19.0]
 
 var state: State = State.RUNNING
 var phase: Phase = Phase.MORNING
+var mode: Mode = Mode.ACTIVE
 var day_number: int = 1
 var day_time: float = 0.0
+## true si se cambió de modo durante la jornada: ese día no cuenta para rachas.
+## Se reinicia al empezar el día siguiente, después de day_finished.
+var mode_switched_today: bool = false
 
 
 func _ready() -> void:
@@ -58,17 +65,32 @@ func get_phase() -> Phase:
 	return result
 
 
-## ¿La producción debe correr ahora? (En el paso 4 dependerá también del modo.)
+## ¿La producción debe correr ahora?
+## En modo idle el resumen nunca bloquea (el día siguiente arranca solo).
 func is_production_active() -> bool:
 	return state == State.RUNNING
 
 
-## Se llama desde el botón "Siguiente día" (paso 6).
+## Cambia el modo (letrero). Si se cambia a mitad de jornada, el día no cuenta para rachas.
+func set_mode(new_mode: Mode) -> void:
+	if new_mode == mode:
+		return
+	mode = new_mode
+	if state == State.RUNNING:
+		mode_switched_today = true
+	mode_changed.emit(mode)
+	# Si se pasa a idle mientras se ve el resumen, se continúa solo.
+	if mode == Mode.IDLE and state == State.SUMMARY:
+		next_day()
+
+
+## Se llama desde el botón "Siguiente día" (paso 6) o solo, en modo idle.
 func next_day() -> void:
 	if state != State.SUMMARY:
 		return
 	day_number += 1
 	day_time = 0.0
+	mode_switched_today = false
 	day_time_changed.emit(get_progress())
 	_update_phase()
 	state = State.RUNNING
@@ -86,6 +108,8 @@ func _on_day_tick(delta: float) -> void:
 		state = State.SUMMARY
 		state_changed.emit(state)
 		day_finished.emit(day_number)
+		if mode == Mode.IDLE:
+			next_day()
 
 
 func _update_phase() -> void:
