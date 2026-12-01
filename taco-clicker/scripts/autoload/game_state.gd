@@ -12,17 +12,15 @@ const BASE_TACOS_PER_CLICK: float = 1.0
 var tacos: float = 0.0
 ## Todo lo que se ha ganado en la partida (no baja al comprar).
 var tacos_earned_total: float = 0.0
-var tacos_per_click: float = BASE_TACOS_PER_CLICK
 var tacos_per_second: float = 0.0
 
 # id del empleado -> nivel actual
 var _employee_levels: Dictionary = {}
-# nombre del bono -> multiplicador (se multiplican entre sí)
-var _bonuses: Dictionary = {}
 
 
 func _ready() -> void:
 	GameClock.game_tick.connect(_on_game_tick)
+	Modifiers.stat_changed.connect(_on_stat_changed)
 	_recalculate_production()
 
 
@@ -33,12 +31,25 @@ func _on_game_tick(delta: float) -> void:
 		add_tacos(tacos_per_second * delta)
 
 
+func _on_stat_changed(_stat: StringName) -> void:
+	# Barato (pocos empleados) y ocurre muy de vez en cuando: se recalcula todo.
+	_recalculate_production()
+
+
 func click() -> void:
-	add_tacos(tacos_per_click)
+	add_tacos(get_tacos_per_click())
 	clicked.emit()
 
 
+## Tacos que da un clic ahora mismo (valor base con los modificadores de CLICK).
+func get_tacos_per_click() -> float:
+	return Modifiers.get_value(Modifiers.CLICK, BASE_TACOS_PER_CLICK)
+
+
 func add_tacos(amount: float) -> void:
+	if not is_finite(amount) or amount < 0.0:
+		push_error("add_tacos: cantidad inválida (%s)" % amount)
+		return
 	tacos += amount
 	tacos_earned_total += amount
 	tacos_changed.emit(tacos)
@@ -49,7 +60,7 @@ func can_afford(amount: float) -> bool:
 
 
 func spend_tacos(amount: float) -> bool:
-	if not can_afford(amount):
+	if not is_finite(amount) or amount < 0.0 or not can_afford(amount):
 		return false
 	tacos -= amount
 	tacos_changed.emit(tacos)
@@ -93,29 +104,18 @@ func set_employee_level(id: StringName, level: int) -> void:
 	employee_level_changed.emit(id, level)
 
 
-## Pone (o reemplaza) un bono de producción identificado por nombre.
-func set_bonus(source: StringName, multiplier: float) -> void:
-	_bonuses[source] = multiplier
-	_recalculate_production()
-
-
-## Quita un bono por completo.
-func remove_bonus(source: StringName) -> void:
-	if _bonuses.erase(source):
-		_recalculate_production()
-
-
-## Producto de todos los bonos activos (1.0 si no hay ninguno).
+## Multiplicador de producción global (solo para mostrar o depurar).
 func get_global_multiplier() -> float:
-	var result: float = 1.0
-	for multiplier: float in _bonuses.values():
-		result *= multiplier
-	return result
+	return Modifiers.get_mult(Modifiers.TPS)
 
 
 func _recalculate_production() -> void:
 	var total: float = 0.0
 	for employee: EmployeeData in CATALOG.employees:
-		total += employee.tps_at_level(get_employee_level(employee.id))
-	tacos_per_second = total * get_global_multiplier()
+		var level: int = get_employee_level(employee.id)
+		if level <= 0:
+			continue
+		var base: float = employee.tps_at_level(level)
+		total += Modifiers.get_value(Modifiers.employee_tps_stat(employee.id), base)
+	tacos_per_second = Modifiers.get_value(Modifiers.TPS, total)
 	production_changed.emit(tacos_per_second)

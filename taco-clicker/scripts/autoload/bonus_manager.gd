@@ -3,6 +3,8 @@ extends Node
 ## Solo hay un bono vivo a la vez: el del letrero con el que empezó el día.
 ## Si el día termina con un letrero distinto al de inicio, el bono del letrero nuevo
 ## empieza desde cero.
+## El multiplicador es 1 + nivel * escalón. El escalón base está aquí; las mejoras lo
+## modifican a través de Modifiers (STAR_STEP y POPULARITY_STEP).
 ## Al terminar cada día emite day_report_ready con los datos del resumen.
 
 enum DayResult { BAD, REGULAR, EXCELLENT }
@@ -12,14 +14,15 @@ signal popularity_changed(level: int)
 ## report: day, mode, tacos, clicks, result (-1 si no se evaluó), was_reset, bonus.
 signal day_report_ready(report: Dictionary)
 
-## Multiplicador según el número de estrellas (índice 0 a 5).
-const STAR_MULTIPLIERS: Array[float] = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
-## Multiplicador según el nivel de popularidad (índice 0 a 5).
-const POPULARITY_MULTIPLIERS: Array[float] = [1.0, 1.2, 1.4, 1.6, 1.8, 2.0]
+## Nivel máximo de estrellas y de popularidad.
+const MAX_LEVEL: int = 5
+## Aporte base de cada nivel: 5 estrellas = 1.5x; popularidad al máximo = 2.0x.
+const BASE_STAR_STEP: float = 0.1
+const BASE_POPULARITY_STEP: float = 0.2
 ## PROVISIONAL (hasta el Rush, Hito 5): clics por jornada para cada resultado.
 const CLICKS_EXCELLENT: int = 150
 const CLICKS_REGULAR: int = 50
-## Nombre con el que este sistema registra su bono en GameState.
+## Nombre con el que este sistema registra su modificador en Modifiers.
 const BONUS_ID: StringName = &"restaurant"
 
 var stars: int = 0
@@ -35,7 +38,15 @@ func _ready() -> void:
 	GameState.clicked.connect(_on_clicked)
 	DayCycle.day_started.connect(_on_day_started)
 	DayCycle.day_finished.connect(_on_day_finished)
+	Modifiers.stat_changed.connect(_on_stat_changed)
 	_apply_bonus()
+
+
+## Multiplicador que da el bono vigente (estrellas o popularidad).
+func get_current_multiplier() -> float:
+	if _bonus_mode == DayCycle.Mode.IDLE:
+		return 1.0 + stars * Modifiers.get_value(Modifiers.STAR_STEP, BASE_STAR_STEP)
+	return 1.0 + popularity * Modifiers.get_value(Modifiers.POPULARITY_STEP, BASE_POPULARITY_STEP)
 
 
 func _on_clicked() -> void:
@@ -52,6 +63,12 @@ func _on_day_started(_day_number: int) -> void:
 	_apply_bonus()
 
 
+func _on_stat_changed(stat: StringName) -> void:
+	# Si una mejora cambia el escalón, el bono vigente se recalcula al instante.
+	if stat == Modifiers.STAR_STEP or stat == Modifiers.POPULARITY_STEP:
+		_apply_bonus()
+
+
 func _on_day_finished(day_number: int) -> void:
 	var result: int = -1
 	var was_reset: bool = false
@@ -60,12 +77,12 @@ func _on_day_finished(day_number: int) -> void:
 		_reset_to_mode(DayCycle.mode)
 		was_reset = true
 	elif DayCycle.mode == DayCycle.Mode.IDLE:
-		_set_stars(mini(stars + 1, STAR_MULTIPLIERS.size() - 1))
+		_set_stars(mini(stars + 1, MAX_LEVEL))
 	else:
 		result = _evaluate_day()
 		match result:
 			DayResult.EXCELLENT:
-				_set_popularity(mini(popularity + 1, POPULARITY_MULTIPLIERS.size() - 1))
+				_set_popularity(mini(popularity + 1, MAX_LEVEL))
 			DayResult.BAD:
 				_set_popularity(0)
 			# REGULAR: se mantiene.
@@ -77,7 +94,7 @@ func _on_day_finished(day_number: int) -> void:
 		"clicks": _clicks_today,
 		"result": result,
 		"was_reset": was_reset,
-		"bonus": GameState.get_global_multiplier(),
+		"bonus": get_current_multiplier(),
 	})
 
 
@@ -111,9 +128,6 @@ func _set_popularity(value: int) -> void:
 	popularity_changed.emit(popularity)
 
 
-## Registra en GameState el bono vigente (el del letrero con el que empezó el día).
+## Registra en Modifiers el bono vigente como multiplicador de la producción.
 func _apply_bonus() -> void:
-	if _bonus_mode == DayCycle.Mode.IDLE:
-		GameState.set_bonus(BONUS_ID, STAR_MULTIPLIERS[stars])
-	else:
-		GameState.set_bonus(BONUS_ID, POPULARITY_MULTIPLIERS[popularity])
+	Modifiers.set_modifier(Modifiers.TPS, BONUS_ID, Modifiers.Op.MULT, get_current_multiplier())

@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 
 GameClock="*uid://cvhxyxns7te0j"
 DayCycle="*uid://dnrr3wpo1vfxi"
+Modifiers="*uid://f8s1gyyt4cri"
 GameState="*uid://2m84wvcf31ff"
 BonusManager="*uid://c2ks3qndyj85t"
 DebugTools="*uid://kmgcidehmpb0"

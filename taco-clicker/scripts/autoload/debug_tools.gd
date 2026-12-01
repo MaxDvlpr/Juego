@@ -10,9 +10,16 @@ const HELP: String = """DebugTools activo:
   6 / 7      +1,000 / +1,000,000 tacos
   8          simular 150 clics
   9          terminar el día ahora
+  C          activar/desactivar clic x2
+  T          activar/desactivar producción x2
+  E          activar/desactivar escalón de estrellas +0.1
+  R          activar/desactivar escalón de popularidad +0.1
   H          simular un tirón de 3 s (prueba de la protección de fotograma)
   0          correr autopruebas
   I          imprimir estado"""
+
+## Nombre con el que las pruebas registran sus modificadores.
+const DEBUG_SOURCE: StringName = &"debug"
 
 var _failures: int = 0
 
@@ -50,6 +57,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				GameState.click()
 		KEY_9:
 			GameClock.day_tick.emit(DayCycle.DAY_DURATION)
+		KEY_C:
+			_toggle_modifier("clic x2", Modifiers.CLICK, true, 2.0)
+		KEY_T:
+			_toggle_modifier("producción x2", Modifiers.TPS, true, 2.0)
+		KEY_E:
+			_toggle_modifier("escalón de estrellas +0.1", Modifiers.STAR_STEP, false, 0.1)
+		KEY_R:
+			_toggle_modifier("escalón de popularidad +0.1", Modifiers.POPULARITY_STEP, false, 0.1)
 		KEY_H:
 			print("Simulando un tirón de 3 s...")
 			OS.delay_msec(3000)
@@ -72,12 +87,24 @@ func _give_levels(level: int) -> void:
 	print("%s a nivel %d" % [employees[0].id, level])
 
 
+func _toggle_modifier(label: String, stat: StringName, is_mult: bool, value: float) -> void:
+	if Modifiers.has_modifier(stat, DEBUG_SOURCE):
+		Modifiers.remove_modifier(stat, DEBUG_SOURCE)
+		print("%s: desactivado" % label)
+	else:
+		Modifiers.set_modifier(stat, DEBUG_SOURCE, Modifiers.Op.MULT if is_mult else Modifiers.Op.ADD, value)
+		print("%s: activado" % label)
+	_print_state()
+
+
 func _print_state() -> void:
-	print("Día %d %s | modo %s (empezó %s) | estado %s | estrellas %d | popularidad %d | x%s | tps %s | tacos %s" % [
+	print("Día %d %s | modo %s (empezó %s) | estado %s | estrellas %d | popularidad %d | bono x%s | total x%s | clic %s | tps %s | tacos %s" % [
 		DayCycle.day_number, DayCycle.get_clock_text(),
 		DayCycle.Mode.keys()[DayCycle.mode], DayCycle.Mode.keys()[DayCycle.day_start_mode],
 		DayCycle.State.keys()[DayCycle.state], BonusManager.stars, BonusManager.popularity,
-		GameState.get_global_multiplier(), GameState.tacos_per_second,
+		snappedf(BonusManager.get_current_multiplier(), 0.01),
+		snappedf(GameState.get_global_multiplier(), 0.01),
+		GameState.get_tacos_per_click(), NumberFormat.rate(GameState.tacos_per_second),
 		NumberFormat.short(GameState.tacos)])
 
 
@@ -111,6 +138,24 @@ func _run_self_tests() -> void:
 	_expect("tps nivel 10", data.tps_at_level(10), 1.0)
 	_expect("tps nivel 25", data.tps_at_level(25), 3.75)
 	_expect("tps nivel 50", data.tps_at_level(50), 11.25)
+
+	# Modifiers (con una estadística de prueba que no usa nada del juego)
+	var stat: StringName = &"test_stat"
+	_expect("mods base", Modifiers.get_value(stat, 10.0), 10.0)
+	Modifiers.set_modifier(stat, &"a", Modifiers.Op.ADD, 5.0)
+	_expect("mods suma", Modifiers.get_value(stat, 10.0), 15.0)
+	Modifiers.set_modifier(stat, &"b", Modifiers.Op.MULT, 2.0)
+	_expect("mods multiplicación", Modifiers.get_value(stat, 10.0), 30.0)
+	Modifiers.set_modifier(stat, &"c", Modifiers.Op.ADD, 1.0)
+	_expect("mods suma y multiplicación", Modifiers.get_value(stat, 10.0), 32.0)
+	Modifiers.set_modifier(stat, &"a", Modifiers.Op.ADD, 3.0)
+	_expect("mods reemplazo", Modifiers.get_value(stat, 10.0), 28.0)
+	Modifiers.remove_modifier(stat, &"b")
+	_expect("mods quitar uno", Modifiers.get_value(stat, 10.0), 14.0)
+	Modifiers.remove_source(&"a")
+	Modifiers.remove_source(&"c")
+	_expect("mods todo quitado", Modifiers.get_value(stat, 10.0), 10.0)
+	_expect("stat de empleado", Modifiers.employee_tps_stat(&"tortillera"), &"tps:tortillera")
 
 	print("Autopruebas: %d fallos" % _failures)
 
