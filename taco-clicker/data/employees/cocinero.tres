@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EmployeeData" format=3 uid="uid://btq6l11xe20cx"]
+
+[ext_resource type="Script" uid="uid://dn2b0hj2iqasx" path="res://scripts/core/employee_data.gd" id="1_2bs3r"]
+
+[resource]
+script = ExtResource("1_2bs3r")
+id = &"cocinero"
+name_key = "EMPLOYEE_COCINERO_NAME"
+base_cost = 100.0
+cost_growth = 1.15
+base_tps = 1.0
+max_level = 100
+milestone_every = 25
+milestone_multiplier = 1.5
+unlock_employee_id = &"tortillera"
+unlock_level = 10
+metadata/_custom_type_script = "uid://dn2b0hj2iqasx"

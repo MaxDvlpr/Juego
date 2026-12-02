@@ -29,6 +29,8 @@ func _ready() -> void:
 		queue_free()
 		return
 	print(HELP)
+	for error: String in GameState.CATALOG.validate():
+		push_error("Catálogo de empleados: %s" % error)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,7 +82,7 @@ func _set_time_scale(value: float) -> void:
 
 
 func _give_levels(level: int) -> void:
-	var employees: Array[EmployeeData] = GameState.CATALOG.employees
+	var employees: Array[EmployeeData] = GameState.get_all_employees()
 	if employees.is_empty():
 		return
 	GameState.set_employee_level(employees[0].id, level)
@@ -127,8 +129,10 @@ func _run_self_tests() -> void:
 	_expect("rate(3.75)", NumberFormat.rate(3.75), "3.75")
 	_expect("rate(1000)", NumberFormat.rate(1000.0), "1K")
 
-	# EmployeeData (con los valores por defecto del script, sin depender de los .tres)
-	var data := EmployeeData.new()
+	# EmployeeData: validación y fórmulas
+	_expect("datos vacíos son inválidos", EmployeeData.new().validate().size() > 0, true)
+	var data: EmployeeData = _make_employee(&"test")
+	_expect("datos completos son válidos", data.validate().size(), 0)
 	_expect("costo nivel 0", data.cost_for_next_level(0), 15.0)
 	_expect("costo nivel 1", data.cost_for_next_level(1), 18.0)
 	_expect("hitos en 24", data.milestones_reached(24), 0)
@@ -138,6 +142,30 @@ func _run_self_tests() -> void:
 	_expect("tps nivel 10", data.tps_at_level(10), 1.0)
 	_expect("tps nivel 25", data.tps_at_level(25), 3.75)
 	_expect("tps nivel 50", data.tps_at_level(50), 11.25)
+
+	# EmployeeCatalog: validación
+	var good := EmployeeCatalog.new()
+	good.employees.append(_make_employee(&"a"))
+	good.employees.append(_make_employee(&"b", &"a"))
+	_expect("catálogo válido", good.validate().size(), 0)
+	var duplicated := EmployeeCatalog.new()
+	duplicated.employees.append(_make_employee(&"a"))
+	duplicated.employees.append(_make_employee(&"a"))
+	_expect("id repetido detectado", duplicated.validate().size() > 0, true)
+	var missing := EmployeeCatalog.new()
+	missing.employees.append(_make_employee(&"a"))
+	missing.employees.append(_make_employee(&"b", &"zzz"))
+	_expect("requisito inexistente detectado", missing.validate().size() > 0, true)
+	var cycle := EmployeeCatalog.new()
+	cycle.employees.append(_make_employee(&"a", &"b"))
+	cycle.employees.append(_make_employee(&"b", &"a"))
+	_expect("ciclo detectado", cycle.validate().size() > 0, true)
+
+	# El catálogo real del juego
+	var real_errors: Array[String] = GameState.CATALOG.validate()
+	for error: String in real_errors:
+		push_error("Catálogo de empleados: %s" % error)
+	_expect("catálogo real sin errores", real_errors.size(), 0)
 
 	# Modifiers (con una estadística de prueba que no usa nada del juego)
 	var stat: StringName = &"test_stat"
@@ -158,6 +186,22 @@ func _run_self_tests() -> void:
 	_expect("stat de empleado", Modifiers.employee_tps_stat(&"tortillera"), &"tps:tortillera")
 
 	print("Autopruebas: %d fallos" % _failures)
+
+
+## Empleado de prueba con valores completos (los mismos que usaba la tortillera).
+func _make_employee(employee_id: StringName, requires: StringName = &"") -> EmployeeData:
+	var employee := EmployeeData.new()
+	employee.id = employee_id
+	employee.name_key = "TEST_NAME"
+	employee.base_cost = 15.0
+	employee.cost_growth = 1.15
+	employee.base_tps = 0.1
+	employee.max_level = 100
+	employee.milestone_every = 25
+	employee.milestone_multiplier = 1.5
+	employee.unlock_employee_id = requires
+	employee.unlock_level = 10
+	return employee
 
 
 func _expect(label: String, actual: Variant, expected: Variant) -> void:

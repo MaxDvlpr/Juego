@@ -67,8 +67,14 @@ func spend_tacos(amount: float) -> bool:
 	return true
 
 
+## Todos los empleados del juego, en el orden de la tienda. Cuando haya varios
+## restaurantes, esta función reunirá los de todos.
+func get_all_employees() -> Array[EmployeeData]:
+	return CATALOG.employees
+
+
 func get_employee_data(id: StringName) -> EmployeeData:
-	for employee: EmployeeData in CATALOG.employees:
+	for employee: EmployeeData in get_all_employees():
 		if employee.id == id:
 			return employee
 	return null
@@ -76,6 +82,17 @@ func get_employee_data(id: StringName) -> EmployeeData:
 
 func get_employee_level(id: StringName) -> int:
 	return int(_employee_levels.get(id, 0))
+
+
+## ¿Se cumple el requisito de desbloqueo de este empleado?
+## Los niveles solo suben, así que un empleado desbloqueado no vuelve a bloquearse.
+func is_employee_unlocked(id: StringName) -> bool:
+	var data: EmployeeData = get_employee_data(id)
+	if data == null:
+		return false
+	if data.unlock_employee_id == &"":
+		return true
+	return get_employee_level(data.unlock_employee_id) >= data.unlock_level
 
 
 func get_next_employee_cost(id: StringName) -> float:
@@ -87,7 +104,7 @@ func get_next_employee_cost(id: StringName) -> float:
 
 func buy_employee(id: StringName) -> bool:
 	var data: EmployeeData = get_employee_data(id)
-	if data == null:
+	if data == null or not is_employee_unlocked(id):
 		return false
 	var level: int = get_employee_level(id)
 	if level >= data.max_level:
@@ -111,7 +128,7 @@ func get_global_multiplier() -> float:
 
 func _recalculate_production() -> void:
 	var total: float = 0.0
-	for employee: EmployeeData in CATALOG.employees:
+	for employee: EmployeeData in get_all_employees():
 		var level: int = get_employee_level(employee.id)
 		if level <= 0:
 			continue

@@ -1,7 +1,7 @@
 keys,es,en
 SHOP_BUTTON,Tienda,Shop
 TAB_UPGRADES,Mejoras,Upgrades
-TAB_EMPLOYEES,Empleados,Staff
+TAB_PRODUCTION,Producción,Production
 UPGRADES_EMPTY,Próximamente...,Coming soon...
 EMPLOYEE_DETAIL,Nv. {level} - {tps}/s,Lv. {level} - {tps}/s
 BUY_COST,{cost},{cost}
@@ -21,3 +21,5 @@ SUMMARY_BONUS,Bono para mañana: x{bonus},Bonus for tomorrow: x{bonus}
 SUMMARY_RESET_NOTE,Bono reiniciado: cambiaste de letrero,Bonus reset: you switched signs
 SUMMARY_NEXT,Siguiente día,Next day
 SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
+EMPLOYEE_COCINERO_NAME,Cocinero,Cook
+EMPLOYEE_REQUIRES,Req. {name} Nv {level},Req. {name} Lv {level}

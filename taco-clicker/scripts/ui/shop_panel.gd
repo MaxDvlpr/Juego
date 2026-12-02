@@ -10,7 +10,7 @@ const EMPLOYEE_ROW: PackedScene = preload("res://scenes/ui/employee_row.tscn")
 
 
 func _ready() -> void:
-	for data: EmployeeData in GameState.CATALOG.employees:
+	for data: EmployeeData in GameState.get_all_employees():
 		var row := EMPLOYEE_ROW.instantiate() as EmployeeRow
 		_employees.add_child(row)
 		row.setup(data)
@@ -25,4 +25,4 @@ func _notification(what: int) -> void:
 func _refresh_titles() -> void:
 	_title_label.text = tr("SHOP_BUTTON")
 	_tabs.set_tab_title(0, tr("TAB_UPGRADES"))
-	_tabs.set_tab_title(1, tr("TAB_EMPLOYEES"))
+	_tabs.set_tab_title(1, tr("TAB_PRODUCTION"))

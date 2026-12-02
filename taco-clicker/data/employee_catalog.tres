@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://dn2b0hj2iqasx" path="res://scripts/core/employee_data.gd" id="1_bxig0"]
 [ext_resource type="Script" uid="uid://cbfq4vn58iatd" path="res://scripts/core/employee_catalog.gd" id="2_ds8k5"]
 [ext_resource type="Resource" uid="uid://swoysi12osk8" path="res://data/employees/tortillera.tres" id="2_ns62c"]
+[ext_resource type="Resource" uid="uid://btq6l11xe20cx" path="res://data/employees/cocinero.tres" id="3_ns62c"]
 
 [resource]
 script = ExtResource("2_ds8k5")
-employees = Array[ExtResource("1_bxig0")]([ExtResource("2_ns62c")])
+employees = Array[ExtResource("1_bxig0")]([ExtResource("2_ns62c"), ExtResource("3_ns62c")])
 metadata/_custom_type_script = "uid://cbfq4vn58iatd"
