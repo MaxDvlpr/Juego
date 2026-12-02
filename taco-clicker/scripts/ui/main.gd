@@ -6,12 +6,20 @@ extends Control
 
 func _ready() -> void:
 	_shop_panel.visible = false
-	_shop_button.pressed.connect(_on_shop_button_pressed)
-	# PROVISIONAL: sin tutorial, el día 1 arranca solo. El tutorial (Hito 4) sustituirá esta línea.
+	_shop_button.pressed.connect(_toggle_shop)
+	# PROVISIONAL: sin pantalla de inicio ni tutorial, la partida arranca sola.
+	# La pantalla de inicio (paso 2) y el tutorial sustituirán estas dos líneas.
+	GameFlow.set_state(GameFlow.State.PLAYING)
 	DayCycle.begin_first_day()
 
 
-func _on_shop_button_pressed() -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_shop"):
+		_toggle_shop()
+		get_viewport().set_input_as_handled()
+
+
+func _toggle_shop() -> void:
 	_shop_panel.visible = not _shop_panel.visible
 	if _shop_panel.visible:
 		_shop_panel.move_to_front()

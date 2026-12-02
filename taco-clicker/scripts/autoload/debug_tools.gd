@@ -1,10 +1,12 @@
 extends Node
 ## Herramientas de prueba. Solo existen en ejecuciones de depuración: en una versión
 ## exportada este nodo se elimina solo. Usa únicamente funciones públicas del juego.
+## Sigue activo con el árbol pausado (para poder inspeccionar), pero fuera de PLAYING
+## solo acepta las teclas de KEYS_WHILE_FROZEN.
 
 const HELP: String = """DebugTools activo:
+  Esc        pausa (la maneja GameFlow, no DebugTools)
   1 / 2 / 3  velocidad del juego x1 / x5 / x20 (el día NO se acelera)
-  P          pausa del reloj
   4          adelantar el día 60 s
   5          primer empleado a nivel 25
   6 / 7      +1,000 / +1,000,000 tacos
@@ -16,10 +18,15 @@ const HELP: String = """DebugTools activo:
   R          activar/desactivar escalón de popularidad +0.1
   H          simular un tirón de 3 s (prueba de la protección de fotograma)
   0          correr autopruebas
-  I          imprimir estado"""
+  I          imprimir estado
+  (en pausa, inicio o cinemática solo funcionan 0, I, 1, 2 y 3)"""
 
 ## Nombre con el que las pruebas registran sus modificadores.
 const DEBUG_SOURCE: StringName = &"debug"
+
+## Teclas que funcionan aunque el juego no esté en PLAYING. El resto cambia la partida
+## y solo tiene sentido jugando.
+const KEYS_WHILE_FROZEN: Array[int] = [KEY_0, KEY_1, KEY_2, KEY_3, KEY_I]
 
 var _failures: int = 0
 
@@ -28,6 +35,8 @@ func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
 		return
+	# Sigue recibiendo teclas con el árbol pausado.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	print(HELP)
 	for error: String in GameState.CATALOG.validate():
 		push_error("Catálogo de empleados: %s" % error)
@@ -36,16 +45,16 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	match (event as InputEventKey).keycode:
+	var keycode: Key = (event as InputEventKey).keycode
+	if not GameFlow.is_playing() and keycode not in KEYS_WHILE_FROZEN:
+		return
+	match keycode:
 		KEY_1:
 			_set_time_scale(1.0)
 		KEY_2:
 			_set_time_scale(5.0)
 		KEY_3:
 			_set_time_scale(20.0)
-		KEY_P:
-			GameClock.paused = not GameClock.paused
-			print("paused=%s" % GameClock.paused)
 		KEY_4:
 			GameClock.day_tick.emit(60.0)
 		KEY_5:
@@ -100,7 +109,8 @@ func _toggle_modifier(label: String, stat: StringName, is_mult: bool, value: flo
 
 
 func _print_state() -> void:
-	print("Día %d %s | modo %s (empezó %s) | estado %s | estrellas %d | popularidad %d | bono x%s | total x%s | clic %s | tps %s | tacos %s" % [
+	print("Flujo %s | Día %d %s | modo %s (empezó %s) | estado %s | estrellas %d | popularidad %d | bono x%s | total x%s | clic %s | tps %s | tacos %s" % [
+		GameFlow.State.keys()[GameFlow.state],
 		DayCycle.day_number, DayCycle.get_clock_text(),
 		DayCycle.Mode.keys()[DayCycle.mode], DayCycle.Mode.keys()[DayCycle.day_start_mode],
 		DayCycle.State.keys()[DayCycle.state], BonusManager.stars, BonusManager.popularity,
@@ -184,6 +194,26 @@ func _run_self_tests() -> void:
 	Modifiers.remove_source(&"c")
 	_expect("mods todo quitado", Modifiers.get_value(stat, 10.0), 10.0)
 	_expect("stat de empleado", Modifiers.employee_tps_stat(&"tortillera"), &"tps:tortillera")
+
+	# GameFlow: estados y pausa nativa (se restaura el estado original al terminar)
+	var previous := GameFlow.state
+	GameFlow.set_state(GameFlow.State.PLAYING)
+	_expect("flujo: jugando no pausa el árbol", get_tree().paused, false)
+	GameFlow.toggle_pause()
+	_expect("flujo: toggle desde jugando pasa a pausa", GameFlow.state, GameFlow.State.PAUSED)
+	_expect("flujo: pausa congela el árbol", get_tree().paused, true)
+	GameFlow.toggle_pause()
+	_expect("flujo: toggle desde pausa vuelve a jugar", GameFlow.state, GameFlow.State.PLAYING)
+	_expect("flujo: jugar reanuda el árbol", get_tree().paused, false)
+	GameFlow.set_state(GameFlow.State.TITLE)
+	_expect("flujo: inicio congela el árbol", get_tree().paused, true)
+	GameFlow.toggle_pause()
+	_expect("flujo: no se pausa desde el inicio", GameFlow.state, GameFlow.State.TITLE)
+	GameFlow.set_state(GameFlow.State.CINEMATIC)
+	GameFlow.toggle_pause()
+	_expect("flujo: no se pausa en una cinemática", GameFlow.state, GameFlow.State.CINEMATIC)
+	_expect("flujo: cinemática congela el árbol", get_tree().paused, true)
+	GameFlow.set_state(previous)
 
 	print("Autopruebas: %d fallos" % _failures)
 

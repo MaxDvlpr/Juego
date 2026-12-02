@@ -78,6 +78,7 @@ offset_right = 69.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
+focus_mode = 0
 text = "SHOP_BUTTON"
 
 [node name="DayBar" parent="." unique_id=2140774865 instance=ExtResource("6_j7lav")]
