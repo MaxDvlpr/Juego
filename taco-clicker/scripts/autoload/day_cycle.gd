@@ -2,7 +2,9 @@ extends Node
 ## Máquina de estados del día. Solo lleva la jornada: no sabe nada de pausa,
 ## menús ni cinemáticas (eso lo decidirá GameFlow más adelante).
 
-enum State { RUNNING, SUMMARY }
+## WAITING: antes del día 1. La producción corre, el reloj del día espera.
+## RUNNING: la jornada corre. SUMMARY: la jornada terminó.
+enum State { WAITING, RUNNING, SUMMARY }
 ## El orden debe coincidir con PHASE_START_HOURS.
 enum Phase { MORNING, AFTERNOON, EVENING, NIGHT }
 ## ACTIVE = letrero "Abierto"; IDLE = letrero en modo pasivo.
@@ -23,7 +25,7 @@ const CLOSE_HOUR: float = 20.0
 ## Hora a la que empieza cada fase, en el orden de Phase.
 const PHASE_START_HOURS: Array[float] = [8.0, 12.0, 17.0, 19.0]
 
-var state: State = State.RUNNING
+var state: State = State.WAITING
 var phase: Phase = Phase.MORNING
 var mode: Mode = Mode.ACTIVE
 ## Letrero con el que empezó la jornada actual. Se compara con `mode` al terminar el día.
@@ -64,10 +66,24 @@ func get_phase() -> Phase:
 	return result
 
 
-## ¿La producción debe correr ahora?
+## ¿La producción debe correr ahora? Solo se detiene en el resumen del día.
 ## En modo idle el resumen nunca bloquea (el día siguiente arranca solo).
 func is_production_active() -> bool:
-	return state == State.RUNNING
+	return state != State.SUMMARY
+
+
+## Arranca la primera jornada. Antes de esto el reloj del día espera (estado WAITING).
+func begin_first_day() -> void:
+	if state != State.WAITING:
+		return
+	day_number = 1
+	day_time = 0.0
+	day_start_mode = mode
+	phase = get_phase()
+	day_time_changed.emit(get_progress())
+	state = State.RUNNING
+	state_changed.emit(state)
+	day_started.emit(day_number)
 
 
 ## Cambia el modo (letrero). Qué bono corresponde lo decide BonusManager al terminar el día.
@@ -81,7 +97,7 @@ func set_mode(new_mode: Mode) -> void:
 		next_day()
 
 
-## Se llama desde el botón "Siguiente día" (paso 6) o solo, en modo idle.
+## Se llama desde el botón "Siguiente día" o solo, en modo idle.
 func next_day() -> void:
 	if state != State.SUMMARY:
 		return

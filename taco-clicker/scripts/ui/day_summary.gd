@@ -34,8 +34,8 @@ func _ready() -> void:
 	_next_button.pressed.connect(_on_next_pressed)
 
 
-func _on_report_ready(report: Dictionary) -> void:
-	if report["mode"] == DayCycle.Mode.IDLE:
+func _on_report_ready(report: DayReport) -> void:
+	if report.mode == DayCycle.Mode.IDLE:
 		_show_toast(report)
 	else:
 		_show_panel(report)
@@ -50,25 +50,25 @@ func _on_next_pressed() -> void:
 	DayCycle.next_day()
 
 
-func _show_panel(report: Dictionary) -> void:
-	var result: int = report["result"]
-	_title_label.text = tr("SUMMARY_TITLE").format({"day": report["day"]})
-	_tacos_label.text = tr("SUMMARY_TACOS").format({"amount": _format_tacos(report["tacos"])})
-	_clicks_label.text = tr("SUMMARY_CLICKS").format({"count": report["clicks"]})
-	_result_label.visible = result >= 0
-	if result >= 0:
-		_result_label.text = tr(RESULT_KEYS[result])
-	_bonus_label.text = tr("SUMMARY_BONUS").format({"bonus": _format_bonus(report["bonus"])})
-	_note_label.visible = report["was_reset"]
+func _show_panel(report: DayReport) -> void:
+	var evaluated: bool = report.result != DayReport.NO_RESULT
+	_title_label.text = tr("SUMMARY_TITLE").format({"day": report.day})
+	_tacos_label.text = tr("SUMMARY_TACOS").format({"amount": _format_tacos(report.tacos)})
+	_clicks_label.text = tr("SUMMARY_CLICKS").format({"count": report.clicks})
+	_result_label.visible = evaluated
+	if evaluated:
+		_result_label.text = tr(RESULT_KEYS[report.result])
+	_bonus_label.text = tr("SUMMARY_BONUS").format({"bonus": _format_bonus(report.bonus)})
+	_note_label.visible = report.was_reset
 	_note_label.text = tr("SUMMARY_RESET_NOTE")
 	_next_button.text = tr("SUMMARY_NEXT")
 	_panel.show()
 
 
-func _show_toast(report: Dictionary) -> void:
+func _show_toast(report: DayReport) -> void:
 	_toast.text = tr("SUMMARY_TOAST").format({
-		"day": report["day"],
-		"amount": _format_tacos(report["tacos"]),
+		"day": report.day,
+		"amount": _format_tacos(report.tacos),
 	})
 	_toast.modulate.a = 1.0
 	_toast.show()

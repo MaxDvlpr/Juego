@@ -5,14 +5,13 @@ extends Node
 ## empieza desde cero.
 ## El multiplicador es 1 + nivel * escalón. El escalón base está aquí; las mejoras lo
 ## modifican a través de Modifiers (STAR_STEP y POPULARITY_STEP).
-## Al terminar cada día emite day_report_ready con los datos del resumen.
+## Al terminar cada día emite day_report_ready con un DayReport.
 
 enum DayResult { BAD, REGULAR, EXCELLENT }
 
 signal stars_changed(stars: int)
 signal popularity_changed(level: int)
-## report: day, mode, tacos, clicks, result (-1 si no se evaluó), was_reset, bonus.
-signal day_report_ready(report: Dictionary)
+signal day_report_ready(report: DayReport)
 
 ## Nivel máximo de estrellas y de popularidad.
 const MAX_LEVEL: int = 5
@@ -31,6 +30,7 @@ var popularity: int = 0
 ## Letrero al que pertenece el bono vigente (valores de DayCycle.Mode).
 var _bonus_mode: int = DayCycle.Mode.ACTIVE
 var _clicks_today: int = 0
+## Total de tacos ganados al cierre del día anterior (o al abrir el día 1).
 var _tacos_at_day_start: float = 0.0
 
 
@@ -54,9 +54,13 @@ func _on_clicked() -> void:
 		_clicks_today += 1
 
 
-func _on_day_started(_day_number: int) -> void:
+func _on_day_started(day_number: int) -> void:
 	_clicks_today = 0
-	_tacos_at_day_start = GameState.tacos_earned_total
+	# El día 1 parte de lo ganado hasta ahora (la introducción no cuenta). Desde el día 2,
+	# el contador de tacos arrancó al terminar el día anterior, para no perder lo ganado
+	# durante el resumen.
+	if day_number == 1:
+		_tacos_at_day_start = GameState.tacos_earned_total
 	# Si el letrero cambió entre un día y otro (durante el resumen), el bono nuevo empieza de cero.
 	if DayCycle.day_start_mode != _bonus_mode:
 		_reset_to_mode(DayCycle.day_start_mode)
@@ -70,7 +74,7 @@ func _on_stat_changed(stat: StringName) -> void:
 
 
 func _on_day_finished(day_number: int) -> void:
-	var result: int = -1
+	var result: int = DayReport.NO_RESULT
 	var was_reset: bool = false
 	if DayCycle.mode != DayCycle.day_start_mode:
 		# Empezó en un letrero y terminó en otro: el letrero nuevo empieza de cero.
@@ -87,15 +91,18 @@ func _on_day_finished(day_number: int) -> void:
 				_set_popularity(0)
 			# REGULAR: se mantiene.
 	_apply_bonus()
-	day_report_ready.emit({
-		"day": day_number,
-		"mode": DayCycle.mode,
-		"tacos": GameState.tacos_earned_total - _tacos_at_day_start,
-		"clicks": _clicks_today,
-		"result": result,
-		"was_reset": was_reset,
-		"bonus": get_current_multiplier(),
-	})
+
+	var report := DayReport.new()
+	report.day = day_number
+	report.mode = DayCycle.mode
+	report.tacos = GameState.tacos_earned_total - _tacos_at_day_start
+	report.clicks = _clicks_today
+	report.result = result
+	report.was_reset = was_reset
+	report.bonus = get_current_multiplier()
+	# El día siguiente cuenta desde aquí: lo que se gane con el resumen abierto será suyo.
+	_tacos_at_day_start = GameState.tacos_earned_total
+	day_report_ready.emit(report)
 
 
 ## PROVISIONAL: sustituir por el criterio real cuando exista el Rush.

@@ -7,6 +7,8 @@ extends Control
 func _ready() -> void:
 	_shop_panel.visible = false
 	_shop_button.pressed.connect(_on_shop_button_pressed)
+	# PROVISIONAL: sin tutorial, el día 1 arranca solo. El tutorial (Hito 4) sustituirá esta línea.
+	DayCycle.begin_first_day()
 
 
 func _on_shop_button_pressed() -> void:
