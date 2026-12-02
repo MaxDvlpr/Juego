@@ -10,7 +10,7 @@ content_margin_right = 6.0
 content_margin_bottom = 6.0
 
 [node name="ShopPanel" type="PanelContainer" unique_id=1166028568]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(240, 240)
 offset_right = 40.0
 offset_bottom = 40.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_uaf1y")
@@ -38,19 +38,30 @@ text = "X"
 [node name="Tabs" type="TabContainer" parent="Layout" unique_id=960510539]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 current_tab = 0
 
-[node name="Upgrades" type="VBoxContainer" parent="Layout/Tabs" unique_id=755319855]
+[node name="UpgradesScroll" type="ScrollContainer" parent="Layout/Tabs" unique_id=1711233746]
 layout_mode = 2
+horizontal_scroll_mode = 0
 metadata/_tab_index = 0
 
-[node name="EmptyLabel" type="Label" parent="Layout/Tabs/Upgrades" unique_id=116515190]
+[node name="Upgrades" type="VBoxContainer" parent="Layout/Tabs/UpgradesScroll" unique_id=755319855]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EmptyLabel" type="Label" parent="Layout/Tabs/UpgradesScroll/Upgrades" unique_id=116515190]
 layout_mode = 2
 text = "UPGRADES_EMPTY"
 
-[node name="Employees" type="VBoxContainer" parent="Layout/Tabs" unique_id=1377425425]
-unique_name_in_owner = true
+[node name="EmployeesScroll" type="ScrollContainer" parent="Layout/Tabs" unique_id=1290220462]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 4
+horizontal_scroll_mode = 0
 metadata/_tab_index = 1
+
+[node name="Employees" type="VBoxContainer" parent="Layout/Tabs/EmployeesScroll" unique_id=1377425425]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
