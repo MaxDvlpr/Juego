@@ -22,6 +22,8 @@ func _ready() -> void:
 	GameClock.game_tick.connect(_on_game_tick)
 	Modifiers.stat_changed.connect(_on_stat_changed)
 	_recalculate_production()
+	SaveManager.register_section(&"game_state", self)
+	SaveManager.game_loaded.connect(_on_game_loaded)
 
 
 func _on_game_tick(delta: float) -> void:
@@ -136,3 +138,42 @@ func _recalculate_production() -> void:
 		total += Modifiers.get_value(Modifiers.employee_tps_stat(employee.id), base)
 	tacos_per_second = Modifiers.get_value(Modifiers.TPS, total)
 	production_changed.emit(tacos_per_second)
+
+
+
+# --- Guardado ---
+
+func save_data() -> Dictionary:
+	var levels: Dictionary = {}
+	for id: StringName in _employee_levels:
+		levels[str(id)] = _employee_levels[id]
+	return {
+		"tacos": tacos,
+		"tacos_earned_total": tacos_earned_total,
+		"employee_levels": levels,
+	}
+
+
+## Ficha del hueco. Cada moneda nueva (por ejemplo los Golden Tacos) aporta la suya.
+func save_summary() -> Dictionary:
+	return {"currencies": {"tacos": tacos_earned_total}}
+
+
+func load_data(data: Dictionary) -> void:
+	tacos_earned_total = SaveManager.read_float(data, "tacos_earned_total", 0.0)
+	tacos = SaveManager.read_float(data, "tacos", 0.0, 0.0, tacos_earned_total)
+	_employee_levels.clear()
+	var raw_levels: Variant = data.get("employee_levels", {})
+	var saved_levels: Dictionary = raw_levels if raw_levels is Dictionary else {}
+	# Solo se aceptan empleados que existen en el catálogo, con un nivel dentro de su máximo.
+	for employee: EmployeeData in get_all_employees():
+		var level: int = SaveManager.read_int(saved_levels, str(employee.id), 0, 0, employee.max_level)
+		if level > 0:
+			_employee_levels[employee.id] = level
+
+
+func _on_game_loaded() -> void:
+	_recalculate_production()
+	tacos_changed.emit(tacos)
+	for employee: EmployeeData in get_all_employees():
+		employee_level_changed.emit(employee.id, get_employee_level(employee.id))

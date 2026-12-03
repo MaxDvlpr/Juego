@@ -83,6 +83,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_run_self_tests()
 		KEY_I:
 			_print_state()
+		_:
+			# Teclas añadidas al final del archivo: una función _key_X() por tecla.
+			var method: String = "_key_" + OS.get_keycode_string(keycode)
+			if has_method(method):
+				call(method)
 
 
 func _set_time_scale(value: float) -> void:
@@ -272,3 +277,72 @@ func _test_menus() -> void:
 	_expect("menús: jugando oculta el menú de pausa", pause.visible, false)
 	_expect("menús: jugando oculta la pantalla de inicio", title.visible, false)
 	GameFlow.set_state(previous)
+	
+
+
+
+# --- Teclas y autopruebas del guardado ---
+# G guardar ahora | L cargar el hueco 1 | B borrar el hueco 1 (solo mientras se juega)
+
+func _key_G() -> void:
+	print("Guardar ahora (hueco %d): %s" % [SaveManager.current_slot, SaveManager.save_current()])
+
+
+func _key_L() -> void:
+	print("Cargar hueco 1: %s" % SaveManager.load_slot(SaveManager.PROVISIONAL_SLOT))
+
+
+func _key_B() -> void:
+	SaveManager.delete_slot(SaveManager.PROVISIONAL_SLOT)
+	print("Hueco 1 borrado. Sin partida en curso: no se guarda hasta empezar otra.")
+
+
+func _test_save() -> void:
+	# Lectura con saneo
+	var raw: Dictionary = {"a": 5.5, "b": "texto", "c": -3.0, "d": 1e30}
+	_expect("guardado: float válido", SaveManager.read_float(raw, "a", 1.0), 5.5)
+	_expect("guardado: float de texto usa el valor por defecto", SaveManager.read_float(raw, "b", 1.0), 1.0)
+	_expect("guardado: float negativo se recorta a 0", SaveManager.read_float(raw, "c", 1.0), 0.0)
+	_expect("guardado: float ausente", SaveManager.read_float(raw, "zzz", 7.0), 7.0)
+	_expect("guardado: int recortado al máximo", SaveManager.read_int(raw, "d", 0, 0, 100), 100)
+	_expect("guardado: int de texto usa el valor por defecto", SaveManager.read_int(raw, "b", 4, 0, 100), 4)
+
+	# Cada sistema sanea datos hostiles (y luego se restaura el estado real)
+	var snapshot: Dictionary = SaveManager.build_save()["systems"]
+	var first: EmployeeData = GameState.get_all_employees()[0]
+	GameState.load_data({"tacos": -5, "tacos_earned_total": "x",
+			"employee_levels": {str(first.id): 9999, "fantasma": 3}})
+	_expect("guardado: tacos negativos quedan en 0", GameState.tacos, 0.0)
+	_expect("guardado: nivel recortado al máximo", GameState.get_employee_level(first.id), first.max_level)
+	_expect("guardado: empleado desconocido descartado", GameState.get_employee_level(&"fantasma"), 0)
+	DayCycle.load_data({"state": 77, "day_time": 99999.0, "day_number": -4})
+	_expect("guardado: hora del día recortada", DayCycle.day_time, DayCycle.DAY_DURATION)
+	_expect("guardado: el día mínimo es 1", DayCycle.day_number, 1)
+	BonusManager.load_data({"stars": 99, "popularity": -2})
+	_expect("guardado: estrellas recortadas", BonusManager.stars, BonusManager.MAX_LEVEL)
+	_expect("guardado: popularidad recortada", BonusManager.popularity, 0)
+	SaveManager.apply_systems(snapshot)
+
+	# Ciclo completo con un hueco de prueba (el 99), sin tocar la partida real
+	var previous_slot: int = SaveManager.current_slot
+	var test_slot: int = 99
+	var tacos_before: float = GameState.tacos_earned_total
+	var day_before: int = DayCycle.day_number
+	SaveManager.delete_slot(test_slot)
+	_expect("guardado: crea el archivo", SaveManager.save_slot(test_slot), true)
+	_expect("guardado: el hueco existe", SaveManager.slot_exists(test_slot), true)
+	SaveManager.save_slot(test_slot)  # el segundo guardado deja el primero como respaldo
+	var broken: FileAccess = FileAccess.open(SaveManager.slot_path(test_slot), FileAccess.WRITE)
+	broken.store_string("{ esto no es json")
+	broken.close()
+	_expect("guardado: con el principal roto carga el respaldo", SaveManager.load_slot(test_slot), true)
+	_expect("guardado: conserva los tacos", GameState.tacos_earned_total, tacos_before)
+	_expect("guardado: conserva el día", DayCycle.day_number, day_before)
+	SaveManager.delete_slot(test_slot)
+	var future: FileAccess = FileAccess.open(SaveManager.slot_path(test_slot), FileAccess.WRITE)
+	future.store_string(JSON.stringify({"format_version": SaveManager.FORMAT_VERSION + 1, "systems": {}}))
+	future.close()
+	_expect("guardado: rechaza una versión más nueva", SaveManager.load_slot(test_slot), false)
+	SaveManager.delete_slot(test_slot)
+	_expect("guardado: borrar elimina el hueco", SaveManager.slot_exists(test_slot), false)
+	SaveManager.current_slot = previous_slot

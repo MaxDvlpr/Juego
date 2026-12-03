@@ -33,6 +33,9 @@ var _clicks_today: int = 0
 ## Total de tacos ganados al cierre del día anterior (o al abrir el día 1).
 var _tacos_at_day_start: float = 0.0
 
+## Reporte del último día terminado (se guarda para que el resumen reaparezca al cargar).
+var _last_report: DayReport = null
+
 
 func _ready() -> void:
 	GameState.clicked.connect(_on_clicked)
@@ -40,6 +43,8 @@ func _ready() -> void:
 	DayCycle.day_finished.connect(_on_day_finished)
 	Modifiers.stat_changed.connect(_on_stat_changed)
 	_apply_bonus()
+	SaveManager.register_section(&"bonus", self)
+	SaveManager.game_loaded.connect(_on_game_loaded)
 
 
 ## Multiplicador que da el bono vigente (estrellas o popularidad).
@@ -103,6 +108,7 @@ func _on_day_finished(day_number: int) -> void:
 	# El día siguiente cuenta desde aquí: lo que se gane con el resumen abierto será suyo.
 	_tacos_at_day_start = GameState.tacos_earned_total
 	day_report_ready.emit(report)
+	_last_report = report
 
 
 ## PROVISIONAL: sustituir por el criterio real cuando exista el Rush.
@@ -138,3 +144,40 @@ func _set_popularity(value: int) -> void:
 ## Registra en Modifiers el bono vigente como multiplicador de la producción.
 func _apply_bonus() -> void:
 	Modifiers.set_modifier(Modifiers.TPS, BONUS_ID, Modifiers.Op.MULT, get_current_multiplier())
+
+
+
+# --- Guardado ---
+
+func save_data() -> Dictionary:
+	return {
+		"stars": stars,
+		"popularity": popularity,
+		"bonus_mode": _bonus_mode,
+		"clicks_today": _clicks_today,
+		"tacos_at_day_start": _tacos_at_day_start,
+		"last_report": _last_report.to_dict() if _last_report != null else {},
+	}
+
+
+func load_data(data: Dictionary) -> void:
+	stars = SaveManager.read_int(data, "stars", 0, 0, MAX_LEVEL)
+	popularity = SaveManager.read_int(data, "popularity", 0, 0, MAX_LEVEL)
+	_bonus_mode = SaveManager.read_int(data, "bonus_mode", DayCycle.Mode.ACTIVE, 0, DayCycle.Mode.size() - 1)
+	_clicks_today = SaveManager.read_int(data, "clicks_today", 0)
+	# GameState ya cargó (va antes en Autoloads): este contador nunca supera lo ganado.
+	_tacos_at_day_start = SaveManager.read_float(data, "tacos_at_day_start", 0.0, 0.0, GameState.tacos_earned_total)
+	var raw_report: Variant = data.get("last_report")
+	_last_report = null
+	if raw_report is Dictionary and not (raw_report as Dictionary).is_empty():
+		_last_report = DayReport.new()
+		_last_report.load_from(raw_report)
+
+
+func _on_game_loaded() -> void:
+	_apply_bonus()
+	stars_changed.emit(stars)
+	popularity_changed.emit(popularity)
+	# Si se guardó con el resumen del día abierto, vuelve a mostrarse.
+	if DayCycle.state == DayCycle.State.SUMMARY and _last_report != null:
+		day_report_ready.emit(_last_report)

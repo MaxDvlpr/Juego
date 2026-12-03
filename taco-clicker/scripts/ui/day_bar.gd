@@ -11,6 +11,7 @@ extends VBoxContainer
 func _ready() -> void:
 	DayCycle.day_time_changed.connect(_on_day_time_changed)
 	DayCycle.day_started.connect(_on_day_started)
+	SaveManager.game_loaded.connect(_refresh_day_label)
 	_bar.resized.connect(_refresh_sun)
 	_refresh_day_label()
 	_refresh_sun()

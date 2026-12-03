@@ -36,6 +36,8 @@ var day_time: float = 0.0
 
 func _ready() -> void:
 	GameClock.day_tick.connect(_on_day_tick)
+	SaveManager.register_section(&"day_cycle", self)
+	SaveManager.game_loaded.connect(_on_game_loaded)
 
 
 ## 0.0 al abrir, 1.0 al terminar la jornada.
@@ -131,3 +133,38 @@ func _update_phase() -> void:
 		return
 	phase = new_phase
 	phase_changed.emit(phase)
+
+
+
+# --- Guardado ---
+
+func save_data() -> Dictionary:
+	return {
+		"state": state,
+		"mode": mode,
+		"day_start_mode": day_start_mode,
+		"day_number": day_number,
+		"day_time": day_time,
+	}
+
+
+func save_summary() -> Dictionary:
+	return {"day": day_number}
+
+
+func load_data(data: Dictionary) -> void:
+	state = SaveManager.read_int(data, "state", State.WAITING, 0, State.size() - 1) as State
+	mode = SaveManager.read_int(data, "mode", Mode.ACTIVE, 0, Mode.size() - 1) as Mode
+	day_start_mode = SaveManager.read_int(data, "day_start_mode", Mode.ACTIVE, 0, Mode.size() - 1) as Mode
+	day_number = SaveManager.read_int(data, "day_number", 1, 1)
+	day_time = SaveManager.read_float(data, "day_time", 0.0, 0.0, DAY_DURATION)
+	phase = get_phase()
+
+
+## Al cargar se avisa del estado nuevo con las señales de siempre, para que la barra del
+## día, el fondo y el letrero se pongan al día solos.
+func _on_game_loaded() -> void:
+	day_time_changed.emit(get_progress())
+	phase_changed.emit(phase)
+	mode_changed.emit(mode)
+	state_changed.emit(state)

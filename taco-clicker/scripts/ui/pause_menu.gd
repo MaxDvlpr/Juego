@@ -10,7 +10,7 @@ extends Control
 
 func _ready() -> void:
 	_resume_button.pressed.connect(GameFlow.toggle_pause)
-	_quit_button.pressed.connect(get_tree().quit)
+	_quit_button.pressed.connect(GameFlow.quit_game)
 	# PROVISIONAL: se enciende cuando existan los ajustes (paso 4).
 	_settings_button.disabled = true
 	GameFlow.state_changed.connect(_on_flow_state_changed)

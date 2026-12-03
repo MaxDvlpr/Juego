@@ -48,3 +48,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _apply_pause() -> void:
 	get_tree().paused = state != State.PLAYING
+	
+
+
+## Cierra el juego guardando antes la partida en curso (si la hay y el guardado es automático).
+func quit_game() -> void:
+	SaveManager.save_if_automatic()
+	get_tree().quit()

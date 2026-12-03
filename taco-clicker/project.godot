@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameClock="*uid://cvhxyxns7te0j"
+SaveManager="*uid://qcwhnixp00iq"
 DayCycle="*uid://dnrr3wpo1vfxi"
 Modifiers="*uid://f8s1gyyt4cri"
 GameState="*uid://2m84wvcf31ff"
