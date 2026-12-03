@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://drkc0w68fidjl"]
+
+[ext_resource type="Script" uid="uid://bt2t6s2c7yfy" path="res://scripts/ui/save_indicator.gd" id="1_6y2kr"]
+
+[node name="SaveIndicator" type="Control" unique_id=941758754]
+process_mode = 3
+z_index = 25
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_6y2kr")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=2073671414]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="Box" type="HBoxContainer" parent="Margin" unique_id=207675051]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Icon" type="ColorRect" parent="Margin/Box" unique_id=596400451]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.9490196, 0.69803923, 0.1882353, 1)
+
+[node name="Label" type="Label" parent="Margin/Box" unique_id=1373551687]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SAVE_SAVING"

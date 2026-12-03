@@ -1,3 +1,4 @@
+
 extends Node
 ## Guardado y carga de partidas. No conoce el contenido de cada sistema: cada autoload se
 ## registra con register_section() y aporta save_data() / load_data(data) (y, si quiere,
@@ -10,6 +11,8 @@ signal saved(slot: int)
 signal save_failed(slot: int)
 ## Se emite al terminar de cargar o de empezar una partida: cada sistema refresca lo suyo.
 signal game_loaded
+## Se pidió cerrar la ventana (X). main.gd decide si guardar o preguntar antes de salir.
+signal quit_requested
 
 const FORMAT_VERSION: int = 1
 const SAVE_DIR: String = "user://saves"
@@ -26,9 +29,13 @@ var current_slot: int = 0
 
 var _sections: Dictionary = {}
 var _since_save: float = 0.0
+## Texto del estado en el último guardado de la partida en curso (para detectar cambios).
+var _last_saved_text: String = ""
 
 
 func _ready() -> void:
+	# El cierre de la ventana lo gestiona main.gd (puede preguntar si guardar).
+	get_tree().auto_accept_quit = false
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	# GameFlow y DayCycle se crean después de este autoload: se conectan ya con todo listo.
 	_connect_game_signals.call_deferred()
@@ -44,8 +51,14 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what != NOTIFICATION_WM_CLOSE_REQUEST:
+		return
+	# Sin nadie escuchando, se guarda (si es automático) y se cierra aquí mismo.
+	if quit_requested.get_connections().is_empty():
 		save_if_automatic()
+		get_tree().quit()
+	else:
+		quit_requested.emit()
 
 
 ## Un sistema se da de alta con un nombre único. Debe tener save_data() y load_data(data).
@@ -90,6 +103,7 @@ func apply_systems(systems: Dictionary) -> void:
 		section.call("load_data", saved_data if saved_data is Dictionary else {})
 	_since_save = 0.0
 	game_loaded.emit()
+	_last_saved_text = _systems_text()
 
 
 func save_current() -> bool:
@@ -110,7 +124,8 @@ func save_slot(slot: int) -> bool:
 	var path: String = slot_path(slot)
 	var temp_path: String = path + TEMP_SUFFIX
 	var backup_path: String = path + BACKUP_SUFFIX
-	var text: String = JSON.stringify(build_save(), "\t")
+	var data: Dictionary = build_save()
+	var text: String = JSON.stringify(data, "\t")
 
 	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
 	if file == null:
@@ -128,6 +143,8 @@ func save_slot(slot: int) -> bool:
 	var error: Error = DirAccess.rename_absolute(temp_path, path)
 	if error != OK:
 		return _fail(slot, "no se pudo renombrar %s (error %d)" % [temp_path, error])
+	if slot == current_slot:
+		_last_saved_text = JSON.stringify(data["systems"])
 	saved.emit(slot)
 	return true
 
@@ -249,3 +266,24 @@ func _merge_summary(summary: Dictionary, part: Dictionary) -> void:
 			(summary[key] as Dictionary).merge(value, true)
 		else:
 			summary[key] = value
+
+
+# --- Cambios sin guardar y cierre de la partida ---
+
+## ¿Cambió algo desde el último guardado de la partida en curso?
+func has_unsaved_changes() -> bool:
+	return current_slot != 0 and _systems_text() != _last_saved_text
+
+
+## Solo en guardado manual y con cambios hay que preguntar antes de salir.
+func needs_exit_confirmation() -> bool:
+	return autosave_seconds <= 0.0 and has_unsaved_changes()
+
+
+## Termina la partida en curso: desde aquí no se guarda nada hasta empezar o cargar otra.
+func close_game() -> void:
+	current_slot = 0
+
+
+func _systems_text() -> String:
+	return JSON.stringify(build_save()["systems"])

@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://crsogsp01fbfm" path="res://scenes/ui/day_summary.tscn" id="8_5v64u"]
 [ext_resource type="PackedScene" uid="uid://bpx0t0e6in37d" path="res://scenes/ui/pause_menu.tscn" id="9_mkoeh"]
 [ext_resource type="PackedScene" uid="uid://dc34jsxu2bdke" path="res://scenes/ui/title_screen.tscn" id="10_valbs"]
+[ext_resource type="PackedScene" uid="uid://drkc0w68fidjl" path="res://scenes/ui/save_indicator.tscn" id="11_mogw1"]
+[ext_resource type="PackedScene" uid="uid://nomns8v6f3ii" path="res://scenes/ui/confirm_dialog.tscn" id="12_4c6dq"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -121,4 +123,11 @@ layout_mode = 1
 [node name="TitleScreen" parent="." unique_id=329519272 instance=ExtResource("10_valbs")]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+
+[node name="SaveIndicator" parent="." unique_id=941758754 instance=ExtResource("11_mogw1")]
+layout_mode = 1
+
+[node name="ConfirmDialog" parent="." unique_id=1839830843 instance=ExtResource("12_4c6dq")]
+unique_name_in_owner = true
 layout_mode = 1

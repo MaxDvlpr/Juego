@@ -346,3 +346,43 @@ func _test_save() -> void:
 	SaveManager.delete_slot(test_slot)
 	_expect("guardado: borrar elimina el hueco", SaveManager.slot_exists(test_slot), false)
 	SaveManager.current_slot = previous_slot
+	
+	
+
+# --- Teclas y autopruebas del aviso de guardado y la salida ---
+# M alterna autoguardado/solo manual | F simula un guardado fallido (aviso rojo)
+
+func _key_M() -> void:
+	var manual: bool = SaveManager.autosave_seconds > 0.0
+	SaveManager.autosave_seconds = 0.0 if manual else SaveManager.DEFAULT_AUTOSAVE_SECONDS
+	print("Guardado: %s" % ("solo manual" if manual else "automático cada %d s" % SaveManager.autosave_seconds))
+
+
+func _key_F() -> void:
+	SaveManager.save_failed.emit(SaveManager.current_slot)
+
+
+func _test_unsaved_changes() -> void:
+	var previous_slot: int = SaveManager.current_slot
+	var previous_seconds: float = SaveManager.autosave_seconds
+	var tacos_before: float = GameState.tacos
+	var test_slot: int = 99
+	SaveManager.delete_slot(test_slot)
+	SaveManager.current_slot = test_slot
+	SaveManager.save_current()
+	_expect("cambios: recién guardado no hay cambios", SaveManager.has_unsaved_changes(), false)
+	GameState.tacos += 1.0
+	_expect("cambios: tras ganar tacos hay cambios", SaveManager.has_unsaved_changes(), true)
+	SaveManager.autosave_seconds = 0.0
+	_expect("cambios: en manual con cambios se pregunta", SaveManager.needs_exit_confirmation(), true)
+	SaveManager.save_current()
+	_expect("cambios: guardar quita la pregunta", SaveManager.needs_exit_confirmation(), false)
+	SaveManager.autosave_seconds = 60.0
+	GameState.tacos += 1.0
+	_expect("cambios: en automático no se pregunta", SaveManager.needs_exit_confirmation(), false)
+	SaveManager.close_game()
+	_expect("cambios: sin partida en curso no hay cambios", SaveManager.has_unsaved_changes(), false)
+	SaveManager.delete_slot(test_slot)
+	GameState.tacos = tacos_before
+	SaveManager.current_slot = previous_slot
+	SaveManager.autosave_seconds = previous_seconds

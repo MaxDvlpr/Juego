@@ -30,3 +30,11 @@ MENU_SETTINGS,Ajustes,Settings
 MENU_QUIT,Salir,Quit
 PAUSE_TITLE,Pausa,Paused
 PAUSE_RESUME,Continuar,Resume
+SAVE_SAVING,Guardando...,Saving...
+SAVE_FAILED,No se pudo guardar,Could not save
+PAUSE_SAVE,Guardar,Save
+PAUSE_EXIT,Salir al inicio,Exit to title
+CONFIRM_SAVE_BEFORE_EXIT,¿Guardar antes de salir?,Save before exiting?
+CONFIRM_YES,Sí,Yes
+CONFIRM_NO,No,No
+CONFIRM_CANCEL,Cancelar,Cancel

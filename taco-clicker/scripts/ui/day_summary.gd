@@ -31,6 +31,7 @@ func _ready() -> void:
 	_toast.hide()
 	BonusManager.day_report_ready.connect(_on_report_ready)
 	DayCycle.day_started.connect(_on_day_started)
+	DayCycle.state_changed.connect(_on_day_state_changed)
 	_next_button.pressed.connect(_on_next_pressed)
 
 
@@ -86,3 +87,9 @@ func _format_tacos(amount: float) -> String:
 
 func _format_bonus(bonus: float) -> String:
 	return str(snappedf(bonus, 0.01))
+
+## Al cargar otra partida, el panel de un resumen anterior no debe quedarse abierto.
+## (Si la partida cargada también estaba en el resumen, BonusManager lo vuelve a mostrar.)
+func _on_day_state_changed(new_state: DayCycle.State) -> void:
+	if new_state != DayCycle.State.SUMMARY:
+		_panel.hide()
