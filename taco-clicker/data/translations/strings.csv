@@ -23,3 +23,10 @@ SUMMARY_NEXT,Siguiente día,Next day
 SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
 EMPLOYEE_COCINERO_NAME,Cocinero,Cook
 EMPLOYEE_REQUIRES,Req. {name} Nv {level},Req. {name} Lv {level}
+GAME_TITLE,Taco Clicker,Taco Clicker
+MENU_NEW_GAME,Nueva partida,New game
+MENU_CONTINUE,Continuar,Continue
+MENU_SETTINGS,Ajustes,Settings
+MENU_QUIT,Salir,Quit
+PAUSE_TITLE,Pausa,Paused
+PAUSE_RESUME,Continuar,Resume

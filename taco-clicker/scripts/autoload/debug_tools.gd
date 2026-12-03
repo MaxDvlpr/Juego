@@ -215,6 +215,12 @@ func _run_self_tests() -> void:
 	_expect("flujo: cinemática congela el árbol", get_tree().paused, true)
 	GameFlow.set_state(previous)
 
+	# Cada función _test_* añadida al final del archivo se ejecuta aquí.
+	for method: Dictionary in get_method_list():
+		var method_name: String = method["name"]
+		if method_name.begins_with("_test_"):
+			call(method_name)
+
 	print("Autopruebas: %d fallos" % _failures)
 
 
@@ -243,3 +249,26 @@ func _expect(label: String, actual: Variant, expected: Variant) -> void:
 	if not same:
 		_failures += 1
 		push_error("FALLO %s: esperaba %s y salió %s" % [label, expected, actual])
+		
+
+
+
+func _test_menus() -> void:
+	var scene: Node = get_tree().current_scene
+	var title := scene.get_node_or_null("%TitleScreen") as Control
+	var pause := scene.get_node_or_null("%PauseMenu") as Control
+	if title == null or pause == null:
+		_failures += 1
+		push_error("FALLO menús: no se encuentran TitleScreen o PauseMenu (¿Access as Unique Name?)")
+		return
+	var previous := GameFlow.state
+	GameFlow.set_state(GameFlow.State.TITLE)
+	_expect("menús: inicio muestra la pantalla de inicio", title.visible, true)
+	_expect("menús: inicio oculta la pausa", pause.visible, false)
+	GameFlow.set_state(GameFlow.State.PAUSED)
+	_expect("menús: pausa muestra el menú de pausa", pause.visible, true)
+	_expect("menús: pausa oculta la pantalla de inicio", title.visible, false)
+	GameFlow.set_state(GameFlow.State.PLAYING)
+	_expect("menús: jugando oculta el menú de pausa", pause.visible, false)
+	_expect("menús: jugando oculta la pantalla de inicio", title.visible, false)
+	GameFlow.set_state(previous)

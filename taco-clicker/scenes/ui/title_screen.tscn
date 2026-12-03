@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://dc34jsxu2bdke"]
+
+[ext_resource type="Script" uid="uid://2buatloaywud" path="res://scripts/ui/title_screen.gd" id="1_eb34j"]
+
+[node name="TitleScreen" type="Control" unique_id=329519272]
+process_mode = 3
+z_index = 20
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_eb34j")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1403176926]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14901961, 0.09019608, 0.050980393, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=440129787]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Center" unique_id=2096090564]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GameTitleLabel" type="Label" parent="Center/Layout" unique_id=1764050357]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "GAME_TITLE"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/Layout" unique_id=1461015828]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="NewGameButton" type="Button" parent="Center/Layout" unique_id=54851265]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 20)
+layout_mode = 2
+focus_mode = 0
+text = "MENU_NEW_GAME"
+
+[node name="ContinueButton" type="Button" parent="Center/Layout" unique_id=116719290]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 20)
+layout_mode = 2
+focus_mode = 0
+text = "MENU_CONTINUE"
+
+[node name="SettingsButton" type="Button" parent="Center/Layout" unique_id=477191668]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 20)
+layout_mode = 2
+focus_mode = 0
+text = "MENU_SETTINGS"
+
+[node name="QuitButton" type="Button" parent="Center/Layout" unique_id=1980359839]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 20)
+layout_mode = 2
+focus_mode = 0
+text = "MENU_QUIT"
