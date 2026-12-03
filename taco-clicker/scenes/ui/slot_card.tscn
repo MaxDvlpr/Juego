@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://cpg7k77ttpube"]
+
+[ext_resource type="Script" uid="uid://dqoc4xe70owbd" path="res://scripts/ui/slot_card.gd" id="1_5w2ak"]
+
+[node name="SlotCard" type="PanelContainer" unique_id=801798336]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_5w2ak")
+
+[node name="Row" type="HBoxContainer" parent="." unique_id=1175263684]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Info" type="VBoxContainer" parent="Row" unique_id=1253375214]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="NameLabel" type="Label" parent="Row/Info" unique_id=2088303794]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="InfoLabel" type="Label" parent="Row/Info" unique_id=429810824]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DateLabel" type="Label" parent="Row/Info" unique_id=1124699217]
+unique_name_in_owner = true
+modulate = Color(0.73333335, 0.73333335, 0.73333335, 1)
+layout_mode = 2
+
+[node name="PrimaryButton" type="Button" parent="Row" unique_id=1942908152]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="DeleteButton" type="Button" parent="Row" unique_id=711302173]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 20)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+text = "SLOT_DELETE"

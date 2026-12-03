@@ -20,9 +20,9 @@ func _ready() -> void:
 	_cancel_button.pressed.connect(_answer.bind(Choice.CANCEL))
 
 
-## Muestra la pregunta. `message_key` es una clave de traducción.
-func ask(message_key: String, allow_cancel: bool = true) -> void:
-	_message_label.text = tr(message_key)
+## Muestra la pregunta. `message_key` es una clave de traducción; `values` rellena sus {marcas}.
+func ask(message_key: String, allow_cancel: bool = true, values: Dictionary = {}) -> void:
+	_message_label.text = tr(message_key).format(values)
 	_cancel_button.visible = allow_cancel
 	show()
 

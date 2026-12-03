@@ -1,20 +1,28 @@
 extends Control
 
+## Qué pregunta está abierta en el diálogo de confirmación.
+enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT }
+
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
 @onready var _title_screen: TitleScreen = %TitleScreen
+@onready var _slots_screen: SlotsScreen = %SlotsScreen
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _confirm_dialog: ConfirmDialog = %ConfirmDialog
 
-## true si la pregunta de guardar viene de cerrar el juego; false si viene de salir al inicio.
-var _exiting_app: bool = false
+var _question: Question = Question.EXIT_TO_TITLE
+## Hueco al que se refiere la pregunta de borrar.
+var _pending_slot: int = 0
 
 
 func _ready() -> void:
 	_shop_panel.visible = false
 	_shop_button.pressed.connect(_toggle_shop)
-	_title_screen.new_game_requested.connect(_on_new_game_requested)
 	_title_screen.continue_requested.connect(_on_continue_requested)
+	_title_screen.slots_requested.connect(_slots_screen.open)
+	_slots_screen.load_requested.connect(_load_and_play)
+	_slots_screen.create_requested.connect(_on_create_requested)
+	_slots_screen.delete_requested.connect(_on_delete_requested)
 	_pause_menu.exit_requested.connect(_request_exit.bind(false))
 	_confirm_dialog.answered.connect(_on_confirm_answered)
 	SaveManager.quit_requested.connect(_on_window_close_requested)
@@ -30,20 +38,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _on_new_game_requested() -> void:
-	SaveManager.new_game(SaveManager.PROVISIONAL_SLOT)
+func _on_continue_requested() -> void:
+	_load_and_play(SaveManager.get_latest_slot())
+
+
+func _load_and_play(slot: int) -> void:
+	if slot == 0 or not SaveManager.load_slot(slot):
+		return
+	_slots_screen.close()
+	GameFlow.set_state(GameFlow.State.PLAYING)
+	# Solo hace algo si la partida se guardó antes de que empezara el día 1.
+	DayCycle.begin_first_day()
+
+
+func _on_create_requested(slot: int) -> void:
+	SaveManager.new_game(slot)
+	_slots_screen.close()
 	GameFlow.set_state(GameFlow.State.PLAYING)
 	# PROVISIONAL: sin tutorial, el día 1 arranca solo al empezar la partida.
 	# El tutorial (paso 6) sustituirá esta línea.
 	DayCycle.begin_first_day()
 
 
-func _on_continue_requested() -> void:
-	if not SaveManager.load_slot(SaveManager.PROVISIONAL_SLOT):
-		return
-	GameFlow.set_state(GameFlow.State.PLAYING)
-	# Solo hace algo si la partida se guardó antes de que empezara el día 1.
-	DayCycle.begin_first_day()
+func _on_delete_requested(slot: int) -> void:
+	_question = Question.DELETE_SLOT
+	_pending_slot = slot
+	_confirm_dialog.ask("CONFIRM_DELETE_SLOT", false, {"slot": slot})
 
 
 ## Cerrar la ventana (X). Si hay que preguntar, antes se congela la partida.
@@ -56,18 +76,23 @@ func _on_window_close_requested() -> void:
 ## Punto único de salida: del menú de pausa (al inicio) o de la X de la ventana (cerrar).
 func _request_exit(exit_app: bool) -> void:
 	if SaveManager.needs_exit_confirmation():
-		_exiting_app = exit_app
+		_question = Question.EXIT_APP if exit_app else Question.EXIT_TO_TITLE
 		_confirm_dialog.ask("CONFIRM_SAVE_BEFORE_EXIT")
 	else:
 		_finish_exit(exit_app, SaveManager.has_unsaved_changes())
 
 
 func _on_confirm_answered(choice: ConfirmDialog.Choice) -> void:
+	if _question == Question.DELETE_SLOT:
+		if choice == ConfirmDialog.Choice.YES:
+			SaveManager.delete_slot(_pending_slot)
+		return
+	var exit_app: bool = _question == Question.EXIT_APP
 	match choice:
 		ConfirmDialog.Choice.YES:
-			_finish_exit(_exiting_app, true)
+			_finish_exit(exit_app, true)
 		ConfirmDialog.Choice.NO:
-			_finish_exit(_exiting_app, false)
+			_finish_exit(exit_app, false)
 		# CANCEL: no pasa nada, se queda donde estaba.
 
 

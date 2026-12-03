@@ -38,3 +38,15 @@ CONFIRM_SAVE_BEFORE_EXIT,¿Guardar antes de salir?,Save before exiting?
 CONFIRM_YES,Sí,Yes
 CONFIRM_NO,No,No
 CONFIRM_CANCEL,Cancelar,Cancel
+MENU_SLOTS,Partidas,Games
+MENU_BACK,Volver,Back
+SLOTS_TITLE,Partidas,Saved games
+SLOT_NAME,Partida {slot},Game {slot}
+SLOT_EMPTY,Vacía,Empty
+SLOT_UNREADABLE,No se puede leer,Cannot be read
+SLOT_DAY,Día {day},Day {day}
+SLOT_LOAD,Cargar,Load
+SLOT_CREATE,Crear,New
+SLOT_DELETE,Borrar,Delete
+CURRENCY_TACOS,tacos,tacos
+CONFIRM_DELETE_SLOT,¿Borrar la partida {slot}? No se puede deshacer.,Delete game {slot}? This cannot be undone.

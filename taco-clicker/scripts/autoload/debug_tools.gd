@@ -289,11 +289,11 @@ func _key_G() -> void:
 
 
 func _key_L() -> void:
-	print("Cargar hueco 1: %s" % SaveManager.load_slot(SaveManager.PROVISIONAL_SLOT))
+	print("Cargar hueco 1: %s" % SaveManager.load_slot(SaveManager.DEBUG_SLOT))
 
 
 func _key_B() -> void:
-	SaveManager.delete_slot(SaveManager.PROVISIONAL_SLOT)
+	SaveManager.delete_slot(SaveManager.DEBUG_SLOT)
 	print("Hueco 1 borrado. Sin partida en curso: no se guarda hasta empezar otra.")
 
 
@@ -386,3 +386,26 @@ func _test_unsaved_changes() -> void:
 	GameState.tacos = tacos_before
 	SaveManager.current_slot = previous_slot
 	SaveManager.autosave_seconds = previous_seconds
+
+
+
+func _test_slots() -> void:
+	var test_slot: int = 99
+	SaveManager.delete_slot(test_slot)
+	_expect("partidas: hueco vacío no tiene ficha", SaveManager.get_slot_info(test_slot).is_empty(), true)
+	SaveManager.save_slot(test_slot)
+	var info: Dictionary = SaveManager.get_slot_info(test_slot)
+	_expect("partidas: ficha válida", info.get("valid", false), true)
+	_expect("partidas: ficha con el día", info.get("day", -1), DayCycle.day_number)
+	_expect("partidas: ficha con tacos", info["currencies"].has("tacos"), true)
+	_expect("partidas: ficha con fecha", info.get("saved_at", 0) > 0, true)
+	SaveManager.delete_slot(test_slot)
+	var broken: FileAccess = FileAccess.open(SaveManager.slot_path(test_slot), FileAccess.WRITE)
+	broken.store_string("{ roto")
+	broken.close()
+	_expect("partidas: hueco dañado se marca ilegible", SaveManager.get_slot_info(test_slot).get("valid", true), false)
+	SaveManager.delete_slot(test_slot)
+	# Las monedas se mezclan por dentro: cada moneda nueva aporta la suya.
+	var summary: Dictionary = {"currencies": {"tacos": 1.0}}
+	SaveManager._merge_summary(summary, {"currencies": {"golden_tacos": 2.0}})
+	_expect("partidas: las monedas se mezclan", summary["currencies"].size(), 2)

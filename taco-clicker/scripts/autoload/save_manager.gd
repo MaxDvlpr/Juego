@@ -13,13 +13,17 @@ signal save_failed(slot: int)
 signal game_loaded
 ## Se pidió cerrar la ventana (X). main.gd decide si guardar o preguntar antes de salir.
 signal quit_requested
+## Cambió algún hueco (se guardó o se borró): las listas visibles se actualizan.
+signal slots_changed
 
 const FORMAT_VERSION: int = 1
 const SAVE_DIR: String = "user://saves"
 const BACKUP_SUFFIX: String = ".bak"
 const TEMP_SUFFIX: String = ".tmp"
-## PROVISIONAL (hasta el gestor de partidas, fase 3C): el juego usa solo este hueco.
-const PROVISIONAL_SLOT: int = 1
+## Cantidad de huecos de partida (los muestra la pantalla Partidas).
+const SLOT_COUNT: int = 3
+## Hueco que usan las teclas de depuración L y B de DebugTools.
+const DEBUG_SLOT: int = 1
 const DEFAULT_AUTOSAVE_SECONDS: float = 60.0
 
 ## Segundos entre autoguardados. 0 = solo guardado manual (lo cambiarán los Ajustes).
@@ -145,6 +149,7 @@ func save_slot(slot: int) -> bool:
 		return _fail(slot, "no se pudo renombrar %s (error %d)" % [temp_path, error])
 	if slot == current_slot:
 		_last_saved_text = JSON.stringify(data["systems"])
+	slots_changed.emit()
 	saved.emit(slot)
 	return true
 
@@ -156,6 +161,7 @@ func delete_slot(slot: int) -> void:
 			DirAccess.remove_absolute(file_path)
 	if current_slot == slot:
 		current_slot = 0
+	slots_changed.emit()
 
 
 ## Todo lo que va al archivo: cabecera, ficha del hueco (summary) y una sección por sistema.
@@ -226,16 +232,18 @@ func _fail(slot: int, reason: String) -> bool:
 
 
 ## Datos válidos del hueco: el principal y, si está dañado, el respaldo. {} si no hay.
-func _read_slot(slot: int) -> Dictionary:
+## Con `quiet` no se escriben avisos (la lista de partidas lee todos los huecos).
+func _read_slot(slot: int, quiet: bool = false) -> Dictionary:
 	var path: String = slot_path(slot)
 	for file_path: String in [path, path + BACKUP_SUFFIX]:
 		var data: Dictionary = _read_file(file_path)
 		if not _is_valid(data):
-			if FileAccess.file_exists(file_path):
+			if FileAccess.file_exists(file_path) and not quiet:
 				push_warning("SaveManager: %s está dañado; se prueba el respaldo" % file_path)
 			continue
 		if int(data["format_version"]) > FORMAT_VERSION:
-			push_error("SaveManager: %s es de una versión más nueva del juego" % file_path)
+			if not quiet:
+				push_error("SaveManager: %s es de una versión más nueva del juego" % file_path)
 			return {}
 		return data
 	return {}
@@ -287,3 +295,43 @@ func close_game() -> void:
 
 func _systems_text() -> String:
 	return JSON.stringify(build_save()["systems"])
+
+
+# --- Lista de partidas ---
+
+## Ficha de un hueco para la pantalla Partidas. {} si está vacío; {"valid": false} si
+## existe pero no se puede leer; si no: {valid, saved_at, day, currencies}.
+func get_slot_info(slot: int) -> Dictionary:
+	if not slot_exists(slot):
+		return {}
+	var data: Dictionary = _read_slot(slot, true)
+	if data.is_empty():
+		return {"valid": false}
+	var raw_summary: Variant = data.get("summary", {})
+	var summary: Dictionary = raw_summary if raw_summary is Dictionary else {}
+	var currencies: Dictionary = {}
+	var raw_currencies: Variant = summary.get("currencies", {})
+	if raw_currencies is Dictionary:
+		var saved_currencies: Dictionary = raw_currencies
+		for currency: String in saved_currencies:
+			currencies[currency] = read_float(saved_currencies, currency, 0.0)
+	return {
+		"valid": true,
+		"saved_at": read_int(data, "saved_at", 0, 0, 9999999999),
+		"day": read_int(summary, "day", 1, 1),
+		"currencies": currencies,
+	}
+
+
+## Hueco legible guardado más recientemente (para "Continuar"). 0 si no hay ninguno.
+func get_latest_slot() -> int:
+	var best_slot: int = 0
+	var best_time: int = -1
+	for slot: int in range(1, SLOT_COUNT + 1):
+		var info: Dictionary = get_slot_info(slot)
+		if info.get("valid", false) != true:
+			continue
+		if int(info["saved_at"]) > best_time:
+			best_time = int(info["saved_at"])
+			best_slot = slot
+	return best_slot
