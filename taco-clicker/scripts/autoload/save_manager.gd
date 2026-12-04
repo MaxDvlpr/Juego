@@ -309,18 +309,24 @@ func get_slot_info(slot: int) -> Dictionary:
 		return {"valid": false}
 	var raw_summary: Variant = data.get("summary", {})
 	var summary: Dictionary = raw_summary if raw_summary is Dictionary else {}
-	var currencies: Dictionary = {}
-	var raw_currencies: Variant = summary.get("currencies", {})
-	if raw_currencies is Dictionary:
-		var saved_currencies: Dictionary = raw_currencies
-		for currency: String in saved_currencies:
-			currencies[currency] = read_float(saved_currencies, currency, 0.0)
 	return {
 		"valid": true,
 		"saved_at": read_int(data, "saved_at", 0, 0, 9999999999),
 		"day": read_int(summary, "day", 1, 1),
-		"currencies": currencies,
+		"currencies": _read_amounts(summary, "currencies"),
+		"lifetime": _read_amounts(summary, "lifetime"),
 	}
+
+
+## Cantidades por moneda de la ficha ({"tacos": 13000.0}); {} si falta o está dañada.
+func _read_amounts(summary: Dictionary, key: String) -> Dictionary:
+	var amounts: Dictionary = {}
+	var raw: Variant = summary.get(key, {})
+	if raw is Dictionary:
+		var saved_amounts: Dictionary = raw
+		for currency: String in saved_amounts:
+			amounts[currency] = read_float(saved_amounts, currency, 0.0)
+	return amounts
 
 
 ## Hueco legible guardado más recientemente (para "Continuar"). 0 si no hay ninguno.

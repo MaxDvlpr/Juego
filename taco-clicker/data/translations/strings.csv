@@ -50,3 +50,4 @@ SLOT_CREATE,Crear,New
 SLOT_DELETE,Borrar,Delete
 CURRENCY_TACOS,tacos,tacos
 CONFIRM_DELETE_SLOT,¿Borrar la partida {slot}? No se puede deshacer.,Delete game {slot}? This cannot be undone.
+SLOT_TOTAL,Total ganado: {amount},Total earned: {amount}

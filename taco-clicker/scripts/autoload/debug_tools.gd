@@ -45,7 +45,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	var keycode: Key = (event as InputEventKey).keycode
+	var key_event := event as InputEventKey
+	# Shift + tecla: combinaciones de ajustes que no cambian la partida (funcionan también
+	# en pausa e inicio). Una función _shift_X() por combinación, al final del archivo.
+	if key_event.shift_pressed:
+		var combo: String = "_shift_" + OS.get_keycode_string(key_event.physical_keycode)
+		if has_method(combo):
+			call(combo)
+		return
+	var keycode: Key = key_event.keycode
 	if not GameFlow.is_playing() and keycode not in KEYS_WHILE_FROZEN:
 		return
 	match keycode:
@@ -409,3 +417,179 @@ func _test_slots() -> void:
 	var summary: Dictionary = {"currencies": {"tacos": 1.0}}
 	SaveManager._merge_summary(summary, {"currencies": {"golden_tacos": 2.0}})
 	_expect("partidas: las monedas se mezclan", summary["currencies"].size(), 2)
+
+
+
+# --- Combinaciones Shift + tecla para los ajustes ---
+# 1 modo de pantalla | 2 tamaño de ventana | 3 V-Sync | 4 límite de FPS | 5 idioma
+# 6 / 7 volumen maestro -10 / +10 | 8 autoguardado | 9 partículas | 0 efectos
+# B FPS en segundo plano | K pantalla encendida | R restablecer | I imprimir | H esta ayuda
+
+func _cycle_setting(key: StringName) -> void:
+	Settings.cycle_value(key)
+	print("%s = %s" % [key, Settings.get_value(key)])
+
+
+func _change_master_volume(delta: int) -> void:
+	Settings.set_value(Settings.MASTER_VOLUME, int(Settings.get_value(Settings.MASTER_VOLUME)) + delta)
+	var percent: int = int(Settings.get_value(Settings.MASTER_VOLUME))
+	print("Volumen maestro: %d %% (amplitud %s, %s dB)" % [percent,
+			snappedf(Settings.volume_to_amplitude(percent), 0.001),
+			snappedf(linear_to_db(maxf(Settings.volume_to_amplitude(percent), 0.0001)), 0.1)])
+
+
+func _shift_1() -> void:
+	_cycle_setting(Settings.WINDOW_MODE)
+
+
+func _shift_2() -> void:
+	_cycle_setting(Settings.WINDOW_SCALE)
+
+
+func _shift_3() -> void:
+	_cycle_setting(Settings.VSYNC)
+
+
+func _shift_4() -> void:
+	_cycle_setting(Settings.FPS_LIMIT)
+
+
+func _shift_5() -> void:
+	_cycle_setting(Settings.LANGUAGE)
+
+
+func _shift_6() -> void:
+	_change_master_volume(-10)
+
+
+func _shift_7() -> void:
+	_change_master_volume(10)
+
+
+func _shift_8() -> void:
+	_cycle_setting(Settings.AUTOSAVE_MINUTES)
+
+
+func _shift_9() -> void:
+	_cycle_setting(Settings.PARTICLES)
+
+
+func _shift_0() -> void:
+	_cycle_setting(Settings.EFFECTS)
+
+
+func _shift_B() -> void:
+	_cycle_setting(Settings.LOW_FPS_IN_BACKGROUND)
+
+
+func _shift_K() -> void:
+	_cycle_setting(Settings.KEEP_SCREEN_ON)
+
+
+func _shift_R() -> void:
+	Settings.reset_to_defaults()
+	print("Ajustes restablecidos")
+	_shift_I()
+
+
+func _shift_I() -> void:
+	for entry: Dictionary in Settings.SCHEMA:
+		print("  %s = %s" % [entry["key"], Settings.get_value(entry["key"])])
+
+
+func _shift_H() -> void:
+	print("Shift+: 1 modo pantalla, 2 tamaño, 3 V-Sync, 4 FPS, 5 idioma, 6/7 volumen -/+, 8 autoguardado, "
+			+ "9 partículas, 0 efectos, B FPS en segundo plano, K pantalla encendida, R restablecer, I imprimir")
+
+
+func _test_settings() -> void:
+	# La tabla: claves únicas y valores por defecto válidos
+	var keys: Array[StringName] = []
+	for entry: Dictionary in Settings.SCHEMA:
+		var key: StringName = entry["key"]
+		_expect("ajustes: clave única %s" % key, key in keys, false)
+		keys.append(key)
+		_expect("ajustes: valor por defecto válido de %s" % key,
+				Settings.sanitize(key, Settings.get_default(key)), Settings.get_default(key))
+
+	# Saneo de valores raros
+	_expect("ajustes: volumen mayor a 100 se recorta", Settings.sanitize(Settings.MASTER_VOLUME, 150), 100)
+	_expect("ajustes: volumen negativo se recorta", Settings.sanitize(Settings.MASTER_VOLUME, -5), 0)
+	_expect("ajustes: volumen de texto usa el defecto", Settings.sanitize(Settings.MASTER_VOLUME, "alto"), 80)
+	_expect("ajustes: idioma desconocido usa el del sistema",
+			Settings.sanitize(Settings.LANGUAGE, "xx"), Settings.get_default(Settings.LANGUAGE))
+	_expect("ajustes: opción inexistente usa el defecto", Settings.sanitize(Settings.FPS_LIMIT, 77), 60)
+	_expect("ajustes: interruptor con texto usa el defecto", Settings.sanitize(Settings.VSYNC, "si"), true)
+	var scale_options: Array[Dictionary] = Settings.get_options(Settings.WINDOW_SCALE)
+	_expect("ajustes: tamaño enorme se recorta al mayor que cabe",
+			Settings.sanitize(Settings.WINDOW_SCALE, 99), scale_options.back()["value"])
+
+	# Curva del volumen
+	_expect("ajustes: curva 100 % = 1", Settings.volume_to_amplitude(100), 1.0)
+	_expect("ajustes: curva 80 % = 0.64", Settings.volume_to_amplitude(80), 0.64)
+	_expect("ajustes: curva 0 % = 0", Settings.volume_to_amplitude(0), 0.0)
+
+	# Canales de audio y volumen
+	for bus_name: StringName in [Settings.BUS_MASTER, Settings.BUS_MUSIC, Settings.BUS_SFX]:
+		_expect("ajustes: existe el canal %s" % bus_name, AudioServer.get_bus_index(bus_name) != -1, true)
+	var music_bus: int = AudioServer.get_bus_index(Settings.BUS_MUSIC)
+	var previous_music: int = Settings.get_value(Settings.MUSIC_VOLUME)
+	Settings.set_value(Settings.MUSIC_VOLUME, 50)
+	_expect("ajustes: el canal sigue la curva", AudioServer.get_bus_volume_db(music_bus), linear_to_db(0.25))
+	Settings.set_value(Settings.MUSIC_VOLUME, 0)
+	_expect("ajustes: volumen 0 silencia el canal", AudioServer.is_bus_mute(music_bus), true)
+	Settings.set_value(Settings.MUSIC_VOLUME, previous_music)
+
+	# Autoguardado
+	var previous_autosave: int = Settings.get_value(Settings.AUTOSAVE_MINUTES)
+	Settings.set_value(Settings.AUTOSAVE_MINUTES, 2)
+	_expect("ajustes: autoguardado cada 2 min", SaveManager.autosave_seconds, 120.0)
+	Settings.set_value(Settings.AUTOSAVE_MINUTES, 0)
+	_expect("ajustes: solo guardado manual", SaveManager.autosave_seconds, 0.0)
+	Settings.set_value(Settings.AUTOSAVE_MINUTES, previous_autosave)
+
+	# Idioma
+	var previous_language: String = Settings.get_value(Settings.LANGUAGE)
+	Settings.set_value(Settings.LANGUAGE, "en")
+	_expect("ajustes: cambia el idioma", TranslationServer.get_locale().begins_with("en"), true)
+	Settings.set_value(Settings.LANGUAGE, previous_language)
+
+	# Ciclar y archivo (con partículas, que no tienen efecto visible)
+	var previous_particles: int = Settings.get_value(Settings.PARTICLES)
+	Settings.cycle_value(Settings.PARTICLES)
+	_expect("ajustes: ciclar cambia el valor", Settings.get_value(Settings.PARTICLES) != previous_particles, true)
+	Settings.cycle_value(Settings.PARTICLES)
+	Settings.cycle_value(Settings.PARTICLES)
+	_expect("ajustes: ciclar da la vuelta", Settings.get_value(Settings.PARTICLES), previous_particles)
+	var test_path: String = "user://settings_test.cfg"
+	Settings.set_value(Settings.PARTICLES, Settings.ParticleLevel.NONE)
+	Settings.save_to(test_path)
+	Settings.set_value(Settings.PARTICLES, Settings.ParticleLevel.ALL)
+	_expect("ajustes: el archivo se lee de vuelta", Settings.load_from(test_path), true)
+	_expect("ajustes: el archivo recupera el valor", Settings.get_value(Settings.PARTICLES), Settings.ParticleLevel.NONE)
+	DirAccess.remove_absolute(test_path)
+	Settings.set_value(Settings.PARTICLES, previous_particles)
+	
+	
+
+# Shift+F: mostrar u ocultar el contador de FPS.
+func _shift_F() -> void:
+	_cycle_setting(Settings.SHOW_FPS)
+
+func _test_slot_totals() -> void:
+	var test_slot: int = 99
+	SaveManager.delete_slot(test_slot)
+	SaveManager.save_slot(test_slot)
+	var info: Dictionary = SaveManager.get_slot_info(test_slot)
+	_expect("partidas: la ficha trae lo que tienes", info["currencies"].get("tacos", -1.0), GameState.tacos)
+	_expect("partidas: la ficha trae el total ganado", info["lifetime"].get("tacos", -1.0), GameState.tacos_earned_total)
+	SaveManager.delete_slot(test_slot)
+
+
+func _test_fps_limit() -> void:
+	_expect("fps: 0 (sin límite) ya no es válido", Settings.sanitize(Settings.FPS_LIMIT, 0), 60)
+	var previous: int = Settings.get_value(Settings.FPS_LIMIT)
+	for option: Dictionary in Settings.get_options(Settings.FPS_LIMIT):
+		Settings.set_value(Settings.FPS_LIMIT, option["value"])
+		_expect("fps: el motor respeta el límite %d" % option["value"], Engine.max_fps, option["value"])
+	Settings.set_value(Settings.FPS_LIMIT, previous)

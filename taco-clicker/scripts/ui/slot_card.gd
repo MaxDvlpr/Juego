@@ -47,7 +47,7 @@ func refresh() -> void:
 		_info_label.text = tr("SLOT_UNREADABLE")
 	else:
 		_info_label.text = _build_info(info)
-		_date_label.text = _format_date(info["saved_at"])
+		_date_label.text = _build_footer(info)
 
 
 func _on_primary_pressed() -> void:
@@ -76,3 +76,19 @@ func _format_date(unix_time: int) -> String:
 	var bias_minutes: int = int(Time.get_time_zone_from_system()["bias"])
 	var local_time: int = unix_time + bias_minutes * 60
 	return Time.get_datetime_string_from_unix_time(local_time, true).substr(0, 16)
+
+
+## "Total ganado: 1M tacos - 2026-12-03 14:20". Si la ficha no trae total (guardado antiguo),
+## solo la fecha.
+func _build_footer(info: Dictionary) -> String:
+	var date_text: String = _format_date(info["saved_at"])
+	var lifetime: Dictionary = info["lifetime"]
+	if lifetime.is_empty():
+		return date_text
+	var parts: PackedStringArray = []
+	for currency: String in lifetime:
+		parts.append("%s %s" % [
+			NumberFormat.short(float(lifetime[currency])),
+			tr("CURRENCY_" + currency.to_upper()),
+		])
+	return "%s - %s" % [tr("SLOT_TOTAL").format({"amount": " - ".join(parts)}), date_text]

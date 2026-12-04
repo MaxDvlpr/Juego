@@ -154,9 +154,13 @@ func save_data() -> Dictionary:
 	}
 
 
-## Ficha del hueco. Cada moneda nueva (por ejemplo los Golden Tacos) aporta la suya.
+## Ficha del hueco: lo que tienes ahora (currencies) y lo ganado en total (lifetime).
+## Cada moneda nueva (por ejemplo los Golden Tacos) aporta las suyas.
 func save_summary() -> Dictionary:
-	return {"currencies": {"tacos": tacos_earned_total}}
+	return {
+		"currencies": {"tacos": tacos},
+		"lifetime": {"tacos": tacos_earned_total},
+	}
 
 
 func load_data(data: Dictionary) -> void:
