@@ -801,3 +801,27 @@ func _test_tutorial() -> void:
 	var reveals: Dictionary = scene.call("_tutorial_reveals")
 	for id: StringName in Tutorial.REVEAL_IDS:
 		_expect("tutorial: main entrega lo que aparece: %s" % id, reveals.get(id) is Control, true)
+
+
+
+
+# --- Registro de rendimiento: una línea por minuto en el Output y en user://logs/godot.log ---
+const PERF_LOG_SECONDS: float = 60.0
+var _perf_since_log: float = 0.0
+
+
+func _process(delta: float) -> void:
+	_perf_since_log += delta
+	if _perf_since_log >= PERF_LOG_SECONDS:
+		_perf_since_log = 0.0
+		print("[%s] %s" % [NumberFormat.duration(Time.get_ticks_msec() / 1000.0), _perf_line()])
+
+
+func _perf_line() -> String:
+	return "FPS %d | proceso %.2f ms | dibujos %d | memoria %.1f MB | objetos %d | nodos %d" % [
+		Performance.get_monitor(Performance.TIME_FPS),
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		Performance.get_monitor(Performance.OBJECT_COUNT),
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT)]

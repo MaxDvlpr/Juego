@@ -48,6 +48,11 @@ var _active: bool = false
 var _step: int = -1
 var _step_clicks: int = 0
 var _step_start_position: Vector2 = Vector2.ZERO
+## El cuadro de texto se coloca arriba o abajo una vez por zona (no cada fotograma), para
+## que no salte cuando la zona se mueve un poco (por ejemplo, el "pop" del taco).
+var _box_on_top: bool = false
+var _side_target: Control = null
+var _side_dirty: bool = true
 var _targets: Dictionary = {}
 var _reveals: Dictionary = {}
 var _shop: Control
@@ -143,6 +148,7 @@ func validate_steps() -> Array[String]:
 func _go_to(index: int) -> void:
 	_step = index
 	_step_clicks = 0
+	_side_dirty = true
 	_step_start_position = _shop.position
 	for id: StringName in STEPS[_step].get("reveal", []):
 		_reveal(id)
@@ -314,7 +320,11 @@ func _layout() -> void:
 	_frame.visible = target != null
 	_frame.position = hole.position
 	_frame.size = hole.size
+	if _side_dirty or target != _side_target:
+		_side_dirty = false
+		_side_target = target
+		_box_on_top = target != null and hole.get_center().y >= view.y / 2.0
 	var box_y: float = roundf((view.y - _box.size.y) / 2.0)
 	if target != null:
-		box_y = view.y - _box.size.y - BOX_MARGIN if hole.get_center().y < view.y / 2.0 else BOX_MARGIN
+		box_y = BOX_MARGIN if _box_on_top else view.y - _box.size.y - BOX_MARGIN
 	_box.position = Vector2(roundf((view.x - _box.size.x) / 2.0), box_y)
