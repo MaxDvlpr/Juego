@@ -51,3 +51,32 @@ SLOT_DELETE,Borrar,Delete
 CURRENCY_TACOS,tacos,tacos
 CONFIRM_DELETE_SLOT,¿Borrar la partida {slot}? No se puede deshacer.,Delete game {slot}? This cannot be undone.
 SLOT_TOTAL,Total ganado: {amount},Total earned: {amount}
+SETTINGS_TITLE,Ajustes,Settings
+SETTINGS_RESET,Restablecer,Reset
+CONFIRM_RESET_SETTINGS,¿Restablecer todos los ajustes?,Reset all settings?
+TAB_GENERAL,General,General
+TAB_SOUND,Sonido,Sound
+TAB_DISPLAY,Pantalla,Display
+SETTING_LANGUAGE,Idioma,Language
+SETTING_AUTOSAVE,Autoguardado,Autosave
+SETTING_AUTOSAVE_MANUAL,Solo manual,Manual only
+SETTING_MASTER_VOLUME,Volumen general,Master volume
+SETTING_MUSIC_VOLUME,Música,Music
+SETTING_SFX_VOLUME,Efectos de sonido,
+WINDOW_MODE_WINDOWED,Ventana,Windowed
+WINDOW_MODE_BORDERLESS,Ventana sin bordesSound effects
+SETTING_WINDOW_MODE,Modo de pantalla,Screen mode,Borderless window
+WINDOW_MODE_FULLSCREEN,Pantalla completa,Fullscreen
+SETTING_WINDOW_SCALE,Tamaño de ventana,Window size
+SETTING_VSYNC,V-Sync,V-Sync
+SETTING_FPS_LIMIT,Límite de FPS,FPS limit
+SETTING_LOW_FPS_BACKGROUND,Reducir FPS en segundo plano,Lower FPS in background
+SETTING_KEEP_SCREEN_ON,Mantener pantalla encendida,Keep screen on
+SETTING_SHOW_FPS,Mostrar FPS,Show FPS
+SETTING_PARTICLES,Partículas,Particles
+PARTICLES_NONE,Ninguna,None
+PARTICLES_REDUCED,Reducidas,Reduced
+PARTICLES_ALL,Todas,All
+SETTING_EFFECTS,Efectos visuales,Visual effects
+EFFECTS_REDUCED,Reducidos,Reduced
+EFFECTS_FULL,Completos,Full

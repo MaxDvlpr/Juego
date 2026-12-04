@@ -6,6 +6,7 @@ extends Control
 
 signal continue_requested
 signal slots_requested
+signal settings_requested
 
 @onready var _continue_button: Button = %ContinueButton
 @onready var _slots_button: Button = %SlotsButton
@@ -17,8 +18,7 @@ func _ready() -> void:
 	_continue_button.pressed.connect(continue_requested.emit)
 	_slots_button.pressed.connect(slots_requested.emit)
 	_quit_button.pressed.connect(GameFlow.quit_game)
-	# PROVISIONAL: se enciende cuando existan los ajustes (paso 4).
-	_settings_button.disabled = true
+	_settings_button.pressed.connect(settings_requested.emit)
 	GameFlow.state_changed.connect(_on_flow_state_changed)
 	SaveManager.slots_changed.connect(_refresh_buttons)
 	_sync_visibility()

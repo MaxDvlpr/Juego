@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://cs37dajdpqnxe" path="res://scenes/ui/slots_screen.tscn" id="11_4c6dq"]
 [ext_resource type="PackedScene" uid="uid://drkc0w68fidjl" path="res://scenes/ui/save_indicator.tscn" id="11_mogw1"]
 [ext_resource type="PackedScene" uid="uid://nomns8v6f3ii" path="res://scenes/ui/confirm_dialog.tscn" id="12_4c6dq"]
+[ext_resource type="PackedScene" uid="uid://r5p1aujftbym" path="res://scenes/ui/settings_screen.tscn" id="12_lkswk"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -129,6 +130,10 @@ layout_mode = 1
 [node name="SlotsScreen" parent="." unique_id=470456510 instance=ExtResource("11_4c6dq")]
 unique_name_in_owner = true
 visible = false
+layout_mode = 1
+
+[node name="SettingsScreen" parent="." unique_id=317253567 instance=ExtResource("12_lkswk")]
+unique_name_in_owner = true
 layout_mode = 1
 
 [node name="SaveIndicator" parent="." unique_id=941758754 instance=ExtResource("11_mogw1")]

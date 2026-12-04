@@ -5,6 +5,7 @@ extends Control
 ## señal: main.gd decide si hay que preguntar si guardar antes.
 
 signal exit_requested
+signal settings_requested
 
 @onready var _resume_button: Button = %ResumeButton
 @onready var _save_button: Button = %SaveButton
@@ -16,8 +17,7 @@ func _ready() -> void:
 	_resume_button.pressed.connect(GameFlow.toggle_pause)
 	_save_button.pressed.connect(SaveManager.save_current)
 	_exit_button.pressed.connect(exit_requested.emit)
-	# PROVISIONAL: se enciende cuando existan los ajustes (paso 4).
-	_settings_button.disabled = true
+	_settings_button.pressed.connect(settings_requested.emit)
 	GameFlow.state_changed.connect(_on_flow_state_changed)
 	_sync_visibility()
 

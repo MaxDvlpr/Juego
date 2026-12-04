@@ -1,12 +1,14 @@
+
 extends Control
 
 ## Qué pregunta está abierta en el diálogo de confirmación.
-enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT }
+enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS }
 
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
 @onready var _title_screen: TitleScreen = %TitleScreen
 @onready var _slots_screen: SlotsScreen = %SlotsScreen
+@onready var _settings_screen: SettingsScreen = %SettingsScreen
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _confirm_dialog: ConfirmDialog = %ConfirmDialog
 
@@ -26,6 +28,9 @@ func _ready() -> void:
 	_pause_menu.exit_requested.connect(_request_exit.bind(false))
 	_confirm_dialog.answered.connect(_on_confirm_answered)
 	SaveManager.quit_requested.connect(_on_window_close_requested)
+	_title_screen.settings_requested.connect(_settings_screen.open)
+	_pause_menu.settings_requested.connect(_settings_screen.open)
+	_settings_screen.reset_requested.connect(_on_reset_settings_requested)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,6 +71,11 @@ func _on_delete_requested(slot: int) -> void:
 	_confirm_dialog.ask("CONFIRM_DELETE_SLOT", false, {"slot": slot})
 
 
+func _on_reset_settings_requested() -> void:
+	_question = Question.RESET_SETTINGS
+	_confirm_dialog.ask("CONFIRM_RESET_SETTINGS", false)
+
+
 ## Cerrar la ventana (X). Si hay que preguntar, antes se congela la partida.
 func _on_window_close_requested() -> void:
 	if SaveManager.needs_exit_confirmation() and GameFlow.state == GameFlow.State.PLAYING:
@@ -83,10 +93,16 @@ func _request_exit(exit_app: bool) -> void:
 
 
 func _on_confirm_answered(choice: ConfirmDialog.Choice) -> void:
+	if _question == Question.RESET_SETTINGS:
+		if choice == ConfirmDialog.Choice.YES:
+			Settings.reset_to_defaults()
+		return
+
 	if _question == Question.DELETE_SLOT:
 		if choice == ConfirmDialog.Choice.YES:
 			SaveManager.delete_slot(_pending_slot)
 		return
+
 	var exit_app: bool = _question == Question.EXIT_APP
 	match choice:
 		ConfirmDialog.Choice.YES:

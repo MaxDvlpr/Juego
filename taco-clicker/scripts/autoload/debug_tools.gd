@@ -593,3 +593,44 @@ func _test_fps_limit() -> void:
 		Settings.set_value(Settings.FPS_LIMIT, option["value"])
 		_expect("fps: el motor respeta el límite %d" % option["value"], Engine.max_fps, option["value"])
 	Settings.set_value(Settings.FPS_LIMIT, previous)
+
+
+
+
+func _test_settings_screen() -> void:
+	var screen := get_tree().current_scene.get_node_or_null("%SettingsScreen") as SettingsScreen
+	if screen == null:
+		_failures += 1
+		push_error("FALLO ajustes: no se encuentra SettingsScreen (¿Access as Unique Name?)")
+		return
+	var rows: int = 0
+	for list_name: String in ["%GeneralList", "%SoundList", "%DisplayList"]:
+		rows += screen.get_node(list_name).get_child_count()
+	_expect("ventana de ajustes: una fila por ajuste", rows, Settings.SCHEMA.size())
+	screen.open()
+	_expect("ventana de ajustes: se abre", screen.visible, true)
+
+	var previous_volume: int = Settings.get_value(Settings.MASTER_VOLUME)
+	var previous_vsync: bool = Settings.get_value(Settings.VSYNC)
+	var previous_fps: int = Settings.get_value(Settings.FPS_LIMIT)
+
+	# El control sigue al ajuste...
+	var slider := screen.get_control(Settings.MASTER_VOLUME) as HSlider
+	Settings.set_value(Settings.MASTER_VOLUME, 55)
+	_expect("ventana de ajustes: el deslizador sigue al ajuste", slider.value, 55.0)
+	# ...y el ajuste sigue al control.
+	slider.value = 30.0
+	_expect("ventana de ajustes: mover el deslizador cambia el ajuste", Settings.get_value(Settings.MASTER_VOLUME), 30)
+	var check := screen.get_control(Settings.VSYNC) as CheckButton
+	check.button_pressed = not previous_vsync
+	_expect("ventana de ajustes: el interruptor cambia el ajuste", Settings.get_value(Settings.VSYNC), not previous_vsync)
+	var fps_list := screen.get_control(Settings.FPS_LIMIT) as OptionButton
+	fps_list.item_selected.emit(0)
+	_expect("ventana de ajustes: elegir en la lista cambia el ajuste",
+			Settings.get_value(Settings.FPS_LIMIT), Settings.get_options(Settings.FPS_LIMIT)[0]["value"])
+
+	Settings.set_value(Settings.MASTER_VOLUME, previous_volume)
+	Settings.set_value(Settings.VSYNC, previous_vsync)
+	Settings.set_value(Settings.FPS_LIMIT, previous_fps)
+	screen.close()
+	_expect("ventana de ajustes: se cierra", screen.visible, false)
