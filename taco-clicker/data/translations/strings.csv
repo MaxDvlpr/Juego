@@ -80,3 +80,35 @@ PARTICLES_ALL,Todas,All
 SETTING_EFFECTS,Efectos visuales,Visual effects
 EFFECTS_REDUCED,Reducidos,Reduced
 EFFECTS_FULL,Completos,Full
+STATS_BUTTON,Estadísticas,Stats
+STATS_TITLE,Estadísticas,Statistics
+STATS_SCOPE_GAME,Partida,This game
+STATS_SCOPE_GLOBAL,Global,All games
+STATS_GROUP_TIME,Tiempo,Time
+STATS_GROUP_TACOS,Tacos,Tacos
+STATS_GROUP_DAYS,Jornadas,Days
+STATS_GROUP_RECORDS,Récords,Records
+STATS_GROUP_GAMES,Partidas,Games
+STAT_CREATED,Partida creada,Game created
+STAT_FIRST_LAUNCH,Primer inicio,First launch
+STAT_PLAYED_TIME,Tiempo jugado,Time played
+STAT_TOTAL_TIME,Tiempo total,Total time
+STAT_TACOS_EARNED,Tacos ganados,Tacos earned
+STAT_TACOS_FROM_CLICKS,Por clics,From clicks
+STAT_TACOS_FROM_PRODUCTION,Por producción,From production
+STAT_CLICKS,Clics,Clicks
+STAT_DAYS_PLAYED,Días jugados,Days played
+STAT_DAYS_ACTIVE,En modo activo,In active mode
+STAT_DAYS_IDLE,En descanso,While resting
+STAT_DAYS_EXCELLENT,Jornadas excelentes,Excellent shifts
+STAT_DAYS_REGULAR,Jornadas normales,Average shifts
+STAT_DAYS_BAD,Jornadas malas,Bad shifts
+STAT_BEST_DAY_TACOS,Mejor día (tacos),Best day (tacos)
+STAT_BEST_DAY_NUMBER,Mejor día (número),Best day (number)
+STAT_BEST_DAY_CLICK,Tacos por clic ese día,Tacos per click that day
+STAT_BEST_DAY_TPS,Tacos/s ese día,Tacos/s that day
+STAT_MAX_STAR_BONUS,Bono máx. de estrellas,Max star bonus
+STAT_MAX_POPULARITY_BONUS,Bono máx. de popularidad,Max popularity bonus
+STAT_GAMES_CREATED,Partidas creadas,Games created
+STAT_GAMES_DELETED,Partidas borradas,Games deleted
+STAT_APP_LAUNCHES,Veces abierto,Times launched

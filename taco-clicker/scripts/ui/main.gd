@@ -6,6 +6,8 @@ enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS }
 
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
+@onready var _stats_panel: StatsPanel = %StatsPanel
+@onready var _stats_button: Button = %StatsButton
 @onready var _title_screen: TitleScreen = %TitleScreen
 @onready var _slots_screen: SlotsScreen = %SlotsScreen
 @onready var _settings_screen: SettingsScreen = %SettingsScreen
@@ -19,7 +21,8 @@ var _pending_slot: int = 0
 
 func _ready() -> void:
 	_shop_panel.visible = false
-	_shop_button.pressed.connect(_toggle_shop)
+	_shop_button.pressed.connect(_toggle_window.bind(_shop_panel))
+	_stats_button.pressed.connect(_toggle_window.bind(_stats_panel))
 	_title_screen.continue_requested.connect(_on_continue_requested)
 	_title_screen.slots_requested.connect(_slots_screen.open)
 	_slots_screen.load_requested.connect(_load_and_play)
@@ -35,11 +38,13 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_shop"):
-		_toggle_shop()
+		_toggle_window(_shop_panel)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"cancel") and _shop_panel.visible:
-		# Esc cierra primero la ventana abierta; si no hay ninguna, llega a GameFlow y pausa.
-		_shop_panel.hide()
+	elif event.is_action_pressed(&"toggle_stats"):
+		_toggle_window(_stats_panel)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"cancel") and _close_top_window():
+		# Esc cierra primero la ventana de delante; si no hay ninguna, llega a GameFlow y pausa.
 		get_viewport().set_input_as_handled()
 
 
@@ -122,7 +127,19 @@ func _finish_exit(exit_app: bool, save_first: bool) -> void:
 		GameFlow.set_state(GameFlow.State.TITLE)
 
 
-func _toggle_shop() -> void:
-	_shop_panel.visible = not _shop_panel.visible
-	if _shop_panel.visible:
-		_shop_panel.move_to_front()
+func _toggle_window(window: Control) -> void:
+	window.visible = not window.visible
+	if window.visible:
+		window.move_to_front()
+
+
+## Cierra la ventana abierta que está delante (la última en el árbol). true si cerró alguna.
+func _close_top_window() -> bool:
+	var top: Control = null
+	for window: Control in [_shop_panel, _stats_panel]:
+		if window.visible and (top == null or window.get_index() > top.get_index()):
+			top = window
+	if top == null:
+		return false
+	top.hide()
+	return true

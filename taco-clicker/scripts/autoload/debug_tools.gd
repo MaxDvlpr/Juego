@@ -745,3 +745,40 @@ func _test_stats() -> void:
 	SaveManager.delete_slot(99)
 	SaveManager.game_deleted.disconnect(on_deleted)
 	_expect("stats: borrar el hueco de pruebas no cuenta", emitted[0], false)
+
+
+
+
+func _test_stats_panel() -> void:
+	var panel := get_tree().current_scene.get_node_or_null("%StatsPanel") as StatsPanel
+	if panel == null:
+		_failures += 1
+		push_error("FALLO estadísticas: no se encuentra StatsPanel (¿Access as Unique Name?)")
+		return
+	var was_visible: bool = panel.visible
+	panel.show()
+	panel.set_scope(Stats.Scope.GAME)
+	_expect("ventana de estadísticas: una fila por estadística", panel.get_row_count(), Stats.STATS.size())
+	_expect("ventana de estadísticas: en Partida no se ven las globales", panel.is_row_shown(Stats.GAMES_CREATED), false)
+	_expect("ventana de estadísticas: valor de la partida", panel.get_value_text(Stats.CLICKS),
+			Stats.format_value(Stats.CLICKS, Stats.get_value(Stats.CLICKS)))
+	panel.set_scope(Stats.Scope.GLOBAL)
+	_expect("ventana de estadísticas: en Global se ven las globales", panel.is_row_shown(Stats.GAMES_CREATED), true)
+	_expect("ventana de estadísticas: valor global", panel.get_value_text(Stats.CLICKS),
+			Stats.format_value(Stats.CLICKS, Stats.get_value(Stats.CLICKS, Stats.Scope.GLOBAL)))
+	panel.set_scope(Stats.Scope.GAME)
+	panel.visible = was_visible
+
+
+
+# Shift+P: monitores de rendimiento. Con el tiempo deben quedarse estables (si suben sin parar, hay fuga).
+func _shift_P() -> void:
+	print("FPS %d | proceso %.2f ms | memoria %.1f MB | video %.1f MB | objetos %d | nodos %d | huérfanos %d | recursos %d" % [
+		Performance.get_monitor(Performance.TIME_FPS),
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		Performance.get_monitor(Performance.OBJECT_COUNT),
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
+		Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)])

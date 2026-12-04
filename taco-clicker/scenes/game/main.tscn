@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cnxa6kd71hknm" path="res://scripts/ui/background.gd" id="2_iba00"]
 [ext_resource type="PackedScene" uid="uid://0210eh31ig6a" path="res://scenes/ui/currency_counter.tscn" id="2_oekm8"]
 [ext_resource type="PackedScene" uid="uid://63pxsjmi0874" path="res://scenes/ui/shop_panel.tscn" id="3_yd8kv"]
+[ext_resource type="PackedScene" uid="uid://dwx6yg7gluvfd" path="res://scenes/ui/stats_panel.tscn" id="6_ckq83"]
 [ext_resource type="PackedScene" uid="uid://bd1kn5uu3y0xb" path="res://scenes/ui/day_bar.tscn" id="6_j7lav"]
 [ext_resource type="Script" uid="uid://dfrkidc3ggpni" path="res://scripts/ui/sign_button.gd" id="7_g38uy"]
 [ext_resource type="PackedScene" uid="uid://crsogsp01fbfm" path="res://scenes/ui/day_summary.tscn" id="8_5v64u"]
@@ -70,6 +71,12 @@ offset_bottom = 32.5
 grow_horizontal = 0
 grow_vertical = 2
 
+[node name="StatsPanel" parent="." unique_id=1752194547 instance=ExtResource("6_ckq83")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 240.0
+
 [node name="ShopButton" type="Button" parent="." unique_id=896702313]
 unique_name_in_owner = true
 layout_mode = 1
@@ -78,14 +85,31 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -69.0
-offset_top = -37.0
-offset_right = 69.0
+offset_left = -98.0
+offset_top = -32.0
+offset_right = -2.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
 text = "SHOP_BUTTON"
+
+[node name="StatsButton" type="Button" parent="." unique_id=1077560739]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -32.0
+offset_right = 98.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+text = "STATS_BUTTON"
 
 [node name="DayBar" parent="." unique_id=2140774865 instance=ExtResource("6_j7lav")]
 layout_mode = 1
@@ -134,9 +158,11 @@ layout_mode = 1
 
 [node name="SettingsScreen" parent="." unique_id=317253567 instance=ExtResource("12_lkswk")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 
 [node name="SaveIndicator" parent="." unique_id=941758754 instance=ExtResource("11_mogw1")]
+visible = false
 layout_mode = 1
 
 [node name="ConfirmDialog" parent="." unique_id=1839830843 instance=ExtResource("12_4c6dq")]
