@@ -31,6 +31,7 @@ Modifiers="*uid://f8s1gyyt4cri"
 GameState="*uid://2m84wvcf31ff"
 BonusManager="*uid://c2ks3qndyj85t"
 GameFlow="*uid://dg0xr54mmu3ie"
+Stats="*uid://b3i12e8asgxem"
 DebugTools="*uid://kmgcidehmpb0"
 
 [display]

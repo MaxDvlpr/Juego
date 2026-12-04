@@ -1,4 +1,3 @@
-
 extends Node
 ## Guardado y carga de partidas. No conoce el contenido de cada sistema: cada autoload se
 ## registra con register_section() y aporta save_data() / load_data(data) (y, si quiere,
@@ -15,6 +14,10 @@ signal game_loaded
 signal quit_requested
 ## Cambió algún hueco (se guardó o se borró): las listas visibles se actualizan.
 signal slots_changed
+## Se creó o se borró una partida de un hueco real (las estadísticas globales lo cuentan).
+signal game_created(slot: int)
+signal game_deleted(slot: int)
+
 
 const FORMAT_VERSION: int = 1
 const SAVE_DIR: String = "user://saves"
@@ -87,7 +90,7 @@ func new_game(slot: int) -> void:
 	apply_systems({})
 	current_slot = slot
 	save_current()
-
+	game_created.emit(slot)
 
 ## Carga un hueco (el principal o, si está dañado, el respaldo). false si no se pudo.
 func load_slot(slot: int) -> bool:
@@ -121,40 +124,21 @@ func save_if_automatic() -> void:
 	if current_slot != 0 and autosave_seconds > 0.0:
 		save_current()
 
-
 ## Escribe el estado actual en un hueco, de forma segura (temporal + respaldo).
 func save_slot(slot: int) -> bool:
 	_since_save = 0.0
-	var path: String = slot_path(slot)
-	var temp_path: String = path + TEMP_SUFFIX
-	var backup_path: String = path + BACKUP_SUFFIX
 	var data: Dictionary = build_save()
-	var text: String = JSON.stringify(data, "\t")
-
-	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
-	if file == null:
-		return _fail(slot, "no se pudo abrir %s (error %d)" % [temp_path, FileAccess.get_open_error()])
-	var written: bool = file.store_string(text)
-	file.close()
-	# Lo escrito debe poder leerse de vuelta antes de tocar el archivo bueno.
-	if not written or not _is_valid(_read_file(temp_path)):
-		DirAccess.remove_absolute(temp_path)
-		return _fail(slot, "la escritura de %s no es legible" % temp_path)
-
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(backup_path)
-		DirAccess.rename_absolute(path, backup_path)
-	var error: Error = DirAccess.rename_absolute(temp_path, path)
-	if error != OK:
-		return _fail(slot, "no se pudo renombrar %s (error %d)" % [temp_path, error])
+	var error: String = write_json_safely(slot_path(slot), data)
+	if error != "":
+		return _fail(slot, error)
 	if slot == current_slot:
 		_last_saved_text = JSON.stringify(data["systems"])
 	slots_changed.emit()
 	saved.emit(slot)
 	return true
 
-
 func delete_slot(slot: int) -> void:
+	var existed: bool = slot_exists(slot)
 	var path: String = slot_path(slot)
 	for file_path: String in [path, path + BACKUP_SUFFIX, path + TEMP_SUFFIX]:
 		if FileAccess.file_exists(file_path):
@@ -162,7 +146,9 @@ func delete_slot(slot: int) -> void:
 	if current_slot == slot:
 		current_slot = 0
 	slots_changed.emit()
-
+	# Solo cuentan los huecos reales: el de pruebas (99) no.
+	if existed and slot >= 1 and slot <= SLOT_COUNT:
+		game_deleted.emit(slot)
 
 ## Todo lo que va al archivo: cabecera, ficha del hueco (summary) y una sección por sistema.
 func build_save() -> Dictionary:
@@ -313,6 +299,7 @@ func get_slot_info(slot: int) -> Dictionary:
 		"valid": true,
 		"saved_at": read_int(data, "saved_at", 0, 0, 9999999999),
 		"day": read_int(summary, "day", 1, 1),
+		"played_seconds": read_float(summary, "played_seconds", 0.0),
 		"currencies": _read_amounts(summary, "currencies"),
 		"lifetime": _read_amounts(summary, "lifetime"),
 	}
@@ -341,3 +328,42 @@ func get_latest_slot() -> int:
 			best_time = int(info["saved_at"])
 			best_slot = slot
 	return best_slot
+
+
+
+# --- Archivos JSON seguros (los usan las partidas y las estadísticas globales) ---
+
+## Escribe un diccionario como JSON de forma segura: archivo temporal, comprobación de que se
+## lee de vuelta y, solo entonces, el anterior pasa a respaldo. Devuelve "" si salió bien o
+## el motivo del fallo.
+func write_json_safely(path: String, data: Dictionary) -> String:
+	var temp_path: String = path + TEMP_SUFFIX
+	var backup_path: String = path + BACKUP_SUFFIX
+	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
+	if file == null:
+		return "no se pudo abrir %s (error %d)" % [temp_path, FileAccess.get_open_error()]
+	var written: bool = file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	if not written or _read_file(temp_path).is_empty():
+		DirAccess.remove_absolute(temp_path)
+		return "la escritura de %s no es legible" % temp_path
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(backup_path)
+		DirAccess.rename_absolute(path, backup_path)
+	var error: Error = DirAccess.rename_absolute(temp_path, path)
+	if error != OK:
+		return "no se pudo renombrar %s (error %d)" % [temp_path, error]
+	return ""
+
+
+## Lee un JSON con su respaldo: el archivo principal y, si está dañado, el .bak. Es válido
+## si es un diccionario con `format_version` numérico y la clave requerida. {} si no hay ninguno.
+func read_json_with_backup(path: String, required_key: String) -> Dictionary:
+	for file_path: String in [path, path + BACKUP_SUFFIX]:
+		var data: Dictionary = _read_file(file_path)
+		var version: Variant = data.get("format_version")
+		if (version is float or version is int) and data.has(required_key):
+			return data
+		if FileAccess.file_exists(file_path):
+			push_warning("SaveManager: %s está dañado; se prueba el respaldo" % file_path)
+	return {}

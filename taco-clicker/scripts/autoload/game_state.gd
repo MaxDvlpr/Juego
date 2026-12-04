@@ -5,9 +5,15 @@ signal production_changed(tacos_per_second: float)
 signal employee_level_changed(id: StringName, new_level: int)
 ## Se emite en cada clic del jugador (la usan los bonos y las estadísticas).
 signal clicked
+## Se emite cada vez que se ganan tacos (clic, producción u otra fuente). Gastar no la emite.
+signal tacos_earned(amount: float, source: StringName)
 
 const CATALOG: EmployeeCatalog = preload("res://data/employee_catalog.tres")
 const BASE_TACOS_PER_CLICK: float = 1.0
+## De dónde vienen los tacos ganados (para las estadísticas).
+const SOURCE_CLICK: StringName = &"click"
+const SOURCE_PRODUCTION: StringName = &"production"
+const SOURCE_OTHER: StringName = &"other"
 
 var tacos: float = 0.0
 ## Todo lo que se ha ganado en la partida (no baja al comprar).
@@ -30,7 +36,7 @@ func _on_game_tick(delta: float) -> void:
 	if not DayCycle.is_production_active():
 		return
 	if tacos_per_second > 0.0:
-		add_tacos(tacos_per_second * delta)
+		add_tacos(tacos_per_second * delta, SOURCE_PRODUCTION)
 
 
 func _on_stat_changed(_stat: StringName) -> void:
@@ -39,7 +45,7 @@ func _on_stat_changed(_stat: StringName) -> void:
 
 
 func click() -> void:
-	add_tacos(get_tacos_per_click())
+	add_tacos(get_tacos_per_click(), SOURCE_CLICK)
 	clicked.emit()
 
 
@@ -48,13 +54,14 @@ func get_tacos_per_click() -> float:
 	return Modifiers.get_value(Modifiers.CLICK, BASE_TACOS_PER_CLICK)
 
 
-func add_tacos(amount: float) -> void:
+func add_tacos(amount: float, source: StringName = SOURCE_OTHER) -> void:
 	if not is_finite(amount) or amount < 0.0:
 		push_error("add_tacos: cantidad inválida (%s)" % amount)
 		return
 	tacos += amount
 	tacos_earned_total += amount
 	tacos_changed.emit(tacos)
+	tacos_earned.emit(amount, source)
 
 
 func can_afford(amount: float) -> bool:

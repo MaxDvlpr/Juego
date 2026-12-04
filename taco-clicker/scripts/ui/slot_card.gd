@@ -67,6 +67,8 @@ func _build_info(info: Dictionary) -> String:
 			NumberFormat.short(float(currencies[currency])),
 			tr("CURRENCY_" + currency.to_upper()),
 		])
+		if float(info["played_seconds"]) > 0.0:
+			parts.append(NumberFormat.duration(float(info["played_seconds"])))
 	return " - ".join(parts)
 
 

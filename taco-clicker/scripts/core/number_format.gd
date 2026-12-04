@@ -65,3 +65,17 @@ static func _group_thousands(n: int) -> String:
 		if count % 3 == 0 and i > 0:
 			result = THOUSANDS_SEPARATOR + result
 	return result
+
+## Duración legible con las dos unidades mayores: "45 s", "12 min", "3 h 20 min", "5 d 4 h".
+static func duration(seconds: float) -> String:
+	var total: int = int(maxf(seconds, 0.0))
+	var days: int = floori(total / 86400.0)
+	var hours: int = floori((total % 86400) / 3600.0)
+	var minutes: int = floori((total % 3600) / 60.0)
+	if days > 0:
+		return "%d d %d h" % [days, hours]
+	if hours > 0:
+		return "%d h %02d min" % [hours, minutes]
+	if minutes > 0:
+		return "%d min" % minutes
+	return "%d s" % total

@@ -634,3 +634,114 @@ func _test_settings_screen() -> void:
 	Settings.set_value(Settings.FPS_LIMIT, previous_fps)
 	screen.close()
 	_expect("ventana de ajustes: se cierra", screen.visible, false)
+	
+
+
+
+# --- Estadísticas ---
+# Shift+S imprime las estadísticas (partida y globales) | Shift+Z borra las globales
+# Las teclas de depuración (6, 7, C, T, E, R...) alteran las estadísticas: Shift+Z para limpiar.
+
+func _shift_S() -> void:
+	for scope: Stats.Scope in [Stats.Scope.GAME, Stats.Scope.GLOBAL]:
+		print("--- Estadísticas %s ---" % ("de la partida" if scope == Stats.Scope.GAME else "globales"))
+		for entry: Dictionary in Stats.get_entries(scope):
+			var key: StringName = entry["key"]
+			print("  %s: %s" % [key, Stats.format_value(key, Stats.get_value(key, scope))])
+
+
+func _shift_Z() -> void:
+	Stats.reset_global()
+	print("Estadísticas globales borradas")
+
+
+func _test_stats() -> void:
+	# StatsStore: sumar, récords y saneo
+	var keys: Array[StringName] = [&"a", &"b", &"c"]
+	var store := StatsStore.new()
+	store.add(&"a", 5.0)
+	store.add(&"a", 2.5)
+	_expect("stats: suma", store.get_value(&"a"), 7.5)
+	store.add(&"a", -1.0)  # error esperado en rojo: "cantidad inválida"
+	_expect("stats: una cantidad negativa no cambia nada", store.get_value(&"a"), 7.5)
+	_expect("stats: récord nuevo", store.record_max(&"m", 3.0), true)
+	_expect("stats: récord menor no cuenta", store.record_max(&"m", 2.0), false)
+	_expect("stats: récord igual no cuenta", store.record_max(&"m", 3.0), false)
+	_expect("stats: el récord se conserva", store.get_value(&"m"), 3.0)
+	store.load_from({"values": {"a": -5.0, "b": "x", "c": 1.0e30, "zzz": 9.0}, "last_report_day": -3}, keys)
+	_expect("stats: valor negativo se descarta", store.get_value(&"a"), 0.0)
+	_expect("stats: valor de texto se descarta", store.get_value(&"b"), 0.0)
+	_expect("stats: valor enorme se recorta", store.get_value(&"c"), StatsStore.MAX_VALUE)
+	_expect("stats: clave desconocida se descarta", store.get_value(&"zzz"), 0.0)
+	_expect("stats: último día negativo se descarta", store.last_report_day, 0)
+
+	# Contar días terminados
+	var counted := StatsStore.new()
+	var report := DayReport.new()
+	report.day = 5
+	report.mode = DayCycle.Mode.ACTIVE
+	report.tacos = 1000.0
+	report.result = BonusManager.DayResult.EXCELLENT
+	Stats._count_report(counted, report, 12.5, 3.0)
+	report = DayReport.new()
+	report.day = 6
+	report.mode = DayCycle.Mode.ACTIVE
+	report.tacos = 500.0
+	report.result = BonusManager.DayResult.REGULAR
+	Stats._count_report(counted, report, 1.0, 1.0)
+	report = DayReport.new()
+	report.day = 7
+	report.mode = DayCycle.Mode.IDLE
+	report.tacos = 2000.0
+	Stats._count_report(counted, report, 20.0, 4.0)
+	_expect("stats: días jugados", counted.get_value(Stats.DAYS_PLAYED), 3.0)
+	_expect("stats: días en modo activo", counted.get_value(Stats.DAYS_ACTIVE), 2.0)
+	_expect("stats: días en modo idle", counted.get_value(Stats.DAYS_IDLE), 1.0)
+	_expect("stats: jornadas excelentes", counted.get_value(Stats.DAYS_EXCELLENT), 1.0)
+	_expect("stats: jornadas normales", counted.get_value(Stats.DAYS_REGULAR), 1.0)
+	_expect("stats: jornadas malas", counted.get_value(Stats.DAYS_BAD), 0.0)
+	_expect("stats: mejor día en tacos", counted.get_value(Stats.BEST_DAY_TACOS), 2000.0)
+	_expect("stats: mejor día, número", counted.get_value(Stats.BEST_DAY_NUMBER), 7.0)
+	_expect("stats: mejor día, tacos por clic", counted.get_value(Stats.BEST_DAY_CLICK), 4.0)
+	_expect("stats: mejor día, tacos por segundo", counted.get_value(Stats.BEST_DAY_TPS), 20.0)
+
+	# La partida guarda y carga sin perder nada (misma partida, mismo fotograma)
+	var snapshot: Dictionary = Stats.save_data()
+	Stats.load_data(snapshot)
+	for key: String in snapshot["values"]:
+		_expect("stats: conserva %s" % key, Stats.game_stats.get_value(key), snapshot["values"][key])
+	_expect("stats: conserva el último día contado", Stats.game_stats.last_report_day, snapshot["last_report_day"])
+	_expect("stats: tiempo total no es negativo", Stats.get_value(Stats.TOTAL_SECONDS) >= 0.0, true)
+
+	# Formato de los valores
+	_expect("stats: formato de bono", Stats.format_value(Stats.MAX_STAR_BONUS, 1.5), "1.5x")
+	_expect("stats: lo no logrado se ve como guion", Stats.format_value(Stats.BEST_DAY_NUMBER, 0.0), "-")
+	_expect("stats: formato de duración", Stats.format_value(Stats.PLAYED_SECONDS, 12000.0), "3 h 20 min")
+	_expect("stats: formato de conteo", Stats.format_value(Stats.CLICKS, 1234.0), NumberFormat.compact(1234.0))
+	_expect("stats: duración en segundos", NumberFormat.duration(45.0), "45 s")
+	_expect("stats: duración en minutos", NumberFormat.duration(720.0), "12 min")
+	_expect("stats: duración en días", NumberFormat.duration(90000.0), "1 d 1 h")
+
+	# Archivo seguro con respaldo (el que usan las estadísticas globales)
+	var path: String = "user://stats_test.json"
+	for suffix: String in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(path + suffix)
+	var data: Dictionary = {"format_version": 1, "global": {"values": {"a": 1.0}}}
+	_expect("stats: escribe el archivo", SaveManager.write_json_safely(path, data), "")
+	SaveManager.write_json_safely(path, data)  # el segundo guardado deja el primero como respaldo
+	var broken: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	broken.store_string("{ roto")
+	broken.close()
+	_expect("stats: archivo roto usa el respaldo", SaveManager.read_json_with_backup(path, "global").has("global"), true)
+	_expect("stats: sin la clave requerida no es válido", SaveManager.read_json_with_backup(path, "otra").is_empty(), true)
+	for suffix: String in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(path + suffix)
+
+	# Borrar el hueco de pruebas no cuenta como partida borrada
+	var emitted: Array[bool] = [false]
+	var on_deleted: Callable = func(_slot: int) -> void: emitted[0] = true
+	SaveManager.game_deleted.connect(on_deleted)
+	SaveManager.save_slot(99)
+	SaveManager.delete_slot(99)
+	SaveManager.game_deleted.disconnect(on_deleted)
+	_expect("stats: borrar el hueco de pruebas no cuenta", emitted[0], false)
