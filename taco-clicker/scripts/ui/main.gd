@@ -1,8 +1,7 @@
-
 extends Control
 
 ## Qué pregunta está abierta en el diálogo de confirmación.
-enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS }
+enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS, WATCH_TUTORIAL }
 
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
@@ -15,8 +14,10 @@ enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS }
 @onready var _confirm_dialog: ConfirmDialog = %ConfirmDialog
 
 var _question: Question = Question.EXIT_TO_TITLE
-## Hueco al que se refiere la pregunta de borrar.
+## Hueco al que se refiere la pregunta abierta (borrar o ver el tutorial).
 var _pending_slot: int = 0
+## Hueco donde se guardará la partida al terminar el tutorial.
+var _tutorial_slot: int = 0
 
 
 func _ready() -> void:
@@ -25,27 +26,40 @@ func _ready() -> void:
 	_stats_button.pressed.connect(_toggle_window.bind(_stats_panel))
 	_title_screen.continue_requested.connect(_on_continue_requested)
 	_title_screen.slots_requested.connect(_slots_screen.open)
+	_title_screen.settings_requested.connect(_settings_screen.open)
 	_slots_screen.load_requested.connect(_load_and_play)
 	_slots_screen.create_requested.connect(_on_create_requested)
 	_slots_screen.delete_requested.connect(_on_delete_requested)
 	_pause_menu.exit_requested.connect(_request_exit.bind(false))
-	_confirm_dialog.answered.connect(_on_confirm_answered)
-	SaveManager.quit_requested.connect(_on_window_close_requested)
-	_title_screen.settings_requested.connect(_settings_screen.open)
 	_pause_menu.settings_requested.connect(_settings_screen.open)
 	_settings_screen.reset_requested.connect(_on_reset_settings_requested)
+	_confirm_dialog.answered.connect(_on_confirm_answered)
+	SaveManager.quit_requested.connect(_on_window_close_requested)
+	Tutorial.finished.connect(_on_tutorial_finished)
+	_check_first_launch()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_shop"):
 		_toggle_window(_shop_panel)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"toggle_stats"):
+	elif event.is_action_pressed(&"toggle_stats") and not Tutorial.is_active():
 		_toggle_window(_stats_panel)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cancel") and _close_top_window():
 		# Esc cierra primero la ventana de delante; si no hay ninguna, llega a GameFlow y pausa.
 		get_viewport().set_input_as_handled()
+
+
+# --- Empezar a jugar ---
+
+## Primer inicio (nunca se creó una partida): sin pantalla de inicio, directo al tutorial.
+func _check_first_launch() -> void:
+	if Stats.get_value(Stats.GAMES_CREATED, Stats.Scope.GLOBAL) > 0.0:
+		return
+	var slot: int = SaveManager.get_first_empty_slot()
+	if slot != 0:
+		_start_tutorial(slot)
 
 
 func _on_continue_requested() -> void:
@@ -55,20 +69,72 @@ func _on_continue_requested() -> void:
 func _load_and_play(slot: int) -> void:
 	if slot == 0 or not SaveManager.load_slot(slot):
 		return
-	_slots_screen.close()
-	GameFlow.set_state(GameFlow.State.PLAYING)
+	_enter_game()
 	# Solo hace algo si la partida se guardó antes de que empezara el día 1.
 	DayCycle.begin_first_day()
 
 
 func _on_create_requested(slot: int) -> void:
+	_question = Question.WATCH_TUTORIAL
+	_pending_slot = slot
+	_confirm_dialog.ask("CONFIRM_WATCH_TUTORIAL")
+
+
+func _start_new_game(slot: int) -> void:
 	SaveManager.new_game(slot)
-	_slots_screen.close()
-	GameFlow.set_state(GameFlow.State.PLAYING)
-	# PROVISIONAL: sin tutorial, el día 1 arranca solo al empezar la partida.
-	# El tutorial (paso 6) sustituirá esta línea.
+	_enter_game()
 	DayCycle.begin_first_day()
 
+
+## El tutorial juega una partida sin hueco; se guarda en `slot` al terminar.
+func _start_tutorial(slot: int) -> void:
+	_tutorial_slot = slot
+	SaveManager.start_unsaved_game()
+	_enter_game()
+	Tutorial.start(_tutorial_targets(), _tutorial_reveals(), _shop_panel, _shop_panel.get_node("%Tabs"))
+
+
+func _on_tutorial_finished(_skipped: bool) -> void:
+	DayCycle.begin_first_day()
+	SaveManager.claim_slot(_tutorial_slot)
+
+
+func _enter_game() -> void:
+	_slots_screen.close()
+	_close_windows()
+	GameFlow.set_state(GameFlow.State.PLAYING)
+
+
+## Zonas que el tutorial puede resaltar (las pide Tutorial.TARGET_IDS).
+func _tutorial_targets() -> Dictionary:
+	var tabs: TabContainer = _shop_panel.get_node("%Tabs")
+	var employees: Node = _shop_panel.get_node("%Employees")
+	return {
+		&"taco": $TacoButton,
+		&"counter": $CurrencyCounter,
+		&"shop_button": _shop_button,
+		&"shop_tabs": tabs.get_tab_bar(),
+		&"first_employee": employees.get_child(0) if employees.get_child_count() > 0 else null,
+		&"tps": $CurrencyCounter/Content/TpsLabel,
+		&"shop_title_bar": _shop_panel.get_node("%TitleBar"),
+		&"shop_close": _shop_panel.get_node("%CloseButton"),
+		&"day_bar": $DayBar,
+		&"sign": $SignButton,
+	}
+
+
+## Lo que el tutorial oculta al empezar y muestra poco a poco (Tutorial.REVEAL_IDS).
+func _tutorial_reveals() -> Dictionary:
+	return {
+		&"shop_button": _shop_button,
+		&"tps": $CurrencyCounter/Content/TpsLabel,
+		&"day_bar": $DayBar,
+		&"sign": $SignButton,
+		&"stats_button": _stats_button,
+	}
+
+
+# --- Preguntas ---
 
 func _on_delete_requested(slot: int) -> void:
 	_question = Question.DELETE_SLOT
@@ -80,6 +146,28 @@ func _on_reset_settings_requested() -> void:
 	_question = Question.RESET_SETTINGS
 	_confirm_dialog.ask("CONFIRM_RESET_SETTINGS", false)
 
+
+func _on_confirm_answered(choice: ConfirmDialog.Choice) -> void:
+	var yes: bool = choice == ConfirmDialog.Choice.YES
+	match _question:
+		Question.DELETE_SLOT:
+			if yes:
+				SaveManager.delete_slot(_pending_slot)
+		Question.RESET_SETTINGS:
+			if yes:
+				Settings.reset_to_defaults()
+		Question.WATCH_TUTORIAL:
+			if yes:
+				_start_tutorial(_pending_slot)
+			elif choice == ConfirmDialog.Choice.NO:
+				_start_new_game(_pending_slot)
+		Question.EXIT_TO_TITLE, Question.EXIT_APP:
+			# CANCEL: no pasa nada, se queda donde estaba.
+			if choice != ConfirmDialog.Choice.CANCEL:
+				_finish_exit(_question == Question.EXIT_APP, yes)
+
+
+# --- Salir ---
 
 ## Cerrar la ventana (X). Si hay que preguntar, antes se congela la partida.
 func _on_window_close_requested() -> void:
@@ -97,35 +185,19 @@ func _request_exit(exit_app: bool) -> void:
 		_finish_exit(exit_app, SaveManager.has_unsaved_changes())
 
 
-func _on_confirm_answered(choice: ConfirmDialog.Choice) -> void:
-	if _question == Question.RESET_SETTINGS:
-		if choice == ConfirmDialog.Choice.YES:
-			Settings.reset_to_defaults()
-		return
-
-	if _question == Question.DELETE_SLOT:
-		if choice == ConfirmDialog.Choice.YES:
-			SaveManager.delete_slot(_pending_slot)
-		return
-
-	var exit_app: bool = _question == Question.EXIT_APP
-	match choice:
-		ConfirmDialog.Choice.YES:
-			_finish_exit(exit_app, true)
-		ConfirmDialog.Choice.NO:
-			_finish_exit(exit_app, false)
-		# CANCEL: no pasa nada, se queda donde estaba.
-
-
 func _finish_exit(exit_app: bool, save_first: bool) -> void:
 	if save_first:
 		SaveManager.save_current()
+	Tutorial.cancel()
 	SaveManager.close_game()
 	if exit_app:
 		get_tree().quit()
 	else:
+		_close_windows()
 		GameFlow.set_state(GameFlow.State.TITLE)
 
+
+# --- Ventanas ---
 
 func _toggle_window(window: Control) -> void:
 	window.visible = not window.visible
@@ -143,3 +215,8 @@ func _close_top_window() -> bool:
 		return false
 	top.hide()
 	return true
+
+
+func _close_windows() -> void:
+	_shop_panel.hide()
+	_stats_panel.hide()

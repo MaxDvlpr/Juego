@@ -782,3 +782,22 @@ func _shift_P() -> void:
 		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 		Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
 		Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)])
+
+
+
+
+func _test_tutorial() -> void:
+	for error: String in Tutorial.validate_steps():
+		_failures += 1
+		push_error("FALLO tutorial: %s" % error)
+	var scene: Node = get_tree().current_scene
+	if not scene.has_method("_tutorial_targets"):
+		_failures += 1
+		push_error("FALLO tutorial: main.gd no tiene _tutorial_targets()")
+		return
+	var targets: Dictionary = scene.call("_tutorial_targets")
+	for id: StringName in Tutorial.TARGET_IDS:
+		_expect("tutorial: main entrega la zona %s" % id, targets.get(id) is Control, true)
+	var reveals: Dictionary = scene.call("_tutorial_reveals")
+	for id: StringName in Tutorial.REVEAL_IDS:
+		_expect("tutorial: main entrega lo que aparece: %s" % id, reveals.get(id) is Control, true)

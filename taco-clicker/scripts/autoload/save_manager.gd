@@ -87,11 +87,29 @@ func slot_exists(slot: int) -> bool:
 
 ## Empieza una partida nueva en un hueco: todo a valores por defecto, y se guarda ya.
 func new_game(slot: int) -> void:
+	start_unsaved_game()
+	claim_slot(slot)
+
+
+## Partida nueva sin hueco todavía (la del tutorial): no se guarda nada hasta claim_slot().
+func start_unsaved_game() -> void:
+	close_game()
 	apply_systems({})
+
+
+## La partida en curso pasa a ocupar un hueco: se guarda ya y cuenta como creada.
+func claim_slot(slot: int) -> void:
 	current_slot = slot
 	save_current()
 	game_created.emit(slot)
 
+
+## Primer hueco libre (1 a SLOT_COUNT); 0 si están todos ocupados.
+func get_first_empty_slot() -> int:
+	for slot: int in range(1, SLOT_COUNT + 1):
+		if not slot_exists(slot):
+			return slot
+	return 0
 ## Carga un hueco (el principal o, si está dañado, el respaldo). false si no se pudo.
 func load_slot(slot: int) -> bool:
 	var data: Dictionary = _read_slot(slot)

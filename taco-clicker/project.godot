@@ -33,6 +33,7 @@ GameState="*uid://2m84wvcf31ff"
 BonusManager="*uid://c2ks3qndyj85t"
 GameFlow="*uid://dg0xr54mmu3ie"
 Stats="*uid://b3i12e8asgxem"
+Tutorial="*uid://6ugbax2ythsc"
 DebugTools="*uid://kmgcidehmpb0"
 
 [display]

@@ -112,3 +112,19 @@ STAT_MAX_POPULARITY_BONUS,Bono máx. de popularidad,Max popularity bonus
 STAT_GAMES_CREATED,Partidas creadas,Games created
 STAT_GAMES_DELETED,Partidas borradas,Games deleted
 STAT_APP_LAUNCHES,Veces abierto,Times launched
+TUTORIAL_NEXT,Siguiente,Next
+TUTORIAL_SKIP,Omitir tutorial,Skip tutorial
+TUTORIAL_START,¡A abrir!,Let's open!
+CONFIRM_WATCH_TUTORIAL,¿Quieres ver el tutorial?,Do you want to see the tutorial?
+TUT_CLICK,Toca el taco para preparar tacos.,Tap the taco to make tacos.
+TUT_COUNTER,Aquí ves cuántos tacos tienes.,This shows how many tacos you have.
+TUT_SAVE_UP,Junta {cost} tacos para contratar ayuda.,Gather {cost} tacos to hire some help.
+TUT_OPEN_SHOP,Abre la tienda.,Open the shop.
+TUT_PRODUCTION_TAB,En Producción están tus empleados.,Your staff is in Production.
+TUT_HIRE,Contrata a tu primer empleado: {name}.,Hire your first employee: {name}.
+TUT_TPS,Ahora tu taquería produce sola. Este número es lo que gana por segundo.,Now your taqueria works on its own. This number is what it earns per second.
+TUT_DRAG,Arrastra la ventana desde su barra de arriba.,Drag the window by its top bar.
+TUT_CLOSE,Ciérrala con la X.,Close it with the X.
+TUT_DAY_BAR,Cada jornada dura 8 minutos. El sol baja mientras avanza el día.,Each shift lasts 8 minutes. The sun goes down as the day goes on.
+TUT_SIGN,Abierto: juegas activo y ganas popularidad. Descanso: tu taquería produce sola y gana estrellas.,Open: play actively and earn popularity. Resting: your taqueria works alone and earns stars.
+TUT_READY,¡Todo listo! Vamos a abrir la taquería.,All set! Let's open the taqueria.
