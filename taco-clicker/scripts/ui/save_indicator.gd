@@ -16,6 +16,9 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	# La raíz siempre visible: lo que aparece y desaparece es el cuadro (Box). Así el ojito
+	# del editor no puede dejar el aviso escondido para siempre.
+	show()
 	_box.hide()
 	SaveManager.saved.connect(_on_saved)
 	SaveManager.save_failed.connect(_on_save_failed)
