@@ -15,6 +15,7 @@ const VALUE_WIDTH: float = 40.0
 @onready var _tabs: TabContainer = %Tabs
 @onready var _back_button: Button = %BackButton
 @onready var _reset_button: Button = %ResetButton
+@onready var _reset_tips_button: Button = %ResetTipsButton
 @onready var _lists: Dictionary = {
 	Settings.TAB_GENERAL: %GeneralList,
 	Settings.TAB_SOUND: %SoundList,
@@ -29,6 +30,7 @@ func _ready() -> void:
 	hide()
 	_back_button.pressed.connect(close)
 	_reset_button.pressed.connect(reset_requested.emit)
+	_reset_tips_button.pressed.connect(_on_reset_tips_pressed)
 	for entry: Dictionary in Settings.SCHEMA:
 		_build_row(entry)
 	Settings.changed.connect(_on_setting_changed)
@@ -51,6 +53,8 @@ func open() -> void:
 	# Se reconstruye al abrir: los tamaños de ventana ofrecidos dependen de la pantalla actual.
 	_refresh_all()
 	_tabs.current_tab = 0
+	# Solo tiene sentido si hay algún consejo oculto.
+	_reset_tips_button.disabled = Tips.get_hidden_count() == 0
 	show()
 
 
@@ -162,3 +166,9 @@ func _on_slider_changed(value: float, key: StringName) -> void:
 
 func _on_toggled(pressed: bool, key: StringName) -> void:
 	Settings.set_value(key, pressed)
+	
+
+
+func _on_reset_tips_pressed() -> void:
+	Tips.reset_hidden()
+	_reset_tips_button.disabled = true

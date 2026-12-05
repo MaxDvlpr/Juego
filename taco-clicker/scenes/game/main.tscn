@@ -162,7 +162,6 @@ visible = false
 layout_mode = 1
 
 [node name="SaveIndicator" parent="." unique_id=941758754 instance=ExtResource("11_mogw1")]
-visible = false
 layout_mode = 1
 
 [node name="ConfirmDialog" parent="." unique_id=1839830843 instance=ExtResource("12_4c6dq")]

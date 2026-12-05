@@ -181,3 +181,17 @@ func _on_game_loaded() -> void:
 	# Si se guardó con el resumen del día abierto, vuelve a mostrarse.
 	if DayCycle.state == DayCycle.State.SUMMARY and _last_report != null:
 		day_report_ready.emit(_last_report)
+		
+		
+
+## Letrero al que pertenece el bono vigente (valores de DayCycle.Mode).
+func get_bonus_mode() -> int:
+	return _bonus_mode
+
+
+## ¿Se perdería el bono vigente si la jornada termina con el letrero actual?
+func is_bonus_at_risk() -> bool:
+	if DayCycle.state != DayCycle.State.RUNNING or DayCycle.mode == DayCycle.day_start_mode:
+		return false
+	var level: int = stars if _bonus_mode == DayCycle.Mode.IDLE else popularity
+	return level > 0

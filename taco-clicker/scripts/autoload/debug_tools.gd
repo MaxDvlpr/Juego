@@ -825,3 +825,24 @@ func _perf_line() -> String:
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		Performance.get_monitor(Performance.OBJECT_COUNT),
 		Performance.get_monitor(Performance.OBJECT_NODE_COUNT)]
+		
+
+
+# Shift+N: mostrar el consejo del letrero aunque esté oculto (para probarlo).
+func _shift_N() -> void:
+	var shown: bool = Tips.show_tip(&"sign_change", null,
+			{"kind": tr("TIP_BONUS_POPULARITY"), "bonus": "x1.4"}, true)
+	print("Consejo mostrado: %s" % shown)
+
+
+func _test_tips() -> void:
+	for error: String in Tips.validate_tips():
+		_failures += 1
+		push_error("FALLO consejos: %s" % error)
+	var previous: bool = Tips.is_hidden(&"sign_change")
+	Tips.set_hidden(&"sign_change", true)
+	_expect("consejos: se oculta", Tips.is_hidden(&"sign_change"), true)
+	_expect("consejos: oculto no se muestra", Tips.show_tip(&"sign_change"), false)
+	Tips.reset_hidden()
+	_expect("consejos: restablecer los vuelve a mostrar", Tips.is_hidden(&"sign_change"), false)
+	Tips.set_hidden(&"sign_change", previous)

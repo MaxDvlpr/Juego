@@ -3,7 +3,8 @@ extends Node
 ## Es el único dueño de la pausa nativa de Godot (get_tree().paused).
 ## Solo PLAYING deja correr el juego; los demás estados lo congelan.
 
-enum State { TITLE, PLAYING, PAUSED, CINEMATIC }
+## TIP: un consejo abierto (congela el juego sin mostrar el menú de pausa).
+enum State { TITLE, PLAYING, PAUSED, CINEMATIC, TIP }
 
 signal state_changed(new_state: State)
 

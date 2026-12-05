@@ -103,3 +103,10 @@ custom_minimum_size = Vector2(100, 20)
 layout_mode = 2
 focus_mode = 0
 text = "MENU_BACK"
+
+[node name="ResetTipsButton" type="Button" parent="Center/Panel/Layout/Buttons" unique_id=634095522]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 20)
+layout_mode = 2
+focus_mode = 0
+text = "SETTINGS_RESET_TIPS"

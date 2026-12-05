@@ -34,6 +34,7 @@ BonusManager="*uid://c2ks3qndyj85t"
 GameFlow="*uid://dg0xr54mmu3ie"
 Stats="*uid://b3i12e8asgxem"
 Tutorial="*uid://6ugbax2ythsc"
+Tips="*uid://8hjn1syrbbmj"
 DebugTools="*uid://kmgcidehmpb0"
 
 [display]

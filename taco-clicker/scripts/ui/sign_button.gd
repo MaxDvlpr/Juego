@@ -24,3 +24,10 @@ func _refresh() -> void:
 		text = tr("SIGN_ACTIVE")
 	else:
 		text = tr("SIGN_IDLE")
+
+	if BonusManager.is_bonus_at_risk():
+		var idle: bool = BonusManager.get_bonus_mode() == DayCycle.Mode.IDLE
+		Tips.show_tip(&"sign_change", self, {
+			"kind": tr("TIP_BONUS_STARS" if idle else "TIP_BONUS_POPULARITY"),
+			"bonus": "x%s" % snappedf(BonusManager.get_current_multiplier(), 0.01),
+		})

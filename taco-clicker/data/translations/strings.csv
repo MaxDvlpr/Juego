@@ -128,3 +128,9 @@ TUT_CLOSE,Ciérrala con la X.,Close it with the X.
 TUT_DAY_BAR,Cada jornada dura 8 minutos. El sol baja mientras avanza el día.,Each shift lasts 8 minutes. The sun goes down as the day goes on.
 TUT_SIGN,Abierto: juegas activo y ganas popularidad. Descanso: tu taquería produce sola y gana estrellas.,Open: play actively and earn popularity. Resting: your taqueria works alone and earns stars.
 TUT_READY,¡Todo listo! Vamos a abrir la taquería.,All set! Let's open the taqueria.
+TIP_OK,Entendido,Got it
+TIP_DONT_SHOW,No volver a mostrar,Don't show again
+TIP_BONUS_STARS,estrellas,stars
+TIP_BONUS_POPULARITY,popularidad,popularity
+TIP_SIGN_CHANGE,Cambiaste el letrero a mitad de la jornada. Si termina con este letrero tu bono de {kind} ({bonus}) empezará de cero. Vuelve al letrero anterior antes del cierre para conservarlo.,You switched the sign mid-shift. If the shift ends with this sign your {kind} bonus ({bonus}) will start over from zero. Switch back before closing time to keep it.
+SETTINGS_RESET_TIPS,Restablecer consejos,Reset tips
