@@ -119,6 +119,13 @@ func load_slot(slot: int) -> bool:
 	current_slot = slot
 	return true
 
+## true si algún hueco tiene archivo (aunque esté dañado).
+func has_any_slot() -> bool:
+	for slot: int in range(1, SLOT_COUNT + 1):
+		if slot_exists(slot):
+			return true
+	return false
+
 
 ## Entrega a cada sistema su sección (o {} si falta) y avisa de que terminó la carga.
 func apply_systems(systems: Dictionary) -> void:

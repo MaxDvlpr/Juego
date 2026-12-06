@@ -55,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Primer inicio (nunca se creó una partida): sin pantalla de inicio, directo al tutorial.
 func _check_first_launch() -> void:
-	if Stats.get_value(Stats.GAMES_CREATED, Stats.Scope.GLOBAL) > 0.0:
+	if Stats.get_value(Stats.GAMES_CREATED, Stats.Scope.GLOBAL) > 0.0 or SaveManager.has_any_slot():
 		return
 	var slot: int = SaveManager.get_first_empty_slot()
 	if slot != 0:
