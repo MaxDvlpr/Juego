@@ -29,7 +29,7 @@ const SLOT_COUNT: int = 3
 const DEBUG_SLOT: int = 1
 const DEFAULT_AUTOSAVE_SECONDS: float = 60.0
 
-## Segundos entre autoguardados. 0 = solo guardado manual (lo cambiarán los Ajustes).
+## Segundos entre autoguardados. 0 = solo guardado manual (lo asigna Settings).
 var autosave_seconds: float = DEFAULT_AUTOSAVE_SECONDS
 ## Hueco de la partida en curso; 0 = no hay partida en curso (no se guarda nada).
 var current_slot: int = 0

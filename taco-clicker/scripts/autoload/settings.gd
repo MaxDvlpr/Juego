@@ -2,7 +2,7 @@ extends Node
 ## Ajustes del jugador: idioma, sonido, pantalla, rendimiento, partículas y efectos, y
 ## autoguardado. Son del equipo, no de la partida: viven en su propio archivo (settings.cfg)
 ## y no cambian al cargar otro hueco.
-## Todo sale de la tabla SCHEMA: valores por defecto, validación y, más adelante, las filas
+## Todo sale de la tabla SCHEMA: valores por defecto, validación y las filas
 ## de la ventana de Ajustes. Añadir un ajuste = una entrada en SCHEMA + su rama en _apply().
 
 signal changed(key: StringName)

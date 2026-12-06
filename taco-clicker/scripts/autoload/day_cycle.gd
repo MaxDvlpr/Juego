@@ -1,6 +1,6 @@
 extends Node
 ## Máquina de estados del día. Solo lleva la jornada: no sabe nada de pausa,
-## menús ni cinemáticas (eso lo decidirá GameFlow más adelante).
+## menús ni cinemáticas (De eso se encarga GameFlow).
 
 ## WAITING: antes del día 1. La producción corre, el reloj del día espera.
 ## RUNNING: la jornada corre. SUMMARY: la jornada terminó.

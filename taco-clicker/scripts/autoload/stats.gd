@@ -213,8 +213,7 @@ func format_value(key: StringName, value: float) -> String:
 		Format.DURATION:
 			return NumberFormat.duration(value)
 		Format.DATE:
-			var bias_minutes: int = int(Time.get_time_zone_from_system()["bias"])
-			return Time.get_datetime_string_from_unix_time(int(value) + bias_minutes * 60, true).substr(0, 16)
+			return NumberFormat.date(int(value))
 	return NumberFormat.compact(value)
 
 

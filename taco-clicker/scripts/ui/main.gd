@@ -1,5 +1,8 @@
 extends Control
 
+## Coordina la pantalla principal: inicio, partidas, tutorial, preguntas (ConfirmDialog)
+## y salida. Las pantallas solo emiten señales; aquí se decide qué hacer.
+
 ## Qué pregunta está abierta en el diálogo de confirmación.
 enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS, WATCH_TUTORIAL }
 

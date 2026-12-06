@@ -1,7 +1,7 @@
 class_name DayReport
 extends RefCounted
 ## Datos de una jornada terminada. Los llena BonusManager y los leen el resumen del día
-## y, más adelante, las estadísticas. También se guarda en la partida (el resumen debe
+## y las estadísticas. También se guarda en la partida (el resumen debe
 ## reaparecer si se guardó con él abierto).
 
 ## Valor de `result` cuando la jornada no se evaluó (por ejemplo, si cambió el letrero).

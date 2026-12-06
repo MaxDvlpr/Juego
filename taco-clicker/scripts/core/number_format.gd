@@ -79,3 +79,9 @@ static func duration(seconds: float) -> String:
 	if minutes > 0:
 		return "%d min" % minutes
 	return "%d s" % total
+
+## Fecha y hora locales ("2026-12-03 14:20"). Recibe hora UTC (unix, como la guardan los
+## archivos) y la corrige con el huso horario actual del equipo.
+static func date(unix_time: int) -> String:
+	var bias_minutes: int = int(Time.get_time_zone_from_system()["bias"])
+	return Time.get_datetime_string_from_unix_time(unix_time + bias_minutes * 60, true).substr(0, 16)

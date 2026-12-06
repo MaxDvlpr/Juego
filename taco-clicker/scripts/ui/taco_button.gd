@@ -1,5 +1,7 @@
 extends ColorRect
 
+## El taco que se toca: cada clic suma tacos y hace un pequeño rebote.
+
 const POP_START_SCALE := Vector2(0.9, 0.9)
 const POP_DURATION := 0.12
 

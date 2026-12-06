@@ -34,7 +34,9 @@ mouse_filter = 2
 theme_override_constants/separation = 3
 
 [node name="Icon" type="ColorRect" parent="Margin/Box" unique_id=596400451]
+custom_minimum_size = Vector2(6, 6)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.9490196, 0.69803923, 0.1882353, 1)
 

@@ -1,5 +1,7 @@
 extends Node
 
+## Tacos, total ganado, empleados y producción. Los demás sistemas escuchan sus señales.
+
 signal tacos_changed(new_amount: float)
 signal production_changed(tacos_per_second: float)
 signal employee_level_changed(id: StringName, new_level: int)

@@ -870,3 +870,8 @@ func _test_tips() -> void:
 	_expect("consejos: restablecer los vuelve a mostrar", Tips.is_hidden(&"sign_change"), false)
 	for id: StringName in previous:
 		Tips.set_hidden(id, previous[id])
+
+func _test_date() -> void:
+	_expect("fecha: formato AAAA-MM-DD HH:MM", NumberFormat.date(0).length(), 16)
+	_expect("fecha: el mismo instante da el mismo texto",
+			NumberFormat.date(1765000000), NumberFormat.date(1765000000))

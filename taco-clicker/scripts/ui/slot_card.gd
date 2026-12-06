@@ -71,19 +71,10 @@ func _build_info(info: Dictionary) -> String:
 		parts.append(NumberFormat.duration(float(info["played_seconds"])))
 	return " - ".join(parts)
 
-
-## Fecha y hora locales ("2026-12-03 14:20"). El archivo guarda hora UTC y se corrige
-## con el huso horario actual del equipo.
-func _format_date(unix_time: int) -> String:
-	var bias_minutes: int = int(Time.get_time_zone_from_system()["bias"])
-	var local_time: int = unix_time + bias_minutes * 60
-	return Time.get_datetime_string_from_unix_time(local_time, true).substr(0, 16)
-
-
 ## "Total ganado: 1M tacos - 2026-12-03 14:20". Si la ficha no trae total (guardado antiguo),
 ## solo la fecha.
 func _build_footer(info: Dictionary) -> String:
-	var date_text: String = _format_date(info["saved_at"])
+	var date_text: String = NumberFormat.date(info["saved_at"])
 	var lifetime: Dictionary = info["lifetime"]
 	if lifetime.is_empty():
 		return date_text
