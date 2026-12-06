@@ -62,10 +62,10 @@ SETTING_AUTOSAVE,Autoguardado,Autosave
 SETTING_AUTOSAVE_MANUAL,Solo manual,Manual only
 SETTING_MASTER_VOLUME,Volumen general,Master volume
 SETTING_MUSIC_VOLUME,Música,Music
-SETTING_SFX_VOLUME,Efectos de sonido,
+SETTING_SFX_VOLUME,Efectos de sonido,Sound effects
 WINDOW_MODE_WINDOWED,Ventana,Windowed
-WINDOW_MODE_BORDERLESS,Ventana sin bordesSound effects
-SETTING_WINDOW_MODE,Modo de pantalla,Screen mode,Borderless window
+WINDOW_MODE_BORDERLESS,Ventana sin bordes,Borderless window
+SETTING_WINDOW_MODE,Modo de pantalla,Screen mode
 WINDOW_MODE_FULLSCREEN,Pantalla completa,Fullscreen
 SETTING_WINDOW_SCALE,Tamaño de ventana,Window size
 SETTING_VSYNC,V-Sync,V-Sync
