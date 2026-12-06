@@ -66,6 +66,13 @@ layout_mode = 2
 focus_mode = 0
 text = "MENU_SETTINGS"
 
+[node name="StatsButton" type="Button" parent="Center/Layout" unique_id=941096873]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 20)
+layout_mode = 2
+focus_mode = 0
+text = "STATS_BUTTON"
+
 [node name="QuitButton" type="Button" parent="Center/Layout" unique_id=1980359839]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 20)

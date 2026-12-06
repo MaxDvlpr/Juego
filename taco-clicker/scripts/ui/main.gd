@@ -6,6 +6,10 @@ extends Control
 ## Qué pregunta está abierta en el diálogo de confirmación.
 enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS, WATCH_TUTORIAL }
 
+## z_index de las ventanas en la pantalla de inicio: encima de TitleScreen (20) y debajo de
+## Partidas (22), Ajustes (24) y el diálogo de confirmación (30).
+const TITLE_WINDOWS_Z: int = 21
+
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
 @onready var _stats_panel: StatsPanel = %StatsPanel
@@ -15,6 +19,8 @@ enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS, WATCH_TUTO
 @onready var _settings_screen: SettingsScreen = %SettingsScreen
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _confirm_dialog: ConfirmDialog = %ConfirmDialog
+@onready var _windows: Control = %Windows
+@onready var _day_summary: Control = %DaySummary
 
 var _question: Question = Question.EXIT_TO_TITLE
 ## Hueco al que se refiere la pregunta abierta (borrar o ver el tutorial).
@@ -39,6 +45,9 @@ func _ready() -> void:
 	_confirm_dialog.answered.connect(_on_confirm_answered)
 	SaveManager.quit_requested.connect(_on_window_close_requested)
 	Tutorial.finished.connect(_on_tutorial_finished)
+	_title_screen.stats_requested.connect(_stats_panel.show)
+	GameFlow.state_changed.connect(_on_flow_state_changed)
+	_on_flow_state_changed(GameFlow.state)
 	_check_first_launch()
 
 
@@ -223,3 +232,21 @@ func _close_top_window() -> bool:
 func _close_windows() -> void:
 	_shop_panel.hide()
 	_stats_panel.hide()
+
+
+
+func _on_flow_state_changed(state: GameFlow.State) -> void:
+	var on_title: bool = state == GameFlow.State.TITLE
+	_place_windows(on_title)
+	_stats_panel.set_game_scope_available(not on_title)
+
+
+## Godot dibuja según z_index, pero reparte los clics según el orden del árbol: hay que
+## mover las dos cosas a la vez para que ambas coincidan.
+## En el inicio, las ventanas van justo después de TitleScreen; jugando, antes de DaySummary.
+func _place_windows(on_title: bool) -> void:
+	if on_title and _windows.get_index() < _title_screen.get_index():
+		move_child(_windows, _title_screen.get_index())
+	elif not on_title and _windows.get_index() > _day_summary.get_index():
+		move_child(_windows, _day_summary.get_index())
+	_windows.z_index = TITLE_WINDOWS_Z if on_title else 0
