@@ -60,6 +60,7 @@ func set_scope(scope: Stats.Scope) -> void:
 	(_game_button if scope == Stats.Scope.GAME else _global_button).button_pressed = true
 	_refresh_texts()
 
+
 ## Fuera de una partida (pantalla de inicio) solo tienen sentido las globales.
 func set_game_scope_available(available: bool) -> void:
 	_game_button.disabled = not available

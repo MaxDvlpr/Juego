@@ -1,5 +1,4 @@
 extends Control
-
 ## Coordina la pantalla principal: inicio, partidas, tutorial, preguntas (ConfirmDialog)
 ## y salida. Las pantallas solo emiten señales; aquí se decide qué hacer.
 
@@ -232,7 +231,6 @@ func _close_top_window() -> bool:
 func _close_windows() -> void:
 	_shop_panel.hide()
 	_stats_panel.hide()
-
 
 
 func _on_flow_state_changed(state: GameFlow.State) -> void:

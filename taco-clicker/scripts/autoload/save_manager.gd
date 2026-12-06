@@ -110,6 +110,8 @@ func get_first_empty_slot() -> int:
 		if not slot_exists(slot):
 			return slot
 	return 0
+
+
 ## Carga un hueco (el principal o, si está dañado, el respaldo). false si no se pudo.
 func load_slot(slot: int) -> bool:
 	var data: Dictionary = _read_slot(slot)
@@ -118,6 +120,7 @@ func load_slot(slot: int) -> bool:
 	apply_systems(data["systems"])
 	current_slot = slot
 	return true
+
 
 ## true si algún hueco tiene archivo (aunque esté dañado).
 func has_any_slot() -> bool:
@@ -149,6 +152,7 @@ func save_if_automatic() -> void:
 	if current_slot != 0 and autosave_seconds > 0.0:
 		save_current()
 
+
 ## Escribe el estado actual en un hueco, de forma segura (temporal + respaldo).
 func save_slot(slot: int) -> bool:
 	_since_save = 0.0
@@ -162,6 +166,7 @@ func save_slot(slot: int) -> bool:
 	saved.emit(slot)
 	return true
 
+
 func delete_slot(slot: int) -> void:
 	var existed: bool = slot_exists(slot)
 	var path: String = slot_path(slot)
@@ -174,6 +179,7 @@ func delete_slot(slot: int) -> void:
 	# Solo cuentan los huecos reales: el de pruebas (99) no.
 	if existed and slot >= 1 and slot <= SLOT_COUNT:
 		game_deleted.emit(slot)
+
 
 ## Todo lo que va al archivo: cabecera, ficha del hueco (summary) y una sección por sistema.
 func build_save() -> Dictionary:
@@ -353,7 +359,6 @@ func get_latest_slot() -> int:
 			best_time = int(info["saved_at"])
 			best_slot = slot
 	return best_slot
-
 
 
 # --- Archivos JSON seguros (los usan las partidas y las estadísticas globales) ---

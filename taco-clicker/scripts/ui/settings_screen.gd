@@ -166,7 +166,6 @@ func _on_slider_changed(value: float, key: StringName) -> void:
 
 func _on_toggled(pressed: bool, key: StringName) -> void:
 	Settings.set_value(key, pressed)
-	
 
 
 func _on_reset_tips_pressed() -> void:

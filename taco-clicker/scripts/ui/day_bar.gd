@@ -16,10 +16,12 @@ func _ready() -> void:
 	_refresh_day_label()
 	_refresh_sun()
 
+
 ## Al cambiar el idioma en caliente, "Día N" se vuelve a traducir.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_day_label()
+
 
 func _on_day_time_changed(_progress: float) -> void:
 	_refresh_sun()

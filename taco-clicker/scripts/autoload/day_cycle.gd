@@ -135,7 +135,6 @@ func _update_phase() -> void:
 	phase_changed.emit(phase)
 
 
-
 # --- Guardado ---
 
 func save_data() -> Dictionary:

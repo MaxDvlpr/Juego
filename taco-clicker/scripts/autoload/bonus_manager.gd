@@ -146,7 +146,6 @@ func _apply_bonus() -> void:
 	Modifiers.set_modifier(Modifiers.TPS, BONUS_ID, Modifiers.Op.MULT, get_current_multiplier())
 
 
-
 # --- Guardado ---
 
 func save_data() -> Dictionary:
@@ -181,8 +180,7 @@ func _on_game_loaded() -> void:
 	# Si se guardó con el resumen del día abierto, vuelve a mostrarse.
 	if DayCycle.state == DayCycle.State.SUMMARY and _last_report != null:
 		day_report_ready.emit(_last_report)
-		
-		
+
 
 ## Letrero al que pertenece el bono vigente (valores de DayCycle.Mode).
 func get_bonus_mode() -> int:

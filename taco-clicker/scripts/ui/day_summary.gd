@@ -88,6 +88,7 @@ func _format_tacos(amount: float) -> String:
 func _format_bonus(bonus: float) -> String:
 	return str(snappedf(bonus, 0.01))
 
+
 ## Al cargar otra partida, el panel de un resumen anterior no debe quedarse abierto.
 ## (Si la partida cargada también estaba en el resumen, BonusManager lo vuelve a mostrar.)
 func _on_day_state_changed(new_state: DayCycle.State) -> void:

@@ -1,5 +1,4 @@
 extends Node
-
 ## Tacos, total ganado, empleados y producción. Los demás sistemas escuchan sus señales.
 
 signal tacos_changed(new_amount: float)
@@ -147,7 +146,6 @@ func _recalculate_production() -> void:
 		total += Modifiers.get_value(Modifiers.employee_tps_stat(employee.id), base)
 	tacos_per_second = Modifiers.get_value(Modifiers.TPS, total)
 	production_changed.emit(tacos_per_second)
-
 
 
 # --- Guardado ---

@@ -71,6 +71,7 @@ func _build_info(info: Dictionary) -> String:
 		parts.append(NumberFormat.duration(float(info["played_seconds"])))
 	return " - ".join(parts)
 
+
 ## "Total ganado: 1M tacos - 2026-12-03 14:20". Si la ficha no trae total (guardado antiguo),
 ## solo la fecha.
 func _build_footer(info: Dictionary) -> String:

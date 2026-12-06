@@ -66,6 +66,7 @@ static func _group_thousands(n: int) -> String:
 			result = THOUSANDS_SEPARATOR + result
 	return result
 
+
 ## Duración legible con las dos unidades mayores: "45 s", "12 min", "3 h 20 min", "5 d 4 h".
 static func duration(seconds: float) -> String:
 	var total: int = int(maxf(seconds, 0.0))
@@ -79,6 +80,7 @@ static func duration(seconds: float) -> String:
 	if minutes > 0:
 		return "%d min" % minutes
 	return "%d s" % total
+
 
 ## Fecha y hora locales ("2026-12-03 14:20"). Recibe hora UTC (unix, como la guardan los
 ## archivos) y la corrige con el huso horario actual del equipo.
