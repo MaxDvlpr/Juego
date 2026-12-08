@@ -38,7 +38,7 @@ const SHIFT_HELP: String = """Shift + tecla (funcionan siempre, también en paus
   B FPS en segundo plano | K pantalla encendida | F mostrar FPS
   R restablecer ajustes | I imprimir ajustes
   S imprimir estadísticas | Z borrar estadísticas globales
-  N forzar el consejo del letrero | P rendimiento | H esta ayuda"""
+  N forzar el consejo del letrero | P rendimiento | J idioma de prueba (fuentes) | H esta ayuda"""
 
 ## Nombre con el que las teclas registran sus modificadores.
 const DEBUG_SOURCE: StringName = &"debug"
@@ -53,6 +53,9 @@ const TEST_SLOT: int = 99
 
 ## Cada cuánto se escribe una línea de rendimiento en el Output y en user://logs/godot.log.
 const PERF_LOG_SECONDS: float = 60.0
+
+## Idiomas que recorre Shift+J (solo prueba de fuentes; no se guarda en Ajustes).
+const DEBUG_LOCALES: Array[String] = ["es", "en", "zh_CN", "zh_TW", "ja", "ko"]
 
 var _failures: int = 0
 var _perf_since_log: float = 0.0
@@ -876,3 +879,25 @@ func _test_date() -> void:
 	_expect("fecha: formato AAAA-MM-DD HH:MM", NumberFormat.date(0).length(), 16)
 	_expect("fecha: el mismo instante da el mismo texto",
 			NumberFormat.date(1765000000), NumberFormat.date(1765000000))
+
+
+func _shift_J() -> void:
+	var index: int = DEBUG_LOCALES.find(TranslationServer.get_locale())
+	var next: String = DEBUG_LOCALES[(index + 1) % DEBUG_LOCALES.size()]
+	TranslationServer.set_locale(next)
+	print("Idioma de prueba: %s (fuente: %s)" % [next, LocaleFonts.font_path_for(next)])
+
+
+func _test_locale_fonts() -> void:
+	for path: String in LocaleFonts.CJK_FONTS.values():
+		if not ResourceLoader.exists(path):
+			_fail("LocaleFonts: no existe %s" % path)
+	if LocaleFonts.font_path_for("es") != "" or LocaleFonts.font_path_for("en_US") != "":
+		_fail("LocaleFonts: español o inglés no deberían cambiar de fuente")
+	if LocaleFonts.font_path_for("zh_TW") != LocaleFonts.CJK_FONTS["zh_TW"]:
+		_fail("LocaleFonts: zh_TW debería usar chino tradicional")
+	if LocaleFonts.font_path_for("zh_CN") != LocaleFonts.CJK_FONTS["zh"]:
+		_fail("LocaleFonts: zh_CN debería usar chino simplificado")
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme.get_font_size(&"font_size", LocaleFonts.LARGE_TYPE) != theme.default_font_size * 2:
+		_fail("LocaleFonts: LargeLabel debería medir el doble del tamaño normal")

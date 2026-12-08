@@ -31,7 +31,7 @@ color = Color(1, 1, 0, 1)
 
 [node name="TacosLabel" type="Label" parent="Content/Row" unique_id=756534327]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"LargeLabel"
 script = ExtResource("1_ac00i")
 
 [node name="TpsLabel" type="Label" parent="Content" unique_id=1426354412]

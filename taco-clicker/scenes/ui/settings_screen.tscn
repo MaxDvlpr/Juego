@@ -40,7 +40,7 @@ theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="Center/Panel/Layout" unique_id=1328207178]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"LargeLabel"
 text = "SETTINGS_TITLE"
 horizontal_alignment = 1
 

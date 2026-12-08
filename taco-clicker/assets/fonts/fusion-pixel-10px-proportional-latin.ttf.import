@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bs42h55jsl00a"
-path="res://.godot/imported/Silkscreen-Regular.ttf-0088f200f2f1c02c371962cb8d277333.fontdata"
+uid="uid://d1owulvxfhaem"
+path="res://.godot/imported/fusion-pixel-10px-proportional-latin.ttf-96a69e5cc1cf35aa8ba1c06871d37f64.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Silkscreen-Regular.ttf"
-dest_files=["res://.godot/imported/Silkscreen-Regular.ttf-0088f200f2f1c02c371962cb8d277333.fontdata"]
+source_file="res://assets/fonts/fusion-pixel-10px-proportional-latin.ttf"
+dest_files=["res://.godot/imported/fusion-pixel-10px-proportional-latin.ttf-96a69e5cc1cf35aa8ba1c06871d37f64.fontdata"]
 
 [params]
 

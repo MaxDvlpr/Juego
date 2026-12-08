@@ -1,7 +1,9 @@
 [gd_resource type="Theme" format=3 uid="uid://dber2mjthbx3w"]
 
-[ext_resource type="FontFile" uid="uid://bs42h55jsl00a" path="res://assets/fonts/Silkscreen-Regular.ttf" id="1_rjgu6"]
+[ext_resource type="FontFile" uid="uid://d1owulvxfhaem" path="res://assets/fonts/fusion-pixel-10px-proportional-latin.ttf" id="1_rjgu6"]
 
 [resource]
 default_font = ExtResource("1_rjgu6")
-default_font_size = 8
+default_font_size = 10
+LargeLabel/base_type = &"Label"
+LargeLabel/font_sizes/font_size = 20
