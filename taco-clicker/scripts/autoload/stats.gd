@@ -124,8 +124,8 @@ func _ready() -> void:
 	SaveManager.saved.connect(_on_slot_saved)
 	SaveManager.game_created.connect(_on_game_created)
 	SaveManager.game_deleted.connect(_on_game_deleted)
-	GameState.tacos_earned.connect(_on_tacos_earned)
-	GameState.clicked.connect(_on_clicked)
+	Wallet.tacos_earned.connect(_on_tacos_earned)
+	Wallet.clicked.connect(_on_clicked)
 	BonusManager.day_report_ready.connect(_on_day_report)
 	BonusManager.stars_changed.connect(_on_bonus_level_changed)
 	BonusManager.popularity_changed.connect(_on_bonus_level_changed)
@@ -249,9 +249,9 @@ func _on_game_loaded() -> void:
 
 func _on_tacos_earned(amount: float, source: StringName) -> void:
 	add_amount(TACOS_EARNED, amount)
-	if source == GameState.SOURCE_CLICK:
+	if source == Wallet.SOURCE_CLICK:
 		add_amount(TACOS_FROM_CLICKS, amount)
-	elif source == GameState.SOURCE_PRODUCTION:
+	elif source == Wallet.SOURCE_PRODUCTION:
 		add_amount(TACOS_FROM_PRODUCTION, amount)
 
 
@@ -266,8 +266,8 @@ func _on_day_report(report: DayReport) -> void:
 		return
 	game_stats.last_report_day = report.day
 	# Los tacos por clic y por segundo son los de ese momento (al cierre del día).
-	var tps: float = GameState.tacos_per_second
-	var click_value: float = GameState.get_tacos_per_click()
+	var tps: float = Employees.tacos_per_second
+	var click_value: float = Wallet.get_tacos_per_click()
 	var touched: Dictionary = {}
 	for store: StatsStore in [game_stats, global_stats]:
 		for key: StringName in _count_report(store, report, tps, click_value):

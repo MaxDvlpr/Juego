@@ -13,7 +13,7 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"click"):
-		GameState.click()
+		Wallet.click()
 		_play_pop()
 
 

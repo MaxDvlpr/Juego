@@ -38,7 +38,7 @@ var _last_report: DayReport = null
 
 
 func _ready() -> void:
-	GameState.clicked.connect(_on_clicked)
+	Wallet.clicked.connect(_on_clicked)
 	DayCycle.day_started.connect(_on_day_started)
 	DayCycle.day_finished.connect(_on_day_finished)
 	Modifiers.stat_changed.connect(_on_stat_changed)
@@ -65,7 +65,7 @@ func _on_day_started(day_number: int) -> void:
 	# el contador de tacos arrancó al terminar el día anterior, para no perder lo ganado
 	# durante el resumen.
 	if day_number == 1:
-		_tacos_at_day_start = GameState.tacos_earned_total
+		_tacos_at_day_start = Wallet.tacos_earned_total
 	# Si el letrero cambió entre un día y otro (durante el resumen), el bono nuevo empieza de cero.
 	if DayCycle.day_start_mode != _bonus_mode:
 		_reset_to_mode(DayCycle.day_start_mode)
@@ -100,13 +100,13 @@ func _on_day_finished(day_number: int) -> void:
 	var report := DayReport.new()
 	report.day = day_number
 	report.mode = DayCycle.mode
-	report.tacos = GameState.tacos_earned_total - _tacos_at_day_start
+	report.tacos = Wallet.tacos_earned_total - _tacos_at_day_start
 	report.clicks = _clicks_today
 	report.result = result
 	report.was_reset = was_reset
 	report.bonus = get_current_multiplier()
 	# El día siguiente cuenta desde aquí: lo que se gane con el resumen abierto será suyo.
-	_tacos_at_day_start = GameState.tacos_earned_total
+	_tacos_at_day_start = Wallet.tacos_earned_total
 	day_report_ready.emit(report)
 	_last_report = report
 
@@ -164,8 +164,8 @@ func load_data(data: Dictionary) -> void:
 	popularity = SaveManager.read_int(data, "popularity", 0, 0, MAX_LEVEL)
 	_bonus_mode = SaveManager.read_int(data, "bonus_mode", DayCycle.Mode.ACTIVE, 0, DayCycle.Mode.size() - 1)
 	_clicks_today = SaveManager.read_int(data, "clicks_today", 0)
-	# GameState ya cargó (va antes en Autoloads): este contador nunca supera lo ganado.
-	_tacos_at_day_start = SaveManager.read_float(data, "tacos_at_day_start", 0.0, 0.0, GameState.tacos_earned_total)
+	# Wallet ya cargó (va antes en Autoloads): este contador nunca supera lo ganado.
+	_tacos_at_day_start = SaveManager.read_float(data, "tacos_at_day_start", 0.0, 0.0, Wallet.tacos_earned_total)
 	var raw_report: Variant = data.get("last_report")
 	_last_report = null
 	if raw_report is Dictionary and not (raw_report as Dictionary).is_empty():

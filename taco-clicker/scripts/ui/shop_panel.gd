@@ -10,7 +10,7 @@ const EMPLOYEE_ROW: PackedScene = preload("res://scenes/ui/employee_row.tscn")
 
 
 func _ready() -> void:
-	for data: EmployeeData in GameState.get_all_employees():
+	for data: EmployeeData in Employees.get_all():
 		var row := EMPLOYEE_ROW.instantiate() as EmployeeRow
 		_employees.add_child(row)
 		row.setup(data)

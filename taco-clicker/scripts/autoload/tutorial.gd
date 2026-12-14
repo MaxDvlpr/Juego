@@ -72,7 +72,7 @@ func _ready() -> void:
 	_build_ui()
 	_root.hide()
 	set_process(false)
-	GameState.clicked.connect(_on_clicked)
+	Wallet.clicked.connect(_on_clicked)
 	GameFlow.state_changed.connect(_on_flow_state_changed)
 
 
@@ -169,13 +169,13 @@ func _is_step_done() -> bool:
 		Until.CLICKS:
 			return _step_clicks >= int(step["amount"])
 		Until.CAN_AFFORD_FIRST:
-			return GameState.can_afford(_first_employee().cost_for_next_level(0))
+			return Wallet.can_afford(_first_employee().cost_for_next_level(0))
 		Until.SHOP_OPEN:
 			return _shop.visible
 		Until.PRODUCTION_TAB:
 			return _shop.visible and _shop_tabs.current_tab == PRODUCTION_TAB_INDEX
 		Until.HIRED:
-			return GameState.get_employee_level(_first_employee().id) >= 1
+			return Employees.get_level(_first_employee().id) >= 1
 		Until.WINDOW_MOVED:
 			return _shop.visible and _shop.position.distance_to(_step_start_position) >= MIN_DRAG_PIXELS
 		Until.SHOP_CLOSED:
@@ -205,7 +205,7 @@ func _reveal(id: StringName) -> void:
 
 
 func _first_employee() -> EmployeeData:
-	return GameState.get_all_employees()[0]
+	return Employees.get_all()[0]
 
 
 func _on_clicked() -> void:

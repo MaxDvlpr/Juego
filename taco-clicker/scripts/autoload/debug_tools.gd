@@ -70,7 +70,7 @@ func _ready() -> void:
 	# Sigue recibiendo teclas con el árbol pausado.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	print(HELP)
-	for error: String in GameState.CATALOG.validate():
+	for error: String in Employees.validate_catalog():
 		push_error("Catálogo de empleados: %s" % error)
 
 
@@ -119,9 +119,9 @@ func _print_state() -> void:
 		DayCycle.Mode.keys()[DayCycle.mode], DayCycle.Mode.keys()[DayCycle.day_start_mode],
 		DayCycle.State.keys()[DayCycle.state], BonusManager.stars, BonusManager.popularity,
 		snappedf(BonusManager.get_current_multiplier(), 0.01),
-		snappedf(GameState.get_global_multiplier(), 0.01),
-		GameState.get_tacos_per_click(), NumberFormat.rate(GameState.tacos_per_second),
-		NumberFormat.short(GameState.tacos)])
+		snappedf(Employees.get_global_multiplier(), 0.01),
+		Wallet.get_tacos_per_click(), NumberFormat.rate(Employees.tacos_per_second),
+		NumberFormat.short(Wallet.tacos)])
 
 
 # --- Teclas: tiempo y día ---
@@ -159,24 +159,24 @@ func _set_time_scale(value: float) -> void:
 # --- Teclas: economía y modificadores ---
 
 func _key_5() -> void:
-	var employees: Array[EmployeeData] = GameState.get_all_employees()
+	var employees: Array[EmployeeData] = Employees.get_all()
 	if employees.is_empty():
 		return
-	GameState.set_employee_level(employees[0].id, 25)
+	Employees.set_level(employees[0].id, 25)
 	print("%s a nivel 25" % employees[0].id)
 
 
 func _key_6() -> void:
-	GameState.add_tacos(1000.0)
+	Wallet.add_tacos(1000.0)
 
 
 func _key_7() -> void:
-	GameState.add_tacos(1000000.0)
+	Wallet.add_tacos(1000000.0)
 
 
 func _key_8() -> void:
 	for i: int in 150:
-		GameState.click()
+		Wallet.click()
 
 
 func _key_C() -> void:
@@ -457,7 +457,7 @@ func _test_employees() -> void:
 	_expect("ciclo detectado", cycle.validate().size() > 0, true)
 
 	# El catálogo real del juego
-	var real_errors: Array[String] = GameState.CATALOG.validate()
+	var real_errors: Array[String] = Employees.validate_catalog()
 	for error: String in real_errors:
 		push_error("Catálogo de empleados: %s" % error)
 	_expect("catálogo real sin errores", real_errors.size(), 0)
@@ -537,12 +537,12 @@ func _test_save() -> void:
 
 	# Cada sistema sanea datos hostiles (y luego se restaura el estado real)
 	var snapshot: Dictionary = SaveManager.build_save()["systems"]
-	var first: EmployeeData = GameState.get_all_employees()[0]
-	GameState.load_data({"tacos": -5, "tacos_earned_total": "x",
-			"employee_levels": {str(first.id): 9999, "fantasma": 3}})
-	_expect("guardado: tacos negativos quedan en 0", GameState.tacos, 0.0)
-	_expect("guardado: nivel recortado al máximo", GameState.get_employee_level(first.id), first.max_level)
-	_expect("guardado: empleado desconocido descartado", GameState.get_employee_level(&"fantasma"), 0)
+	var first: EmployeeData = Employees.get_all()[0]
+	Wallet.load_data({"tacos": -5, "tacos_earned_total": "x"})
+	Employees.load_data({"levels": {str(first.id): 9999, "fantasma": 3}})
+	_expect("guardado: tacos negativos quedan en 0", Wallet.tacos, 0.0)
+	_expect("guardado: nivel recortado al máximo", Employees.get_level(first.id), first.max_level)
+	_expect("guardado: empleado desconocido descartado", Employees.get_level(&"fantasma"), 0)
 	DayCycle.load_data({"state": 77, "day_time": 99999.0, "day_number": -4})
 	_expect("guardado: hora del día recortada", DayCycle.day_time, DayCycle.DAY_DURATION)
 	_expect("guardado: el día mínimo es 1", DayCycle.day_number, 1)
@@ -553,7 +553,7 @@ func _test_save() -> void:
 
 	# Ciclo completo con el hueco de pruebas, sin tocar la partida real
 	var previous_slot: int = SaveManager.current_slot
-	var tacos_before: float = GameState.tacos_earned_total
+	var tacos_before: float = Wallet.tacos_earned_total
 	var day_before: int = DayCycle.day_number
 	SaveManager.delete_slot(TEST_SLOT)
 	_expect("guardado: crea el archivo", SaveManager.save_slot(TEST_SLOT), true)
@@ -563,7 +563,7 @@ func _test_save() -> void:
 	broken.store_string("{ esto no es json")
 	broken.close()
 	_expect("guardado: con el principal roto carga el respaldo", SaveManager.load_slot(TEST_SLOT), true)
-	_expect("guardado: conserva los tacos", GameState.tacos_earned_total, tacos_before)
+	_expect("guardado: conserva los tacos", Wallet.tacos_earned_total, tacos_before)
 	_expect("guardado: conserva el día", DayCycle.day_number, day_before)
 	SaveManager.delete_slot(TEST_SLOT)
 	var future: FileAccess = FileAccess.open(SaveManager.slot_path(TEST_SLOT), FileAccess.WRITE)
@@ -578,24 +578,24 @@ func _test_save() -> void:
 func _test_unsaved_changes() -> void:
 	var previous_slot: int = SaveManager.current_slot
 	var previous_seconds: float = SaveManager.autosave_seconds
-	var tacos_before: float = GameState.tacos
+	var tacos_before: float = Wallet.tacos
 	SaveManager.delete_slot(TEST_SLOT)
 	SaveManager.current_slot = TEST_SLOT
 	SaveManager.save_current()
 	_expect("cambios: recién guardado no hay cambios", SaveManager.has_unsaved_changes(), false)
-	GameState.tacos += 1.0
+	Wallet.tacos += 1.0
 	_expect("cambios: tras ganar tacos hay cambios", SaveManager.has_unsaved_changes(), true)
 	SaveManager.autosave_seconds = 0.0
 	_expect("cambios: en manual con cambios se pregunta", SaveManager.needs_exit_confirmation(), true)
 	SaveManager.save_current()
 	_expect("cambios: guardar quita la pregunta", SaveManager.needs_exit_confirmation(), false)
 	SaveManager.autosave_seconds = 60.0
-	GameState.tacos += 1.0
+	Wallet.tacos += 1.0
 	_expect("cambios: en automático no se pregunta", SaveManager.needs_exit_confirmation(), false)
 	SaveManager.close_game()
 	_expect("cambios: sin partida en curso no hay cambios", SaveManager.has_unsaved_changes(), false)
 	SaveManager.delete_slot(TEST_SLOT)
-	GameState.tacos = tacos_before
+	Wallet.tacos = tacos_before
 	SaveManager.current_slot = previous_slot
 	SaveManager.autosave_seconds = previous_seconds
 
@@ -608,8 +608,8 @@ func _test_slots() -> void:
 	_expect("partidas: ficha válida", info.get("valid", false), true)
 	_expect("partidas: ficha con el día", info.get("day", -1), DayCycle.day_number)
 	_expect("partidas: ficha con fecha", info.get("saved_at", 0) > 0, true)
-	_expect("partidas: la ficha trae lo que tienes", info["currencies"].get("tacos", -1.0), GameState.tacos)
-	_expect("partidas: la ficha trae el total ganado", info["lifetime"].get("tacos", -1.0), GameState.tacos_earned_total)
+	_expect("partidas: la ficha trae lo que tienes", info["currencies"].get("tacos", -1.0), Wallet.tacos)
+	_expect("partidas: la ficha trae el total ganado", info["lifetime"].get("tacos", -1.0), Wallet.tacos_earned_total)
 	SaveManager.delete_slot(TEST_SLOT)
 	var broken: FileAccess = FileAccess.open(SaveManager.slot_path(TEST_SLOT), FileAccess.WRITE)
 	broken.store_string("{ roto")

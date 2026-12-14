@@ -3,7 +3,7 @@ extends Label
 
 
 func _ready() -> void:
-	GameState.production_changed.connect(_on_production_changed)
+	Employees.production_changed.connect(_on_production_changed)
 	_refresh()
 
 
@@ -17,4 +17,4 @@ func _on_production_changed(_tps: float) -> void:
 
 
 func _refresh() -> void:
-	text = tr("TPS_LABEL").format({"rate": NumberFormat.rate(GameState.tacos_per_second)})
+	text = tr("TPS_LABEL").format({"rate": NumberFormat.rate(Employees.tacos_per_second)})

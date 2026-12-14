@@ -1,7 +1,7 @@
 class_name EmployeeData
 extends Resource
 ## Definición de un empleado. Se edita desde el Inspector.
-## No guarda estado de partida (eso vive en GameState).
+## No guarda estado de partida (eso vive en Employees).
 ## Los valores por defecto son neutros a propósito: Godot no guarda en el .tres lo que
 ## coincide con el valor por defecto, así que cada empleado debe fijar los suyos y
 ## validate() avisa de lo que falte.

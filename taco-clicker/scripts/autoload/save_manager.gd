@@ -4,7 +4,7 @@ extends Node
 ## save_summary() para la ficha del hueco). Cargar y empezar de cero son lo mismo:
 ## load_data({}) deja un sistema en sus valores por defecto.
 ## Los datos se cargan en el orden de registro (el de Autoloads): BonusManager va después
-## de GameState y DayCycle porque se sanea contra ellos.
+## de Wallet y DayCycle porque se sanea contra ellos.
 
 signal saved(slot: int)
 signal save_failed(slot: int)

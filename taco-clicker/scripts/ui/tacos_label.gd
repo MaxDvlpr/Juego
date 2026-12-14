@@ -5,8 +5,8 @@ var _amount: float = 0.0
 
 
 func _ready() -> void:
-	GameState.tacos_changed.connect(_on_tacos_changed)
-	_amount = GameState.tacos
+	Wallet.tacos_changed.connect(_on_tacos_changed)
+	_amount = Wallet.tacos
 	_refresh()
 
 
