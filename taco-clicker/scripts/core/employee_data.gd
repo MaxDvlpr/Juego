@@ -6,6 +6,9 @@ extends Resource
 ## coincide con el valor por defecto, así que cada empleado debe fijar los suyos y
 ## validate() avisa de lo que falte.
 
+## Etapas visuales del empleado: una por cada hito de nivel, más la inicial.
+const STAGE_COUNT: int = 5
+
 @export var id: StringName = &""
 @export var name_key: String = ""
 @export var icon: Texture2D
@@ -27,6 +30,11 @@ extends Resource
 ## Nivel que debe alcanzar ese empleado.
 @export var unlock_level: int = 0
 
+@export_group("Etapas")
+## Un icono por etapa: niveles 0, 25, 50, 75 y 100 (con hitos cada 25).
+## Si una etapa no tiene textura, se usa `icon`.
+@export var stage_icons: Array[Texture2D] = []
+
 
 func cost_for_next_level(current_level: int) -> float:
 	return ceilf(base_cost * pow(cost_growth, current_level))
@@ -41,6 +49,19 @@ func milestones_reached(level: int) -> int:
 func tps_at_level(level: int) -> float:
 	var bonus: float = pow(milestone_multiplier, milestones_reached(level))
 	return base_tps * level * bonus
+
+
+## Etapa del empleado en este nivel (0 a STAGE_COUNT - 1). Sube con cada hito de nivel.
+func stage_for_level(level: int) -> int:
+	return clampi(milestones_reached(level), 0, STAGE_COUNT - 1)
+
+
+## Icono de la etapa de este nivel, o `icon` si esa etapa no tiene textura.
+func icon_for_level(level: int) -> Texture2D:
+	var stage: int = stage_for_level(level)
+	if stage < stage_icons.size() and stage_icons[stage] != null:
+		return stage_icons[stage]
+	return icon
 
 
 ## Devuelve la lista de problemas de este empleado (vacía si está todo bien).
@@ -65,4 +86,6 @@ func validate() -> Array[String]:
 		errors.append("%s: milestone_multiplier debe ser 1.0 o más" % label)
 	if unlock_employee_id != &"" and unlock_level <= 0:
 		errors.append("%s: unlock_level debe ser mayor que 0 si hay requisito" % label)
+	if stage_icons.size() > STAGE_COUNT:
+		errors.append("%s: hay más iconos de etapa que etapas (%d)" % [label, STAGE_COUNT])
 	return errors

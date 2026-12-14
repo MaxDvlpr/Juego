@@ -901,3 +901,24 @@ func _test_locale_fonts() -> void:
 	var theme: Theme = ThemeDB.get_project_theme()
 	if theme.get_font_size(&"font_size", LocaleFonts.LARGE_TYPE) != theme.default_font_size * 2:
 		_fail("LocaleFonts: LargeLabel debería medir el doble del tamaño normal")
+
+
+func _test_employee_stages() -> void:
+	var data: EmployeeData = _make_employee(&"test")
+	data.milestone_every = 25
+	_expect("etapas: nivel 0 es la etapa 0", data.stage_for_level(0), 0)
+	_expect("etapas: nivel 24 sigue en la etapa 0", data.stage_for_level(24), 0)
+	_expect("etapas: nivel 25 es la etapa 1", data.stage_for_level(25), 1)
+	_expect("etapas: nivel 100 es la última", data.stage_for_level(100), EmployeeData.STAGE_COUNT - 1)
+	_expect("etapas: nunca pasa de la última", data.stage_for_level(999), EmployeeData.STAGE_COUNT - 1)
+	var base_icon := PlaceholderTexture2D.new()
+	var stage_one := PlaceholderTexture2D.new()
+	var icons: Array[Texture2D] = [null, stage_one]
+	data.icon = base_icon
+	data.stage_icons = icons
+	_expect("etapas: sin textura usa el icono normal", data.icon_for_level(0), base_icon)
+	_expect("etapas: con textura usa la de su etapa", data.icon_for_level(30), stage_one)
+	_expect("etapas: etapa sin entrada usa el icono normal", data.icon_for_level(60), base_icon)
+	data.stage_icons.resize(EmployeeData.STAGE_COUNT + 1)
+	if data.validate().is_empty():
+		_fail("etapas: más iconos que etapas debería ser un error")
