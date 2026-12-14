@@ -72,6 +72,8 @@ func _ready() -> void:
 	print(HELP)
 	for error: String in Employees.validate_catalog():
 		push_error("Catálogo de empleados: %s" % error)
+	for error: String in Upgrades.validate_catalog():
+		push_error("Catálogo de mejoras: %s" % error)
 
 
 func _process(delta: float) -> void:
@@ -922,3 +924,84 @@ func _test_employee_stages() -> void:
 	data.stage_icons.resize(EmployeeData.STAGE_COUNT + 1)
 	if data.validate().is_empty():
 		_fail("etapas: más iconos que etapas debería ser un error")
+
+
+## Mejora de prueba válida: Clic ×2 por 10 tacos.
+func _make_upgrade(upgrade_id: StringName, requires: StringName = &"") -> UpgradeData:
+	var effect := UpgradeEffect.new()
+	effect.target = UpgradeEffect.Target.CLICK
+	effect.kind = UpgradeEffect.Kind.MULTIPLY
+	effect.value = 2.0
+	var upgrade := UpgradeData.new()
+	upgrade.id = upgrade_id
+	upgrade.name_key = "TEST_NAME"
+	upgrade.cost = 10.0
+	upgrade.effects.append(effect)
+	upgrade.requires_upgrade_id = requires
+	return upgrade
+
+
+func _test_upgrades() -> void:
+	_expect("mejoras: el catálogo real es válido", Upgrades.validate_catalog().size(), 0)
+	_expect("mejoras: una mejora completa es válida", _make_upgrade(&"a").validate().size(), 0)
+	if UpgradeData.new().validate().is_empty():
+		_fail("mejoras: una mejora vacía debería tener errores")
+
+	# Catálogos de prueba
+	var good := UpgradeCatalog.new()
+	good.upgrades.append(_make_upgrade(&"a"))
+	good.upgrades.append(_make_upgrade(&"b", &"a"))
+	_expect("mejoras: una cadena válida no tiene errores", good.validate().size(), 0)
+	var duplicated := UpgradeCatalog.new()
+	duplicated.upgrades.append(_make_upgrade(&"a"))
+	duplicated.upgrades.append(_make_upgrade(&"a"))
+	if duplicated.validate().is_empty():
+		_fail("mejoras: un id repetido debería ser un error")
+	var missing := UpgradeCatalog.new()
+	missing.upgrades.append(_make_upgrade(&"a"))
+	missing.upgrades.append(_make_upgrade(&"b", &"zzz"))
+	if missing.validate().is_empty():
+		_fail("mejoras: un requisito inexistente debería ser un error")
+	var branching := UpgradeCatalog.new()
+	branching.upgrades.append(_make_upgrade(&"a"))
+	branching.upgrades.append(_make_upgrade(&"b", &"a"))
+	branching.upgrades.append(_make_upgrade(&"c", &"a"))
+	if branching.validate().is_empty():
+		_fail("mejoras: una cadena que se bifurca debería ser un error")
+	var cycle := UpgradeCatalog.new()
+	cycle.upgrades.append(_make_upgrade(&"a", &"b"))
+	cycle.upgrades.append(_make_upgrade(&"b", &"a"))
+	if cycle.validate().is_empty():
+		_fail("mejoras: un ciclo debería ser un error")
+
+	# Requisitos
+	_expect("mejoras: sin requisitos se puede comprar", Upgrades.requirements_met(_make_upgrade(&"libre")), true)
+	var rich := _make_upgrade(&"rico")
+	rich.requires_tacos_earned = 1e300
+	_expect("mejoras: faltan tacos ganados", Upgrades.requirements_met(rich), false)
+	var first: EmployeeData = Employees.get_all()[0]
+	var needs_employee := _make_upgrade(&"empleado")
+	needs_employee.requires_employee_id = first.id
+	needs_employee.requires_employee_level = first.max_level + 1
+	_expect("mejoras: falta nivel de empleado", Upgrades.requirements_met(needs_employee), false)
+	_expect("mejoras: falta la mejora anterior", Upgrades.requirements_met(_make_upgrade(&"x", &"fantasma")), false)
+
+	# Efectos: se aplican y se quitan sin dejar rastro
+	var click_before: float = Modifiers.get_mult(Modifiers.CLICK)
+	var test_upgrade := _make_upgrade(&"prueba")
+	Upgrades.apply_effects(test_upgrade)
+	_expect("mejoras: el efecto duplica el clic", Modifiers.get_mult(Modifiers.CLICK), click_before * 2.0)
+	Upgrades.apply_effects(test_upgrade)
+	_expect("mejoras: aplicar dos veces no acumula", Modifiers.get_mult(Modifiers.CLICK), click_before * 2.0)
+	Upgrades.remove_effects(test_upgrade)
+	_expect("mejoras: quitar el efecto lo deshace", Modifiers.get_mult(Modifiers.CLICK), click_before)
+	if Upgrades.describe(test_upgrade).is_empty():
+		_fail("mejoras: el texto del efecto está vacío")
+
+	# Guardado: mejoras desconocidas y datos dañados se descartan (y luego se restaura)
+	var snapshot: Dictionary = Upgrades.save_data()
+	Upgrades.load_data({"levels": {"fantasma": 1}})
+	_expect("mejoras: mejora desconocida descartada", Upgrades.is_owned(&"fantasma"), false)
+	Upgrades.load_data({"levels": "x"})
+	_expect("mejoras: datos dañados quedan vacíos", Upgrades.get_owned_count(), 0)
+	Upgrades.load_data(snapshot)

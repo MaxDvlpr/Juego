@@ -1,0 +1,224 @@
+extends Node
+## Mejoras de compra única. Guarda qué mejoras tiene la partida (id -> nivel; hoy 0 o 1)
+## y registra sus efectos en Modifiers, con una fuente propia por mejora. El valor sale
+## siempre de los datos: un rebalanceo llega a todas las partidas.
+## Las mejoras forman cadenas (requires_upgrade_id); la tienda muestra una fila por cadena.
+
+## Se emite al comprar una mejora.
+signal purchased(id: StringName)
+## Se emite al comprar o al cargar una partida: la tienda se refresca.
+signal changed
+
+## Privado: el resto del juego pide las mejoras con get_all() y get_chain_heads().
+const _CATALOG: UpgradeCatalog = preload("res://data/upgrade_catalog.tres")
+## Cada mejora registra sus modificadores como "upgrade:" + su id.
+const SOURCE_PREFIX: String = "upgrade:"
+
+# id de la mejora -> nivel (0 = no comprada)
+var _levels: Dictionary = {}
+
+
+func _ready() -> void:
+	SaveManager.register_section(&"upgrades", self)
+	SaveManager.game_loaded.connect(_on_game_loaded)
+
+
+# --- Consultas ---
+
+func get_all() -> Array[UpgradeData]:
+	return _CATALOG.upgrades
+
+
+func get_data(id: StringName) -> UpgradeData:
+	return _CATALOG.find(id)
+
+
+## Errores en los datos del catálogo, incluidos empleados que no existen.
+func validate_catalog() -> Array[String]:
+	var errors: Array[String] = _CATALOG.validate()
+	for data: UpgradeData in get_all():
+		if data == null:
+			continue
+		if data.requires_employee_id != &"" and Employees.get_data(data.requires_employee_id) == null:
+			errors.append("%s: el empleado requerido '%s' no existe" % [data.id, data.requires_employee_id])
+		for effect: UpgradeEffect in data.effects:
+			if effect != null and effect.target == UpgradeEffect.Target.EMPLOYEE \
+					and Employees.get_data(effect.employee_id) == null:
+				errors.append("%s: el efecto nombra al empleado '%s', que no existe" % [data.id, effect.employee_id])
+	return errors
+
+
+func is_owned(id: StringName) -> bool:
+	return int(_levels.get(id, 0)) >= 1
+
+
+## Cantidad de mejoras compradas (para estadísticas e interfaz).
+func get_owned_count() -> int:
+	var count: int = 0
+	for id: StringName in _levels:
+		if is_owned(id):
+			count += 1
+	return count
+
+
+## ¿Se cumplen los requisitos de esta mejora? (no mira si ya está comprada ni el precio)
+func requirements_met(data: UpgradeData) -> bool:
+	if data.requires_upgrade_id != &"" and not is_owned(data.requires_upgrade_id):
+		return false
+	if data.requires_employee_id != &"" \
+			and Employees.get_level(data.requires_employee_id) < data.requires_employee_level:
+		return false
+	return Wallet.tacos_earned_total >= data.requires_tacos_earned
+
+
+func can_buy(id: StringName) -> bool:
+	var data: UpgradeData = get_data(id)
+	return data != null and not is_owned(id) and requirements_met(data) and Wallet.can_afford(data.cost)
+
+
+func buy(id: StringName) -> bool:
+	var data: UpgradeData = get_data(id)
+	if data == null or is_owned(id) or not requirements_met(data):
+		return false
+	if not Wallet.spend_tacos(data.cost):
+		return false
+	_levels[id] = 1
+	apply_effects(data)
+	purchased.emit(id)
+	changed.emit()
+	return true
+
+
+# --- Cadenas ---
+
+## Primera mejora de cada cadena, en el orden del catálogo. Hay una fila por cada una.
+func get_chain_heads() -> Array[UpgradeData]:
+	var heads: Array[UpgradeData] = []
+	for data: UpgradeData in get_all():
+		if data != null and data.requires_upgrade_id == &"":
+			heads.append(data)
+	return heads
+
+
+## La mejora que sigue a esta en su cadena, o null si es la última.
+func get_successor(id: StringName) -> UpgradeData:
+	for data: UpgradeData in get_all():
+		if data != null and data.requires_upgrade_id == id:
+			return data
+	return null
+
+
+## Siguiente mejora sin comprar de la cadena, o null si la cadena está completa.
+func get_next_in_chain(head_id: StringName) -> UpgradeData:
+	var current: UpgradeData = get_data(head_id)
+	var steps: int = 0
+	while current != null and is_owned(current.id) and steps <= get_all().size():
+		current = get_successor(current.id)
+		steps += 1
+	return current
+
+
+## Última mejora de la cadena (para mostrar la cadena completa).
+func get_last_in_chain(head_id: StringName) -> UpgradeData:
+	var current: UpgradeData = get_data(head_id)
+	var steps: int = 0
+	while current != null and steps <= get_all().size():
+		var next: UpgradeData = get_successor(current.id)
+		if next == null:
+			break
+		current = next
+		steps += 1
+	return current
+
+
+# --- Efectos ---
+
+func source_for(id: StringName) -> StringName:
+	return StringName(SOURCE_PREFIX + String(id))
+
+
+## Registra los efectos de la mejora en Modifiers (volver a llamarla no los duplica).
+func apply_effects(data: UpgradeData) -> void:
+	for effect: UpgradeEffect in data.effects:
+		if effect == null:
+			continue
+		var op: Modifiers.Op = Modifiers.Op.MULT if effect.kind == UpgradeEffect.Kind.MULTIPLY \
+				else Modifiers.Op.ADD
+		Modifiers.set_modifier(_stat_for(effect), source_for(data.id), op, effect.value)
+
+
+func remove_effects(data: UpgradeData) -> void:
+	Modifiers.remove_source(source_for(data.id))
+
+
+## Texto del efecto generado desde los datos, por ejemplo "Clic ×2" o "Popularidad +0.05".
+func describe(data: UpgradeData) -> String:
+	var parts: PackedStringArray = []
+	for effect: UpgradeEffect in data.effects:
+		if effect == null:
+			continue
+		var key: String = "UPGRADE_EFFECT_MULTIPLY" if effect.kind == UpgradeEffect.Kind.MULTIPLY \
+				else "UPGRADE_EFFECT_ADD"
+		parts.append(tr(key).format({
+			"target": _target_name(effect),
+			"value": String.num(effect.value, 3),
+		}))
+	return ", ".join(parts)
+
+
+func _stat_for(effect: UpgradeEffect) -> StringName:
+	match effect.target:
+		UpgradeEffect.Target.PRODUCTION:
+			return Modifiers.TPS
+		UpgradeEffect.Target.EMPLOYEE:
+			return Modifiers.employee_tps_stat(effect.employee_id)
+		UpgradeEffect.Target.POPULARITY_STEP:
+			return Modifiers.POPULARITY_STEP
+		UpgradeEffect.Target.STAR_STEP:
+			return Modifiers.STAR_STEP
+	return Modifiers.CLICK
+
+
+func _target_name(effect: UpgradeEffect) -> String:
+	match effect.target:
+		UpgradeEffect.Target.PRODUCTION:
+			return tr("UPGRADE_TARGET_PRODUCTION")
+		UpgradeEffect.Target.EMPLOYEE:
+			var employee: EmployeeData = Employees.get_data(effect.employee_id)
+			return tr(employee.name_key) if employee != null else "???"
+		UpgradeEffect.Target.POPULARITY_STEP:
+			return tr("UPGRADE_TARGET_POPULARITY")
+		UpgradeEffect.Target.STAR_STEP:
+			return tr("UPGRADE_TARGET_STARS")
+	return tr("UPGRADE_TARGET_CLICK")
+
+
+# --- Guardado ---
+
+func save_data() -> Dictionary:
+	var levels: Dictionary = {}
+	for id: StringName in _levels:
+		levels[str(id)] = _levels[id]
+	return {"levels": levels}
+
+
+func load_data(data: Dictionary) -> void:
+	# Primero se quitan los efectos de la partida anterior; luego se aplican los de esta.
+	for upgrade: UpgradeData in get_all():
+		if upgrade != null:
+			remove_effects(upgrade)
+	_levels.clear()
+	var raw_levels: Variant = data.get("levels", {})
+	var saved_levels: Dictionary = raw_levels if raw_levels is Dictionary else {}
+	# Solo se aceptan mejoras que existen en el catálogo (hoy, nivel 0 o 1).
+	for upgrade: UpgradeData in get_all():
+		if upgrade == null:
+			continue
+		var level: int = SaveManager.read_int(saved_levels, str(upgrade.id), 0, 0, 1)
+		if level > 0:
+			_levels[upgrade.id] = level
+			apply_effects(upgrade)
+
+
+func _on_game_loaded() -> void:
+	changed.emit()

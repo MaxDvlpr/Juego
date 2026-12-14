@@ -6,6 +6,14 @@ UPGRADES_EMPTY,Próximamente...,Coming soon...
 EMPLOYEE_DETAIL,Nv. {level} - {tps}/s,Lv. {level} - {tps}/s
 BUY_COST,{cost},{cost}
 MAX_LEVEL,MAX,MAX
+UPGRADE_OWNED,Comprada,Owned
+UPGRADE_REQUIRES_TACOS,Req. {amount} tacos ganados,Req. {amount} tacos earned
+UPGRADE_EFFECT_MULTIPLY,{target} ×{value},{target} ×{value}
+UPGRADE_EFFECT_ADD,{target} +{value},{target} +{value}
+UPGRADE_TARGET_CLICK,Clic,Click
+UPGRADE_TARGET_PRODUCTION,Producción,Production
+UPGRADE_TARGET_POPULARITY,Popularidad,Popularity
+UPGRADE_TARGET_STARS,Estrellas,Stars
 EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
 TPS_LABEL,{rate} tacos/s,{rate} tacos/s
 DAY_LABEL,Día {day},Day {day}
