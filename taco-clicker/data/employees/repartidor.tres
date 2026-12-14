@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EmployeeData" format=3]
+
+[ext_resource type="Script" uid="uid://dn2b0hj2iqasx" path="res://scripts/core/employee_data.gd" id="1_emp"]
+
+[resource]
+script = ExtResource("1_emp")
+id = &"repartidor"
+name_key = "EMPLOYEE_REPARTIDOR_NAME"
+base_cost = 200000.0
+cost_growth = 1.15
+base_tps = 300.0
+max_level = 100
+milestone_every = 25
+milestone_multiplier = 1.5
+unlock_employee_id = &"salsera"
+unlock_level = 10
+metadata/_custom_type_script = "uid://dn2b0hj2iqasx"

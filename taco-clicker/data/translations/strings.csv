@@ -21,7 +21,10 @@ SUMMARY_BONUS,Bono para mañana: x{bonus},Bonus for tomorrow: x{bonus}
 SUMMARY_RESET_NOTE,Bono reiniciado: cambiaste de letrero,Bonus reset: you switched signs
 SUMMARY_NEXT,Siguiente día,Next day
 SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
-EMPLOYEE_COCINERO_NAME,Cocinero,Cook
+EMPLOYEE_TAQUERO_NAME,Taquero,Taco chef
+EMPLOYEE_PARRILLERO_NAME,Parrillero,Grill cook
+EMPLOYEE_SALSERA_NAME,Salsera,Salsa maker
+EMPLOYEE_REPARTIDOR_NAME,Repartidor,Delivery rider
 EMPLOYEE_REQUIRES,Req. {name} Nv {level},Req. {name} Lv {level}
 GAME_TITLE,Taco Clicker,Taco Clicker
 MENU_NEW_GAME,Nueva partida,New game
