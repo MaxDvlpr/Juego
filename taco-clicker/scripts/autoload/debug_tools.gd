@@ -1014,3 +1014,12 @@ func _test_upgrades() -> void:
 	Upgrades.load_data({"levels": "x"})
 	_expect("mejoras: datos dañados quedan vacíos", Upgrades.get_owned_count(), 0)
 	Upgrades.load_data(snapshot)
+
+
+func _test_progress_stats() -> void:
+	for family: int in UpgradeData.Family.values():
+		if not Stats.UPGRADE_FAMILY_STATS.has(family):
+			_fail("estadísticas: la familia de mejoras %d no tiene estadística" % family)
+	for key: StringName in Stats.UPGRADE_FAMILY_STATS.values():
+		if tr("STAT_" + str(key).to_upper()) == "STAT_" + str(key).to_upper():
+			_fail("estadísticas: falta la traducción de %s" % key)

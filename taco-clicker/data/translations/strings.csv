@@ -156,6 +156,13 @@ STAT_MAX_POPULARITY_BONUS,Bono máx. de popularidad,Max popularity bonus
 STAT_GAMES_CREATED,Partidas creadas,Games created
 STAT_GAMES_DELETED,Partidas borradas,Games deleted
 STAT_APP_LAUNCHES,Veces abierto,Times launched
+STAT_EMPLOYEE_LEVELS_BOUGHT,Niveles contratados,Levels hired
+STAT_UPGRADES_BOUGHT,Mejoras compradas,Upgrades bought
+STAT_UPGRADES_CLICK,De clic,Click
+STAT_UPGRADES_TEAM,De equipo,Team
+STAT_UPGRADES_BONUS,De bonos,Bonus
+STAT_UPGRADES_GLOBAL,Globales,Global
+STATS_GROUP_PROGRESS,Progreso,Progress
 TUTORIAL_NEXT,Siguiente,Next
 TUTORIAL_SKIP,Omitir tutorial,Skip tutorial
 TUTORIAL_START,¡A abrir!,Let's open!
@@ -167,6 +174,7 @@ TUT_OPEN_SHOP,Abre la tienda.,Open the shop.
 TUT_PRODUCTION_TAB,En Producción están tus empleados.,Your staff is in Production.
 TUT_HIRE,Contrata a tu primer empleado: {name}.,Hire your first employee: {name}.
 TUT_TPS,Ahora tu taquería produce sola. Este número es lo que gana por segundo.,Now your taqueria works on its own. This number is what it earns per second.
+TUT_UPGRADES_TAB,Toca la pestaña Mejoras. Ahí compras mejoras únicas que multiplican tu clic y tu producción.,Tap the Upgrades tab. There you buy one-time upgrades that multiply your clicks and production.
 TUT_DRAG,Arrastra la ventana desde su barra de arriba.,Drag the window by its top bar.
 TUT_CLOSE,Ciérrala con la X.,Close it with the X.
 TUT_DAY_BAR,Cada jornada dura 8 minutos. El sol baja mientras avanza el día.,Each shift lasts 8 minutes. The sun goes down as the day goes on.
@@ -177,4 +185,5 @@ TIP_DONT_SHOW,No volver a mostrar,Don't show again
 TIP_BONUS_STARS,estrellas,stars
 TIP_BONUS_POPULARITY,popularidad,popularity
 TIP_SIGN_CHANGE,Cambiaste el letrero a mitad de la jornada. Si termina con este letrero tu bono de {kind} ({bonus}) empezará de cero. Vuelve al letrero anterior antes del cierre para conservarlo.,You switched the sign mid-shift. If the shift ends with this sign your {kind} bonus ({bonus}) will start over from zero. Switch back before closing time to keep it.
+TIP_UPGRADE_READY,¡Ya puedes comprar una mejora! Abre la tienda y mira la pestaña Mejoras: multiplican tu clic y tu producción.,You can buy an upgrade! Open the shop and check the Upgrades tab: upgrades multiply your clicks and production.
 SETTINGS_RESET_TIPS,Restablecer consejos,Reset tips

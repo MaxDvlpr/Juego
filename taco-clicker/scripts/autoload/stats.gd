@@ -43,6 +43,12 @@ const MAX_POPULARITY_BONUS: StringName = &"max_popularity_bonus"
 const GAMES_CREATED: StringName = &"games_created"
 const GAMES_DELETED: StringName = &"games_deleted"
 const APP_LAUNCHES: StringName = &"app_launches"
+const UPGRADES_BOUGHT: StringName = &"upgrades_bought"
+const UPGRADES_CLICK: StringName = &"upgrades_click"
+const UPGRADES_TEAM: StringName = &"upgrades_team"
+const UPGRADES_BONUS: StringName = &"upgrades_bonus"
+const UPGRADES_GLOBAL: StringName = &"upgrades_global"
+const EMPLOYEE_LEVELS_BOUGHT: StringName = &"employee_levels_bought"
 
 # Grupos (los usará la ventana de estadísticas)
 const GROUP_TIME: StringName = &"time"
@@ -50,6 +56,15 @@ const GROUP_TACOS: StringName = &"tacos"
 const GROUP_DAYS: StringName = &"days"
 const GROUP_RECORDS: StringName = &"records"
 const GROUP_GAMES: StringName = &"games"
+const GROUP_PROGRESS: StringName = &"progress"
+
+## Familia de mejora -> estadística que la cuenta.
+const UPGRADE_FAMILY_STATS: Dictionary = {
+	UpgradeData.Family.CLICK: UPGRADES_CLICK,
+	UpgradeData.Family.EMPLOYEE: UPGRADES_TEAM,
+	UpgradeData.Family.BONUS: UPGRADES_BONUS,
+	UpgradeData.Family.GLOBAL: UPGRADES_GLOBAL,
+}
 
 ## "continuous": cambia cada fotograma (no emite `changed`).
 ## "global_only": solo existe en las globales. "label_global": etiqueta distinta en las globales.
@@ -92,6 +107,18 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_MAX_STAR_BONUS"},
 	{"key": MAX_POPULARITY_BONUS, "group": GROUP_RECORDS, "kind": Kind.MAX, "format": Format.MULTIPLIER,
 		"label": "STAT_MAX_POPULARITY_BONUS"},
+	{"key": EMPLOYEE_LEVELS_BOUGHT, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_EMPLOYEE_LEVELS_BOUGHT"},
+	{"key": UPGRADES_BOUGHT, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_BOUGHT"},
+	{"key": UPGRADES_CLICK, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_CLICK"},
+	{"key": UPGRADES_TEAM, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_TEAM"},
+	{"key": UPGRADES_BONUS, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_BONUS"},
+	{"key": UPGRADES_GLOBAL, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_GLOBAL"},
 	{"key": GAMES_CREATED, "group": GROUP_GAMES, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_GAMES_CREATED", "global_only": true},
 	{"key": GAMES_DELETED, "group": GROUP_GAMES, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -126,6 +153,8 @@ func _ready() -> void:
 	SaveManager.game_deleted.connect(_on_game_deleted)
 	Wallet.tacos_earned.connect(_on_tacos_earned)
 	Wallet.clicked.connect(_on_clicked)
+	Employees.hired.connect(_on_employee_hired)
+	Upgrades.purchased.connect(_on_upgrade_purchased)
 	BonusManager.day_report_ready.connect(_on_day_report)
 	BonusManager.stars_changed.connect(_on_bonus_level_changed)
 	BonusManager.popularity_changed.connect(_on_bonus_level_changed)
@@ -258,6 +287,17 @@ func _on_tacos_earned(amount: float, source: StringName) -> void:
 ## 1 clic = 1, siempre (los bonos no cuentan aquí).
 func _on_clicked() -> void:
 	add_amount(CLICKS, 1.0)
+
+
+func _on_employee_hired(_id: StringName, _level: int) -> void:
+	add_amount(EMPLOYEE_LEVELS_BOUGHT, 1.0)
+
+
+func _on_upgrade_purchased(id: StringName) -> void:
+	add_amount(UPGRADES_BOUGHT, 1.0)
+	var data: UpgradeData = Upgrades.get_data(id)
+	if data != null and UPGRADE_FAMILY_STATS.has(data.family):
+		add_amount(UPGRADE_FAMILY_STATS[data.family], 1.0)
 
 
 func _on_day_report(report: DayReport) -> void:

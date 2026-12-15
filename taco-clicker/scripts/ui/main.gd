@@ -26,6 +26,8 @@ var _question: Question = Question.EXIT_TO_TITLE
 var _pending_slot: int = 0
 ## Hueco donde se guardará la partida al terminar el tutorial.
 var _tutorial_slot: int = 0
+## El consejo de "ya puedes comprar una mejora" sale como mucho una vez por sesión.
+var _upgrade_tip_done: bool = false
 
 
 func _ready() -> void:
@@ -46,6 +48,7 @@ func _ready() -> void:
 	Tutorial.finished.connect(_on_tutorial_finished)
 	_title_screen.stats_requested.connect(_stats_panel.show)
 	GameFlow.state_changed.connect(_on_flow_state_changed)
+	Wallet.tacos_changed.connect(_on_tacos_changed)
 	_on_flow_state_changed(GameFlow.state)
 	_check_first_launch()
 
@@ -248,3 +251,20 @@ func _place_windows(on_title: bool) -> void:
 	elif not on_title and _windows.get_index() > _day_summary.get_index():
 		move_child(_windows, _day_summary.get_index())
 	_windows.z_index = TITLE_WINDOWS_Z if on_title else 0
+
+
+# --- Consejos ---
+
+## Avisa la primera vez que se puede pagar una mejora en una partida que aún no tiene
+## ninguna. Deja de mirar en cuanto el consejo sale o se compra la primera mejora.
+func _on_tacos_changed(_amount: float) -> void:
+	if _upgrade_tip_done or not GameFlow.is_playing():
+		return
+	if Upgrades.get_owned_count() > 0:
+		_upgrade_tip_done = true
+		return
+	for head: UpgradeData in Upgrades.get_chain_heads():
+		var next: UpgradeData = Upgrades.get_next_in_chain(head.id)
+		if next != null and Upgrades.can_buy(next.id):
+			_upgrade_tip_done = Tips.show_tip(&"upgrade_ready", _shop_button)
+			return

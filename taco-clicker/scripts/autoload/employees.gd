@@ -5,6 +5,8 @@ extends Node
 
 signal level_changed(id: StringName, new_level: int)
 signal production_changed(tacos_per_second: float)
+## Se emite solo al comprar un nivel (no al cargar ni al fijarlo desde depuración).
+signal hired(id: StringName, new_level: int)
 
 ## Privado: el resto del juego pide los empleados con get_all(). Cuando haya varios
 ## restaurantes, get_all() los reunirá sin que cambie nadie más.
@@ -85,6 +87,7 @@ func buy(id: StringName) -> bool:
 	if not Wallet.spend_tacos(data.cost_for_next_level(level)):
 		return false
 	set_level(id, level + 1)
+	hired.emit(id, level + 1)
 	return true
 
 

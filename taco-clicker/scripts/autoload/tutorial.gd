@@ -8,14 +8,15 @@ extends CanvasLayer
 signal finished(skipped: bool)
 
 ## Cuándo se pasa al paso siguiente.
-enum Until { NEXT, CLICKS, CAN_AFFORD_FIRST, SHOP_OPEN, PRODUCTION_TAB, HIRED, WINDOW_MOVED, SHOP_CLOSED }
+enum Until { NEXT, CLICKS, CAN_AFFORD_FIRST, SHOP_OPEN, PRODUCTION_TAB, HIRED, UPGRADES_TAB, WINDOW_MOVED, SHOP_CLOSED }
 
 ## Zonas que main.gd debe entregar.
 const TARGET_IDS: Array[StringName] = [&"taco", &"counter", &"shop_button", &"shop_tabs",
 		&"first_employee", &"tps", &"shop_title_bar", &"shop_close", &"day_bar", &"sign"]
 ## Lo que se oculta al empezar y aparece con los pasos (y todo al terminar).
 const REVEAL_IDS: Array[StringName] = [&"shop_button", &"tps", &"day_bar", &"sign", &"stats_button"]
-## Pestaña de la tienda con los empleados.
+## Pestañas de la tienda: mejoras y empleados.
+const UPGRADES_TAB_INDEX: int = 0
 const PRODUCTION_TAB_INDEX: int = 1
 const MIN_DRAG_PIXELS: float = 8.0
 const SHADE_COLOR: Color = Color(0.0, 0.0, 0.0, 0.6)
@@ -37,6 +38,8 @@ const STEPS: Array[Dictionary] = [
 	{"text": "TUT_HIRE", "target": &"first_employee", "fallback": [&"shop_tabs", &"shop_button"],
 		"until": Until.HIRED},
 	{"text": "TUT_TPS", "target": &"tps", "reveal": [&"tps"], "until": Until.NEXT},
+	{"text": "TUT_UPGRADES_TAB", "target": &"shop_tabs", "fallback": [&"shop_button"],
+		"until": Until.UPGRADES_TAB},
 	{"text": "TUT_DRAG", "target": &"shop_title_bar", "fallback": [&"shop_button"], "until": Until.WINDOW_MOVED},
 	{"text": "TUT_CLOSE", "target": &"shop_close", "until": Until.SHOP_CLOSED},
 	{"text": "TUT_DAY_BAR", "target": &"day_bar", "reveal": [&"day_bar"], "until": Until.NEXT},
@@ -176,6 +179,8 @@ func _is_step_done() -> bool:
 			return _shop.visible and _shop_tabs.current_tab == PRODUCTION_TAB_INDEX
 		Until.HIRED:
 			return Employees.get_level(_first_employee().id) >= 1
+		Until.UPGRADES_TAB:
+			return _shop.visible and _shop_tabs.current_tab == UPGRADES_TAB_INDEX
 		Until.WINDOW_MOVED:
 			return _shop.visible and _shop.position.distance_to(_step_start_position) >= MIN_DRAG_PIXELS
 		Until.SHOP_CLOSED:

@@ -9,6 +9,7 @@ const TIPS_PATH: String = "user://tips.cfg"
 const FILE_VERSION: int = 1
 const TIPS: Array[Dictionary] = [
 	{"id": &"sign_change", "text": "TIP_SIGN_CHANGE"},
+	{"id": &"upgrade_ready", "text": "TIP_UPGRADE_READY"},
 ]
 const DIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.5)
 const FRAME_COLOR: Color = Color(1.0, 0.8, 0.35)
