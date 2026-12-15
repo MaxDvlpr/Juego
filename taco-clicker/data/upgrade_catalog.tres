@@ -1,6 +1,24 @@
 [gd_resource type="Resource" script_class="UpgradeCatalog" format=3]
 
-[ext_resource type="Script" path="res://scripts/core/upgrade_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://scripts/core/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/core/upgrade_catalog.gd" id="2_cat"]
+[ext_resource type="Resource" path="res://data/upgrades/click_1.tres" id="3_click_1"]
+[ext_resource type="Resource" path="res://data/upgrades/click_2.tres" id="4_click_2"]
+[ext_resource type="Resource" path="res://data/upgrades/click_3.tres" id="5_click_3"]
+[ext_resource type="Resource" path="res://data/upgrades/click_4.tres" id="6_click_4"]
+[ext_resource type="Resource" path="res://data/upgrades/click_5.tres" id="7_click_5"]
+[ext_resource type="Resource" path="res://data/upgrades/team_1.tres" id="8_team_1"]
+[ext_resource type="Resource" path="res://data/upgrades/team_2.tres" id="9_team_2"]
+[ext_resource type="Resource" path="res://data/upgrades/team_3.tres" id="10_team_3"]
+[ext_resource type="Resource" path="res://data/upgrades/team_4.tres" id="11_team_4"]
+[ext_resource type="Resource" path="res://data/upgrades/team_5.tres" id="12_team_5"]
+[ext_resource type="Resource" path="res://data/upgrades/bonus_1.tres" id="13_bonus_1"]
+[ext_resource type="Resource" path="res://data/upgrades/bonus_2.tres" id="14_bonus_2"]
+[ext_resource type="Resource" path="res://data/upgrades/bonus_3.tres" id="15_bonus_3"]
+[ext_resource type="Resource" path="res://data/upgrades/bonus_4.tres" id="16_bonus_4"]
+[ext_resource type="Resource" path="res://data/upgrades/global_1.tres" id="17_global_1"]
+[ext_resource type="Resource" path="res://data/upgrades/global_2.tres" id="18_global_2"]
 
 [resource]
-script = ExtResource("1_cat")
+script = ExtResource("2_cat")
+upgrades = Array[ExtResource("1_data")]([ExtResource("3_click_1"), ExtResource("4_click_2"), ExtResource("5_click_3"), ExtResource("6_click_4"), ExtResource("7_click_5"), ExtResource("8_team_1"), ExtResource("9_team_2"), ExtResource("10_team_3"), ExtResource("11_team_4"), ExtResource("12_team_5"), ExtResource("13_bonus_1"), ExtResource("14_bonus_2"), ExtResource("15_bonus_3"), ExtResource("16_bonus_4"), ExtResource("17_global_1"), ExtResource("18_global_2")])

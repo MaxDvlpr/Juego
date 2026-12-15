@@ -65,7 +65,8 @@ func _on_tacos_changed(_amount: float) -> void:
 func _on_employee_level_changed(id: StringName, _level: int) -> void:
 	if not is_visible_in_tree() or _current == null:
 		return
-	if _locked and id == _current.requires_employee_id:
+	# Un requisito de "todos los empleados" puede cumplirse con cualquiera.
+	if _locked and (id == _current.requires_employee_id or _current.requires_all_employees_level > 0):
 		_refresh()
 
 
@@ -77,6 +78,7 @@ func _refresh() -> void:
 		_show_completed(Upgrades.get_last_in_chain(_head_id))
 		return
 	_name_label.text = tr(_current.name_key)
+	_set_tooltip(Upgrades.describe_long(_current))
 	_locked = not Upgrades.requirements_met(_current)
 	if _locked:
 		_show_locked()
@@ -101,6 +103,7 @@ func _show_completed(last: UpgradeData) -> void:
 	_locked = false
 	_icon.modulate = LOCKED_TINT
 	_name_label.text = tr(last.name_key) if last != null else "???"
+	_set_tooltip(Upgrades.describe_long(last) if last != null else "")
 	_detail_label.text = Upgrades.describe(last) if last != null else ""
 	_buy_button.show()
 	_buy_button.text = tr("UPGRADE_OWNED")
@@ -117,7 +120,16 @@ func _requirement_text(data: UpgradeData) -> String:
 			"name": tr(employee.name_key) if employee != null else "???",
 			"level": data.requires_employee_level,
 		})
+	if data.requires_all_employees_level > 0 \
+			and Upgrades.lowest_employee_level() < data.requires_all_employees_level:
+		return tr("UPGRADE_REQUIRES_ALL").format({"level": data.requires_all_employees_level})
 	return tr("UPGRADE_REQUIRES_TACOS").format({"amount": NumberFormat.short(data.requires_tacos_earned)})
+
+
+## La descripción aparece al pasar el ratón por la fila o por su botón.
+func _set_tooltip(text: String) -> void:
+	tooltip_text = text
+	_buy_button.tooltip_text = text
 
 
 func _set_affordable(value: bool) -> void:

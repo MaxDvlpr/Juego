@@ -10,6 +10,8 @@ enum Family { CLICK, EMPLOYEE, BONUS, GLOBAL }
 
 @export var id: StringName = &""
 @export var name_key: String = ""
+## Descripción para el tooltip (opcional). {value} se rellena con el valor del primer efecto.
+@export var desc_key: String = ""
 @export var icon: Texture2D
 @export var family: Family = Family.CLICK
 @export var cost: float = 0.0
@@ -22,6 +24,8 @@ enum Family { CLICK, EMPLOYEE, BONUS, GLOBAL }
 ## Empleado que debe llegar a cierto nivel (vacío = sin requisito de empleado).
 @export var requires_employee_id: StringName = &""
 @export var requires_employee_level: int = 0
+## Nivel que deben alcanzar TODOS los empleados (0 = sin requisito).
+@export var requires_all_employees_level: int = 0
 ## Tacos ganados en la partida que hacen falta (0 = sin requisito).
 @export var requires_tacos_earned: float = 0.0
 
@@ -52,6 +56,8 @@ func validate() -> Array[String]:
 		seen_targets[key] = true
 	if requires_employee_id != &"" and requires_employee_level <= 0:
 		errors.append("%s: requires_employee_level debe ser mayor que 0 si hay empleado" % label)
+	if requires_all_employees_level < 0:
+		errors.append("%s: requires_all_employees_level no puede ser negativo" % label)
 	if requires_tacos_earned < 0.0:
 		errors.append("%s: requires_tacos_earned no puede ser negativo" % label)
 	return errors

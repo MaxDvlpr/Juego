@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/core/upgrade_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("2_effect")
+target = 0
+kind = 0
+value = 3.0
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("2_effect")
+target = 1
+kind = 0
+value = 3.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"global_2"
+name_key = "UPGRADE_GLOBAL_2_NAME"
+desc_key = "UPGRADE_GLOBAL_2_DESC"
+family = 3
+cost = 1000000000.0
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+requires_upgrade_id = &"global_1"

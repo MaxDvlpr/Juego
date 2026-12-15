@@ -985,6 +985,11 @@ func _test_upgrades() -> void:
 	needs_employee.requires_employee_level = first.max_level + 1
 	_expect("mejoras: falta nivel de empleado", Upgrades.requirements_met(needs_employee), false)
 	_expect("mejoras: falta la mejora anterior", Upgrades.requirements_met(_make_upgrade(&"x", &"fantasma")), false)
+	var needs_all := _make_upgrade(&"todos")
+	needs_all.requires_all_employees_level = Upgrades.lowest_employee_level() + 1
+	_expect("mejoras: falta que todos lleguen al nivel", Upgrades.requirements_met(needs_all), false)
+	needs_all.requires_all_employees_level = Upgrades.lowest_employee_level()
+	_expect("mejoras: todos llegan al nivel", Upgrades.requirements_met(needs_all), true)
 
 	# Efectos: se aplican y se quitan sin dejar rastro
 	var click_before: float = Modifiers.get_mult(Modifiers.CLICK)
@@ -997,6 +1002,10 @@ func _test_upgrades() -> void:
 	_expect("mejoras: quitar el efecto lo deshace", Modifiers.get_mult(Modifiers.CLICK), click_before)
 	if Upgrades.describe(test_upgrade).is_empty():
 		_fail("mejoras: el texto del efecto está vacío")
+	_expect("mejoras: sin desc_key no hay descripción", Upgrades.describe_long(test_upgrade), "")
+	for upgrade: UpgradeData in Upgrades.get_all():
+		if not upgrade.desc_key.is_empty() and "{value}" in Upgrades.describe_long(upgrade):
+			_fail("mejoras: la descripción de %s no rellenó {value}" % upgrade.id)
 
 	# Guardado: mejoras desconocidas y datos dañados se descartan (y luego se restaura)
 	var snapshot: Dictionary = Upgrades.save_data()

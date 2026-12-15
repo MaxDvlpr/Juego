@@ -68,7 +68,20 @@ func requirements_met(data: UpgradeData) -> bool:
 	if data.requires_employee_id != &"" \
 			and Employees.get_level(data.requires_employee_id) < data.requires_employee_level:
 		return false
+	if data.requires_all_employees_level > 0 \
+			and lowest_employee_level() < data.requires_all_employees_level:
+		return false
 	return Wallet.tacos_earned_total >= data.requires_tacos_earned
+
+
+## Nivel del empleado más atrasado (para los requisitos de "todos los empleados").
+func lowest_employee_level() -> int:
+	var lowest: int = -1
+	for employee: EmployeeData in Employees.get_all():
+		var level: int = Employees.get_level(employee.id)
+		if lowest < 0 or level < lowest:
+			lowest = level
+	return maxi(lowest, 0)
 
 
 func can_buy(id: StringName) -> bool:
@@ -164,6 +177,15 @@ func describe(data: UpgradeData) -> String:
 			"value": String.num(effect.value, 3),
 		}))
 	return ", ".join(parts)
+
+
+## Descripción larga para el tooltip, con {value} rellenado desde el primer efecto.
+## Vacía si la mejora no tiene desc_key.
+func describe_long(data: UpgradeData) -> String:
+	if data.desc_key.is_empty():
+		return ""
+	var value: float = data.effects[0].value if not data.effects.is_empty() and data.effects[0] != null else 0.0
+	return tr(data.desc_key).format({"value": String.num(value, 3)})
 
 
 func _stat_for(effect: UpgradeEffect) -> StringName:
