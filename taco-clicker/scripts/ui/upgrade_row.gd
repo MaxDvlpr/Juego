@@ -8,7 +8,6 @@ var _upgrade_id: StringName = &""
 var _cost: float = INF
 var _affordable: bool = false
 
-@onready var _icon: ColorRect = %Icon
 @onready var _name_label: Label = %NameLabel
 @onready var _detail_label: Label = %DetailLabel
 @onready var _buy_button: Button = %BuyButton
