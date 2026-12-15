@@ -1023,3 +1023,14 @@ func _test_progress_stats() -> void:
 	for key: StringName in Stats.UPGRADE_FAMILY_STATS.values():
 		if tr("STAT_" + str(key).to_upper()) == "STAT_" + str(key).to_upper():
 			_fail("estadísticas: falta la traducción de %s" % key)
+
+
+func _test_bonus_panel() -> void:
+	_expect("bonos: el nivel 0 da x1", BonusManager.multiplier_for_level(0), 1.0)
+	var projected: int = BonusManager.get_projected_level()
+	if projected < 0 or projected > BonusManager.MAX_LEVEL:
+		_fail("bonos: la predicción (%d) está fuera de 0..%d" % [projected, BonusManager.MAX_LEVEL])
+	_expect("bonos: el nivel vigente da el multiplicador actual",
+			BonusManager.multiplier_for_level(BonusManager.get_level()), BonusManager.get_current_multiplier())
+	if &"bonus_panel" not in Tutorial.REVEAL_IDS:
+		_fail("bonos: el tutorial no revela el panel de bonos")

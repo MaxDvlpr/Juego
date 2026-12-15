@@ -144,6 +144,7 @@ func _tutorial_reveals() -> Dictionary:
 		&"tps": $CurrencyCounter/Content/TpsLabel,
 		&"day_bar": $DayBar,
 		&"sign": $SignButton,
+		&"bonus_panel": $BonusPanel,
 		&"stats_button": _stats_button,
 	}
 

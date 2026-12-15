@@ -14,7 +14,8 @@ enum Until { NEXT, CLICKS, CAN_AFFORD_FIRST, SHOP_OPEN, PRODUCTION_TAB, HIRED, U
 const TARGET_IDS: Array[StringName] = [&"taco", &"counter", &"shop_button", &"shop_tabs",
 		&"first_employee", &"tps", &"shop_title_bar", &"shop_close", &"day_bar", &"sign"]
 ## Lo que se oculta al empezar y aparece con los pasos (y todo al terminar).
-const REVEAL_IDS: Array[StringName] = [&"shop_button", &"tps", &"day_bar", &"sign", &"stats_button"]
+const REVEAL_IDS: Array[StringName] = [&"shop_button", &"tps", &"day_bar", &"sign", &"bonus_panel",
+		&"stats_button"]
 ## Pestañas de la tienda: mejoras y empleados.
 const UPGRADES_TAB_INDEX: int = 0
 const PRODUCTION_TAB_INDEX: int = 1
@@ -43,7 +44,7 @@ const STEPS: Array[Dictionary] = [
 	{"text": "TUT_DRAG", "target": &"shop_title_bar", "fallback": [&"shop_button"], "until": Until.WINDOW_MOVED},
 	{"text": "TUT_CLOSE", "target": &"shop_close", "until": Until.SHOP_CLOSED},
 	{"text": "TUT_DAY_BAR", "target": &"day_bar", "reveal": [&"day_bar"], "until": Until.NEXT},
-	{"text": "TUT_SIGN", "target": &"sign", "reveal": [&"sign"], "until": Until.NEXT},
+	{"text": "TUT_SIGN", "target": &"sign", "reveal": [&"sign", &"bonus_panel"], "until": Until.NEXT},
 	{"text": "TUT_READY", "target": &"", "until": Until.NEXT, "button": "TUTORIAL_START"},
 ]
 

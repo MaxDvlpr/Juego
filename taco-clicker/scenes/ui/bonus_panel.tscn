@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/bonus_panel.gd" id="1_bonus"]
+
+[node name="BonusPanel" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 1
+script = ExtResource("1_bonus")
+
+[node name="TitleLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="LevelRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="LevelLabel" type="Label" parent="LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LevelIcons" type="HBoxContainer" parent="LevelRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="MultLabel" type="Label" parent="LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TomorrowLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2

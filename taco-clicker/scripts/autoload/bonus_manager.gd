@@ -12,6 +12,8 @@ enum DayResult { BAD, REGULAR, EXCELLENT }
 signal stars_changed(stars: int)
 signal popularity_changed(level: int)
 signal day_report_ready(report: DayReport)
+## Se emite cada vez que cambia el bono vigente (nivel, letrero o escalón).
+signal bonus_changed
 
 ## Nivel máximo de estrellas y de popularidad.
 const MAX_LEVEL: int = 5
@@ -49,9 +51,36 @@ func _ready() -> void:
 
 ## Multiplicador que da el bono vigente (estrellas o popularidad).
 func get_current_multiplier() -> float:
+	return multiplier_for_level(get_level())
+
+
+## Nivel del bono vigente: estrellas en descanso, popularidad en activo.
+func get_level() -> int:
+	return stars if _bonus_mode == DayCycle.Mode.IDLE else popularity
+
+
+## Multiplicador que daría el bono vigente con este nivel (1 + nivel * escalón).
+func multiplier_for_level(level: int) -> float:
 	if _bonus_mode == DayCycle.Mode.IDLE:
-		return 1.0 + stars * Modifiers.get_value(Modifiers.STAR_STEP, BASE_STAR_STEP)
-	return 1.0 + popularity * Modifiers.get_value(Modifiers.POPULARITY_STEP, BASE_POPULARITY_STEP)
+		return 1.0 + level * Modifiers.get_value(Modifiers.STAR_STEP, BASE_STAR_STEP)
+	return 1.0 + level * Modifiers.get_value(Modifiers.POPULARITY_STEP, BASE_POPULARITY_STEP)
+
+
+## Nivel que tendría el bono vigente si la jornada terminara ahora (la interfaz lo muestra
+## como "Mañana"). Fuera de la jornada, el nivel actual.
+func get_projected_level() -> int:
+	if DayCycle.state != DayCycle.State.RUNNING:
+		return get_level()
+	if DayCycle.mode != DayCycle.day_start_mode:
+		return 0
+	if DayCycle.mode == DayCycle.Mode.IDLE:
+		return mini(stars + 1, MAX_LEVEL)
+	match _evaluate_day():
+		DayResult.EXCELLENT:
+			return mini(popularity + 1, MAX_LEVEL)
+		DayResult.BAD:
+			return 0
+	return popularity
 
 
 func _on_clicked() -> void:
@@ -144,6 +173,7 @@ func _set_popularity(value: int) -> void:
 ## Registra en Modifiers el bono vigente como multiplicador de la producción.
 func _apply_bonus() -> void:
 	Modifiers.set_modifier(Modifiers.TPS, BONUS_ID, Modifiers.Op.MULT, get_current_multiplier())
+	bonus_changed.emit()
 
 
 # --- Guardado ---

@@ -184,6 +184,10 @@ TIP_OK,Entendido,Got it
 TIP_DONT_SHOW,No volver a mostrar,Don't show again
 TIP_BONUS_STARS,estrellas,stars
 TIP_BONUS_POPULARITY,popularidad,popularity
+BONUS_TITLE_POPULARITY,Popularidad,Popularity
+BONUS_TITLE_STARS,Estrellas,Stars
+BONUS_TOMORROW,Mañana {bonus} {arrow},Tomorrow {bonus} {arrow}
+BONUS_AT_RISK,Se perderá,Will be lost
 TIP_SIGN_CHANGE,Cambiaste el letrero a mitad de la jornada. Si termina con este letrero tu bono de {kind} ({bonus}) empezará de cero. Vuelve al letrero anterior antes del cierre para conservarlo.,You switched the sign mid-shift. If the shift ends with this sign your {kind} bonus ({bonus}) will start over from zero. Switch back before closing time to keep it.
 TIP_UPGRADE_READY,¡Ya puedes comprar una mejora! Abre la tienda y mira la pestaña Mejoras: multiplican tu clic y tu producción.,You can buy an upgrade! Open the shop and check the Upgrades tab: upgrades multiply your clicks and production.
 SETTINGS_RESET_TIPS,Restablecer consejos,Reset tips

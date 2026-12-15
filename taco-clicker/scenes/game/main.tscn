@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://drkc0w68fidjl" path="res://scenes/ui/save_indicator.tscn" id="11_mogw1"]
 [ext_resource type="PackedScene" uid="uid://nomns8v6f3ii" path="res://scenes/ui/confirm_dialog.tscn" id="12_4c6dq"]
 [ext_resource type="PackedScene" uid="uid://r5p1aujftbym" path="res://scenes/ui/settings_screen.tscn" id="12_lkswk"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bonus_panel.tscn" id="13_bonus"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -116,6 +117,17 @@ focus_mode = 0
 text_overrun_behavior = 3
 clip_text = true
 script = ExtResource("7_g38uy")
+
+[node name="BonusPanel" parent="." instance=ExtResource("13_bonus")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 44.0
+offset_right = -8.0
+offset_bottom = 84.0
+grow_horizontal = 0
 
 [node name="Windows" type="Control" parent="." unique_id=466877369]
 unique_name_in_owner = true
