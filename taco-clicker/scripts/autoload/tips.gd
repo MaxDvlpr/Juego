@@ -4,12 +4,20 @@ extends CanvasLayer
 ## pulsa Entendido. Cada uno trae "No volver a mostrar"; esa elección es del equipo, no de la
 ## partida, y vive en su propio archivo (tips.cfg).
 ## Añadir un consejo = una entrada en TIPS + su clave de traducción + quien lo dispare.
+## Los de lección ("lesson": true) son pasos de una explicación: siempre se muestran y no
+## tienen "No volver a mostrar". Quien la dirige encadena los pasos con la señal `closed`.
+
+## Se emite al cerrar un consejo (después de devolver el juego a PLAYING).
+signal closed(id: StringName)
 
 const TIPS_PATH: String = "user://tips.cfg"
 const FILE_VERSION: int = 1
 const TIPS: Array[Dictionary] = [
 	{"id": &"sign_change", "text": "TIP_SIGN_CHANGE"},
 	{"id": &"upgrade_ready", "text": "TIP_UPGRADE_READY"},
+	{"id": &"rush_intro", "text": "TIP_RUSH_INTRO", "lesson": true},
+	{"id": &"rush_result", "text": "TIP_RUSH_RESULT", "lesson": true},
+	{"id": &"rush_popularity", "text": "TIP_RUSH_POPULARITY", "lesson": true},
 ]
 const DIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.5)
 const FRAME_COLOR: Color = Color(1.0, 0.8, 0.35)
@@ -18,6 +26,8 @@ const BOX_WIDTH: float = 260.0
 
 ## id -> clave de texto
 var _texts: Dictionary = {}
+## id -> true (consejos de lección)
+var _lessons: Dictionary = {}
 ## id -> true (consejos que el jugador pidió no volver a ver)
 var _hidden: Dictionary = {}
 var _current: StringName = &""
@@ -38,6 +48,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for tip: Dictionary in TIPS:
 		_texts[StringName(tip["id"])] = tip["text"]
+		if tip.get("lesson", false):
+			_lessons[StringName(tip["id"])] = true
 	_build_ui()
 	_root.hide()
 	_load()
@@ -69,7 +81,7 @@ func show_tip(id: StringName, target: Control = null, values: Dictionary = {}, f
 		return false
 	if is_showing() or Tutorial.is_active() or not GameFlow.is_playing():
 		return false
-	if _hidden.has(id) and not force:
+	if _hidden.has(id) and not force and not _lessons.has(id):
 		return false
 	_current = id
 	_target = target
@@ -117,18 +129,21 @@ func validate_tips() -> Array[String]:
 # --- Interno ---
 
 func _close() -> void:
-	if _dont_show.button_pressed:
-		set_hidden(_current, true)
+	var id: StringName = _current
+	if _dont_show.button_pressed and not _lessons.has(id):
+		set_hidden(id, true)
 	_current = &""
 	_target = null
 	_root.hide()
 	if GameFlow.state == GameFlow.State.TIP:
 		GameFlow.set_state(GameFlow.State.PLAYING)
+	closed.emit(id)
 
 
 func _apply_texts() -> void:
 	_label.text = tr(_texts[_current]).format(_values)
 	_dont_show.text = tr("TIP_DONT_SHOW")
+	_dont_show.visible = not _lessons.has(_current)
 	_ok_button.text = tr("TIP_OK")
 	_box.reset_size()
 

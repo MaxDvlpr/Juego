@@ -3,8 +3,9 @@ extends Resource
 ## Un efecto de una mejora: multiplica o suma a una estadística del juego.
 ## Upgrades lo traduce a un modificador de Modifiers.
 
-## A qué afecta. EMPLOYEE usa además employee_id.
-enum Target { CLICK, PRODUCTION, EMPLOYEE, POPULARITY_STEP, STAR_STEP }
+## A qué afecta. EMPLOYEE usa además employee_id. Los nuevos se añaden siempre al final:
+## los .tres guardan el número de cada opción.
+enum Target { CLICK, PRODUCTION, EMPLOYEE, POPULARITY_STEP, STAR_STEP, RUSH_BONUS_SECONDS }
 enum Kind { MULTIPLY, ADD }
 
 @export var target: Target = Target.CLICK

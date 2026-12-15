@@ -14,6 +14,7 @@ script = ExtResource("1_data")
 id = &"click_1"
 name_key = "UPGRADE_CLICK_1_NAME"
 desc_key = "UPGRADE_CLICK_1_DESC"
+always_visible = true
 family = 0
 cost = 100.0
 effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])

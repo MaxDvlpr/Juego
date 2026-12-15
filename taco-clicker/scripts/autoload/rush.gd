@@ -7,8 +7,9 @@ extends Node
 ## Ritmo: los mini tacos se reparten por los 40 s con una curva exponencial: muchos al
 ## principio y una cola que se va espaciando hasta el final. Si al terminar la parte atrapada
 ## da una jornada excelente, el Rush se alarga unos segundos de premio: ya no salen tacos,
-## pero el multiplicador sigue. A mitad del premio, si se atraparon todos los mini tacos del
-## Rush, es una jornada perfecta y el multiplicador se duplica lo que queda del premio. Las mejoras futuras pueden añadir mini tacos de regalo:
+## pero el multiplicador sigue. La primera mitad del premio es el recuento; al terminarla, si
+## se atraparon todos los mini tacos del Rush, es una jornada perfecta y el multiplicador se
+## duplica la segunda mitad. Las mejoras alargan el premio (las dos mitades por igual). Las mejoras futuras pueden añadir mini tacos de regalo:
 ## aparecen, pero no cuentan en el total (se puede llegar a 35/30).
 ## No conoce la interfaz: avisa con señales y RushLayer dibuja los tacos.
 
@@ -24,12 +25,13 @@ signal finished(caught: int, total: int)
 enum State { WAITING, RUNNING, DONE }
 
 const START_HOUR: float = 14.0
+## Cinco minutos antes del primer Rush aparece su lección (una vez por partida).
+const INTRO_HOUR: float = START_HOUR - 5.0 / 60.0
 ## Duración en segundos reales (una hora del reloj del juego).
 const DURATION_SECONDS: float = 40.0
-## Segundos de premio si la jornada sale excelente.
-const EXCELLENT_BONUS_SECONDS: float = 5.0
-## Momento del premio en el que se decide si la jornada es perfecta (al terminar el recuento).
-const PERFECT_CHECK_SECONDS: float = 2.5
+## Segundos de premio si la jornada sale excelente (las mejoras los suben con Modifiers).
+## La mitad es el recuento; la otra mitad, la distinción (×2 si es perfecta).
+const BASE_BONUS_SECONDS: float = 5.0
 ## Cuánto multiplica el bono del Rush una jornada perfecta.
 const PERFECT_MULTIPLIER: float = 2.0
 ## Si se carga una partida (o se salta el tiempo) más allá de esto, el Rush se da por perdido.
@@ -50,14 +52,17 @@ const SCREEN_SIZE := Vector2(640.0, 360.0)
 const SOURCE: StringName = &"rush"
 
 var state: State = State.WAITING
+## ¿Ya se vio la lección del Rush en esta partida? (la pone main.gd al mostrarla)
+var intro_seen: bool = false
 ## Mini tacos que cuentan para el resultado (los de regalo no suman aquí).
 var total: int = 0
 var caught: int = 0
 
 var _start_hour: float = 0.0
 var _spawned: int = 0
-## true durante los segundos de premio.
+## true durante los segundos de premio, y cuánto dura este premio.
 var _bonus_time: bool = false
+var _bonus_seconds: float = 0.0
 ## true si la jornada salió perfecta (se queda hasta el día siguiente, para el resumen).
 var _perfect: bool = false
 var _perfect_checked: bool = false
@@ -80,6 +85,14 @@ func is_running() -> bool:
 	return state == State.RUNNING
 
 
+## ¿Toca mostrar la lección? Una vez por partida, a las 13:55 de un día que tendrá Rush.
+func is_intro_due() -> bool:
+	if intro_seen or state != State.WAITING or not _can_run():
+		return false
+	var hour: float = DayCycle.get_hour()
+	return hour >= INTRO_HOUR and hour < START_HOUR
+
+
 func is_bonus_time() -> bool:
 	return state == State.RUNNING and _bonus_time
 
@@ -87,6 +100,11 @@ func is_bonus_time() -> bool:
 ## ¿Se atraparon todos los mini tacos del Rush? (la jornada perfecta se confirma en el premio)
 func is_perfect() -> bool:
 	return _perfect
+
+
+## Duración del premio por jornada excelente, con mejoras.
+func get_bonus_seconds() -> float:
+	return maxf(Modifiers.get_value(Modifiers.RUSH_BONUS_SECONDS, BASE_BONUS_SECONDS), 0.0)
 
 
 ## Parte atrapada (puede pasar de 1 con mini tacos de regalo). Sin Rush, 0.
@@ -103,7 +121,9 @@ func get_multiplier() -> float:
 func get_time_left_ratio() -> float:
 	if state != State.RUNNING:
 		return 0.0
-	var seconds: float = EXCELLENT_BONUS_SECONDS if _bonus_time else DURATION_SECONDS
+	var seconds: float = _bonus_seconds if _bonus_time else DURATION_SECONDS
+	if seconds <= 0.0:
+		return 0.0
 	var span: float = _seconds_to_hours(seconds)
 	return clampf((_current_end_hour() - DayCycle.get_hour()) / span, 0.0, 1.0)
 
@@ -149,7 +169,7 @@ func _on_day_time_changed(_progress: float) -> void:
 				_spawn(_spawned)
 				_spawned += 1
 			if _bonus_time and not _perfect_checked \
-					and hour >= _start_hour + _seconds_to_hours(DURATION_SECONDS + PERFECT_CHECK_SECONDS):
+					and hour >= _start_hour + _seconds_to_hours(DURATION_SECONDS + _bonus_seconds / 2.0):
 				_check_perfect()
 			if hour >= _current_end_hour():
 				if not _bonus_time and _is_excellent():
@@ -204,9 +224,10 @@ func _is_excellent() -> bool:
 ## Premio por jornada excelente: unos segundos más con el multiplicador, sin mini tacos.
 func _start_bonus_time() -> void:
 	_bonus_time = true
+	_bonus_seconds = get_bonus_seconds()
 	_alive.clear()
 	_spawned = _spawn_hours.size()
-	bonus_time_started.emit(EXCELLENT_BONUS_SECONDS)
+	bonus_time_started.emit(_bonus_seconds)
 
 
 ## Jornada perfecta: se atraparon todos los mini tacos del Rush. Duplica el multiplicador.
@@ -220,7 +241,7 @@ func _check_perfect() -> void:
 
 
 func _current_end_hour() -> float:
-	var seconds: float = DURATION_SECONDS + (EXCELLENT_BONUS_SECONDS if _bonus_time else 0.0)
+	var seconds: float = DURATION_SECONDS + (_bonus_seconds if _bonus_time else 0.0)
 	return _start_hour + _seconds_to_hours(seconds)
 
 
@@ -267,7 +288,7 @@ func _seconds_to_hours(seconds: float) -> float:
 # --- Guardado ---
 
 func save_data() -> Dictionary:
-	return {"state": state, "total": total, "caught": caught, "perfect": _perfect}
+	return {"state": state, "total": total, "caught": caught, "perfect": _perfect, "intro_seen": intro_seen}
 
 
 ## Un Rush a medias no se reanuda: queda terminado con lo que se atrapó.
@@ -278,6 +299,7 @@ func load_data(data: Dictionary) -> void:
 	_spawned = 0
 	_bonus_time = false
 	_perfect = data.get("perfect", false) == true
+	intro_seen = data.get("intro_seen", false) == true
 	_perfect_checked = true
 	total = SaveManager.read_int(data, "total", 0, 0, 1000)
 	caught = SaveManager.read_int(data, "caught", 0, 0, 2000)

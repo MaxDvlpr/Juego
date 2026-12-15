@@ -47,8 +47,10 @@ const APP_LAUNCHES: StringName = &"app_launches"
 const UPGRADES_BOUGHT: StringName = &"upgrades_bought"
 const UPGRADES_CLICK: StringName = &"upgrades_click"
 const UPGRADES_TEAM: StringName = &"upgrades_team"
+const UPGRADES_EMPLOYEE: StringName = &"upgrades_employee"
 const UPGRADES_BONUS: StringName = &"upgrades_bonus"
 const UPGRADES_GLOBAL: StringName = &"upgrades_global"
+const UPGRADES_RUSH: StringName = &"upgrades_rush"
 const EMPLOYEE_LEVELS_BOUGHT: StringName = &"employee_levels_bought"
 
 # Grupos (los usará la ventana de estadísticas)
@@ -62,9 +64,11 @@ const GROUP_PROGRESS: StringName = &"progress"
 ## Familia de mejora -> estadística que la cuenta.
 const UPGRADE_FAMILY_STATS: Dictionary = {
 	UpgradeData.Family.CLICK: UPGRADES_CLICK,
-	UpgradeData.Family.EMPLOYEE: UPGRADES_TEAM,
+	UpgradeData.Family.TEAM: UPGRADES_TEAM,
+	UpgradeData.Family.EMPLOYEE: UPGRADES_EMPLOYEE,
 	UpgradeData.Family.BONUS: UPGRADES_BONUS,
 	UpgradeData.Family.GLOBAL: UPGRADES_GLOBAL,
+	UpgradeData.Family.RUSH: UPGRADES_RUSH,
 }
 
 ## "continuous": cambia cada fotograma (no emite `changed`).
@@ -118,10 +122,14 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_UPGRADES_CLICK"},
 	{"key": UPGRADES_TEAM, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_UPGRADES_TEAM"},
+	{"key": UPGRADES_EMPLOYEE, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_EMPLOYEE"},
 	{"key": UPGRADES_BONUS, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_UPGRADES_BONUS"},
 	{"key": UPGRADES_GLOBAL, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_UPGRADES_GLOBAL"},
+	{"key": UPGRADES_RUSH, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_UPGRADES_RUSH"},
 	{"key": GAMES_CREATED, "group": GROUP_GAMES, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_GAMES_CREATED", "global_only": true},
 	{"key": GAMES_DELETED, "group": GROUP_GAMES, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -186,6 +194,16 @@ func _exit_tree() -> void:
 
 
 # --- Uso desde el juego, la ventana y los logros ---
+
+## ¿Existe esta estadística en la tabla STATS?
+func has_stat(key: StringName) -> bool:
+	return _entries.has(key)
+
+
+## Clave de traducción del nombre de una estadística ("" si no existe).
+func get_label(key: StringName) -> String:
+	return String(_entries.get(key, {}).get("label", ""))
+
 
 func get_value(key: StringName, scope: Scope = Scope.GAME) -> float:
 	var store: StatsStore = game_stats if scope == Scope.GAME else global_stats

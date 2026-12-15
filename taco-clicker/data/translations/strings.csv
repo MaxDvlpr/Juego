@@ -2,7 +2,7 @@ keys,es,en
 SHOP_BUTTON,Tienda,Shop
 TAB_UPGRADES,Mejoras,Upgrades
 TAB_PRODUCTION,Producción,Production
-UPGRADES_EMPTY,Próximamente...,Coming soon...
+UPGRADES_EMPTY,Sin mejoras por ahora,No upgrades for now
 EMPLOYEE_DETAIL,Nv. {level} - {tps}/s,Lv. {level} - {tps}/s
 BUY_COST,{cost},{cost}
 MAX_LEVEL,MAX,MAX
@@ -14,6 +14,8 @@ UPGRADE_TARGET_CLICK,Clic,Click
 UPGRADE_TARGET_PRODUCTION,Producción,Production
 UPGRADE_TARGET_POPULARITY,Popularidad,Popularity
 UPGRADE_TARGET_STARS,Estrellas,Stars
+UPGRADE_TARGET_RUSH_BONUS,Premio del Rush,Rush bonus
+UPGRADE_REQUIRES_STAT,Req. {stat}: {amount},Req. {stat}: {amount}
 UPGRADE_REQUIRES_ALL,Req. todos Nv {level},Req. all Lv {level}
 UPGRADE_CLICK_1_NAME,Más ingredientes,More ingredients
 UPGRADE_CLICK_1_DESC,Agrega jitomate a los tacos e incrementa su valor ×{value}.,Adds tomato to your tacos and boosts their value ×{value}.
@@ -47,6 +49,43 @@ UPGRADE_GLOBAL_1_NAME,Taquería famosa,Famous taquería
 UPGRADE_GLOBAL_1_DESC,Todos hablan de tus tacos: clic y producción ×{value}.,Everyone talks about your tacos: click and production ×{value}.
 UPGRADE_GLOBAL_2_NAME,Franquicia,Franchise
 UPGRADE_GLOBAL_2_DESC,Abres sucursales por toda la ciudad: clic y producción ×{value}.,You open branches all over town: click and production ×{value}.
+UPGRADE_RUSH_1_NAME,Clientes Rush,Rush customers
+UPGRADE_RUSH_1_DESC,Más clientes en la hora pico: el premio del Rush dura +{value} s.,More customers at rush hour: the Rush bonus lasts +{value} s.
+UPGRADE_TORTILLERA_1_NAME,Tortillas a mano,Handmade tortillas
+UPGRADE_TORTILLERA_2_NAME,Comal doble,Double griddle
+UPGRADE_TORTILLERA_3_NAME,Prensa de hierro,Iron press
+UPGRADE_TORTILLERA_4_NAME,Molino propio,Own mill
+UPGRADE_TORTILLERA_5_NAME,Maíz criollo,Heirloom corn
+UPGRADE_TORTILLERA_6_NAME,Masa de nixtamal,Nixtamal dough
+UPGRADE_TORTILLERA_DESC,La tortillera trabaja mejor: su producción ×{value}.,The tortilla maker works better: production ×{value}.
+UPGRADE_TAQUERO_1_NAME,Trompo de pastor,Al pastor spit
+UPGRADE_TAQUERO_2_NAME,Piña en el trompo,Pineapple on top
+UPGRADE_TAQUERO_3_NAME,Cuchillo de taquero,Taquero knife
+UPGRADE_TAQUERO_4_NAME,Adobo secreto,Secret adobo
+UPGRADE_TAQUERO_5_NAME,Trompo doble,Double spit
+UPGRADE_TAQUERO_6_NAME,Maestro taquero,Master taquero
+UPGRADE_TAQUERO_DESC,El taquero trabaja mejor: su producción ×{value}.,The taco chef works better: production ×{value}.
+UPGRADE_PARRILLERO_1_NAME,Carbón de mezquite,Mesquite charcoal
+UPGRADE_PARRILLERO_2_NAME,Parrilla grande,Big grill
+UPGRADE_PARRILLERO_3_NAME,Pinzas largas,Long tongs
+UPGRADE_PARRILLERO_4_NAME,Marinado de la casa,House marinade
+UPGRADE_PARRILLERO_5_NAME,Asador de ladrillo,Brick grill
+UPGRADE_PARRILLERO_6_NAME,Fuego perfecto,Perfect fire
+UPGRADE_PARRILLERO_DESC,El parrillero trabaja mejor: su producción ×{value}.,The grill cook works better: production ×{value}.
+UPGRADE_SALSERA_1_NAME,Molcajete,Molcajete
+UPGRADE_SALSERA_2_NAME,Chiles tatemados,Roasted chiles
+UPGRADE_SALSERA_3_NAME,Salsa verde,Green salsa
+UPGRADE_SALSERA_4_NAME,Salsa macha,Salsa macha
+UPGRADE_SALSERA_5_NAME,Salsa de la casa,House salsa
+UPGRADE_SALSERA_6_NAME,Salsas legendarias,Legendary salsas
+UPGRADE_SALSERA_DESC,La salsera trabaja mejor: su producción ×{value}.,The salsa maker works better: production ×{value}.
+UPGRADE_REPARTIDOR_1_NAME,Bicicleta de reparto,Delivery bike
+UPGRADE_REPARTIDOR_2_NAME,Moto de reparto,Delivery scooter
+UPGRADE_REPARTIDOR_3_NAME,Mochila térmica,Thermal backpack
+UPGRADE_REPARTIDOR_4_NAME,Rutas cortas,Short routes
+UPGRADE_REPARTIDOR_5_NAME,Flotilla de motos,Scooter fleet
+UPGRADE_REPARTIDOR_6_NAME,Reparto exprés,Express delivery
+UPGRADE_REPARTIDOR_DESC,El repartidor trabaja mejor: su producción ×{value}.,The delivery rider works better: production ×{value}.
 EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
 TPS_LABEL,{rate} tacos/s,{rate} tacos/s
 DAY_LABEL,Día {day},Day {day}
@@ -166,8 +205,10 @@ STAT_EMPLOYEE_LEVELS_BOUGHT,Niveles contratados,Levels hired
 STAT_UPGRADES_BOUGHT,Mejoras compradas,Upgrades bought
 STAT_UPGRADES_CLICK,De clic,Click
 STAT_UPGRADES_TEAM,De equipo,Team
+STAT_UPGRADES_EMPLOYEE,De empleados,Employee
 STAT_UPGRADES_BONUS,De bonos,Bonus
 STAT_UPGRADES_GLOBAL,Globales,Global
+STAT_UPGRADES_RUSH,Del Rush,Rush
 STATS_GROUP_PROGRESS,Progreso,Progress
 TUTORIAL_NEXT,Siguiente,Next
 TUTORIAL_SKIP,Omitir tutorial,Skip tutorial
@@ -196,4 +237,7 @@ BONUS_TOMORROW,Mañana {bonus} {arrow},Tomorrow {bonus} {arrow}
 BONUS_AT_RISK,Se perderá,Will be lost
 TIP_SIGN_CHANGE,Cambiaste el letrero a mitad de la jornada. Si termina con este letrero tu bono de {kind} ({bonus}) empezará de cero. Vuelve al letrero anterior antes del cierre para conservarlo.,You switched the sign mid-shift. If the shift ends with this sign your {kind} bonus ({bonus}) will start over from zero. Switch back before closing time to keep it.
 TIP_UPGRADE_READY,¡Ya puedes comprar una mejora! Abre la tienda y mira la pestaña Mejoras: multiplican tu clic y tu producción.,You can buy an upgrade! Open the shop and check the Upgrades tab: upgrades multiply your clicks and production.
+TIP_RUSH_INTRO,¡Se acerca la hora pico! A las 14:00 empieza el Rush: aparecerán mini tacos en el centro. Atrapa todos los que puedas: cada uno sube tu multiplicador mientras dure el Rush.,Rush hour is coming! At 2 PM the Rush begins: mini tacos will pop up in the middle. Catch as many as you can: each one raises your multiplier while the Rush lasts.
+TIP_RUSH_RESULT,Los mini tacos que atrapes deciden tu jornada: menos de un tercio es mala y hasta dos tercios es regular. Más que eso es una jornada excelente con unos segundos de premio... y quién sabe qué más.,The mini tacos you catch decide your shift: under a third is bad and up to two thirds is average. More than that is an excellent shift with a few bonus seconds... and who knows what else.
+TIP_RUSH_POPULARITY,Esta es tu popularidad. Cada jornada excelente la sube un nivel y multiplica tu producción del día siguiente. Una jornada mala la regresa a cero.,This is your popularity. Each excellent shift raises it one level and boosts your production the next day. A bad shift sends it back to zero.
 SETTINGS_RESET_TIPS,Restablecer consejos,Reset tips

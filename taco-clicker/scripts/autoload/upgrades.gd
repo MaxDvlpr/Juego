@@ -2,17 +2,21 @@ extends Node
 ## Mejoras de compra única. Guarda qué mejoras tiene la partida (id -> nivel; hoy 0 o 1)
 ## y registra sus efectos en Modifiers, con una fuente propia por mejora. El valor sale
 ## siempre de los datos: un rebalanceo llega a todas las partidas.
-## Las mejoras forman cadenas (requires_upgrade_id); la tienda muestra una fila por cadena.
+## La tienda muestra las disponibles: sin comprar, con sus requisitos cumplidos y con al menos
+## VISIBLE_AT_PRICE_RATIO de su precio ganado en la partida (o marcadas como always_visible).
+## Siempre hay al menos una a la vista: si no hubiera ninguna, se muestra la más barata que falte.
 
 ## Se emite al comprar una mejora.
 signal purchased(id: StringName)
 ## Se emite al comprar o al cargar una partida: la tienda se refresca.
 signal changed
 
-## Privado: el resto del juego pide las mejoras con get_all() y get_chain_heads().
+## Privado: el resto del juego pide las mejoras con get_all() y get_available().
 const _CATALOG: UpgradeCatalog = preload("res://data/upgrade_catalog.tres")
 ## Cada mejora registra sus modificadores como "upgrade:" + su id.
 const SOURCE_PREFIX: String = "upgrade:"
+## Una mejora aparece en la tienda al haber ganado en la partida esta parte de su precio.
+const VISIBLE_AT_PRICE_RATIO: float = 0.5
 
 # id de la mejora -> nivel (0 = no comprada)
 var _levels: Dictionary = {}
@@ -39,6 +43,8 @@ func validate_catalog() -> Array[String]:
 	for data: UpgradeData in get_all():
 		if data == null:
 			continue
+		if data.requires_stat != &"" and not Stats.has_stat(data.requires_stat):
+			errors.append("%s: la estadística requerida '%s' no existe" % [data.id, data.requires_stat])
 		if data.requires_employee_id != &"" and Employees.get_data(data.requires_employee_id) == null:
 			errors.append("%s: el empleado requerido '%s' no existe" % [data.id, data.requires_employee_id])
 		for effect: UpgradeEffect in data.effects:
@@ -71,6 +77,8 @@ func requirements_met(data: UpgradeData) -> bool:
 	if data.requires_all_employees_level > 0 \
 			and lowest_employee_level() < data.requires_all_employees_level:
 		return false
+	if data.requires_stat != &"" and Stats.get_value(data.requires_stat) < data.requires_stat_amount:
+		return false
 	return Wallet.tacos_earned_total >= data.requires_tacos_earned
 
 
@@ -102,46 +110,30 @@ func buy(id: StringName) -> bool:
 	return true
 
 
-# --- Cadenas ---
+# --- Disponibles ---
 
-## Primera mejora de cada cadena, en el orden del catálogo. Hay una fila por cada una.
-func get_chain_heads() -> Array[UpgradeData]:
-	var heads: Array[UpgradeData] = []
+## Mejoras que se ven en la tienda, de la más barata a la más cara. Nunca queda vacía
+## mientras falte alguna: si ninguna llega todavía a la regla del precio, se muestra la más
+## barata de las que cumplen sus requisitos.
+func get_available() -> Array[UpgradeData]:
+	var result: Array[UpgradeData] = []
+	var cheapest: UpgradeData = null
 	for data: UpgradeData in get_all():
-		if data != null and data.requires_upgrade_id == &"":
-			heads.append(data)
-	return heads
+		if data == null or is_owned(data.id) or not requirements_met(data):
+			continue
+		if is_price_visible(data):
+			result.append(data)
+		if cheapest == null or data.cost < cheapest.cost:
+			cheapest = data
+	if result.is_empty() and cheapest != null:
+		result.append(cheapest)
+	result.sort_custom(func(a: UpgradeData, b: UpgradeData) -> bool: return a.cost < b.cost)
+	return result
 
 
-## La mejora que sigue a esta en su cadena, o null si es la última.
-func get_successor(id: StringName) -> UpgradeData:
-	for data: UpgradeData in get_all():
-		if data != null and data.requires_upgrade_id == id:
-			return data
-	return null
-
-
-## Siguiente mejora sin comprar de la cadena, o null si la cadena está completa.
-func get_next_in_chain(head_id: StringName) -> UpgradeData:
-	var current: UpgradeData = get_data(head_id)
-	var steps: int = 0
-	while current != null and is_owned(current.id) and steps <= get_all().size():
-		current = get_successor(current.id)
-		steps += 1
-	return current
-
-
-## Última mejora de la cadena (para mostrar la cadena completa).
-func get_last_in_chain(head_id: StringName) -> UpgradeData:
-	var current: UpgradeData = get_data(head_id)
-	var steps: int = 0
-	while current != null and steps <= get_all().size():
-		var next: UpgradeData = get_successor(current.id)
-		if next == null:
-			break
-		current = next
-		steps += 1
-	return current
+## ¿Ya se ganó en la partida la parte del precio que hace falta para verla?
+func is_price_visible(data: UpgradeData) -> bool:
+	return data.always_visible or Wallet.tacos_earned_total >= data.cost * VISIBLE_AT_PRICE_RATIO
 
 
 # --- Efectos ---
@@ -198,6 +190,8 @@ func _stat_for(effect: UpgradeEffect) -> StringName:
 			return Modifiers.POPULARITY_STEP
 		UpgradeEffect.Target.STAR_STEP:
 			return Modifiers.STAR_STEP
+		UpgradeEffect.Target.RUSH_BONUS_SECONDS:
+			return Modifiers.RUSH_BONUS_SECONDS
 	return Modifiers.CLICK
 
 
@@ -212,6 +206,8 @@ func _target_name(effect: UpgradeEffect) -> String:
 			return tr("UPGRADE_TARGET_POPULARITY")
 		UpgradeEffect.Target.STAR_STEP:
 			return tr("UPGRADE_TARGET_STARS")
+		UpgradeEffect.Target.RUSH_BONUS_SECONDS:
+			return tr("UPGRADE_TARGET_RUSH_BONUS")
 	return tr("UPGRADE_TARGET_CLICK")
 
 

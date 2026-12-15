@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/core/upgrade_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("2_effect")
+target = 2
+employee_id = &"repartidor"
+kind = 0
+value = 2.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"repartidor_1"
+name_key = "UPGRADE_REPARTIDOR_1_NAME"
+desc_key = "UPGRADE_REPARTIDOR_DESC"
+family = 5
+cost = 6500000.0
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])

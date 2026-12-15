@@ -1033,8 +1033,10 @@ func _test_bonus_panel() -> void:
 		_fail("bonos: la predicción (%d) está fuera de 0..%d" % [projected, BonusManager.MAX_LEVEL])
 	_expect("bonos: el nivel vigente da el multiplicador actual",
 			BonusManager.multiplier_for_level(BonusManager.get_level()), BonusManager.get_current_multiplier())
-	if &"bonus_panel" not in Tutorial.REVEAL_IDS:
-		_fail("bonos: el tutorial no revela el panel de bonos")
+	if Rush.INTRO_HOUR >= Rush.START_HOUR:
+		_fail("rush: la lección debe aparecer antes del Rush")
+	if Tips.validate_tips().size() > 0:
+		_fail("consejos: %s" % ", ".join(Tips.validate_tips()))
 
 
 func _key_Y() -> void:
@@ -1058,8 +1060,9 @@ func _test_rush() -> void:
 	# Curva exponencial: la mitad de los tacos sale antes del primer tercio del tiempo.
 	if Rush._decay_curve(0.5) >= 1.0 / 3.0:
 		_fail("rush: la mitad de los tacos debería salir antes del primer tercio")
-	_expect("rush: el premio por jornada excelente dura 5 s", Rush.EXCELLENT_BONUS_SECONDS, 5.0)
-	_expect("rush: la jornada perfecta se decide a mitad del premio", Rush.PERFECT_CHECK_SECONDS, 2.5)
+	_expect("rush: el premio base dura 5 s", Rush.BASE_BONUS_SECONDS, 5.0)
+	if Rush.get_bonus_seconds() < Rush.BASE_BONUS_SECONDS:
+		_fail("rush: el premio no puede durar menos que la base")
 	_expect("rush: la jornada perfecta duplica el bono", Rush.PERFECT_MULTIPLIER, 2.0)
 	if Stats.DAYS_PERFECT not in Stats._entries:
 		_fail("rush: falta la estadística de jornadas perfectas")
@@ -1069,3 +1072,28 @@ func _test_rush() -> void:
 		_expect("rush: fuera del Rush no se atrapa nada", Rush.catch_taco(0), false)
 	var corner: Vector2 = (Rush.SCREEN_SIZE - Rush.AREA_SIZE) / 2.0
 	_expect("rush: la zona está centrada", corner, Vector2(160.0, 90.0))
+
+
+func _test_available_upgrades() -> void:
+	var available: Array[UpgradeData] = Upgrades.get_available()
+	for i: int in available.size():
+		var data: UpgradeData = available[i]
+		if Upgrades.is_owned(data.id):
+			_fail("mejoras: %s está comprada y aparece como disponible" % data.id)
+		if not Upgrades.requirements_met(data):
+			_fail("mejoras: %s aparece sin cumplir sus requisitos" % data.id)
+		if i > 0 and available[i - 1].cost > data.cost:
+			_fail("mejoras: la lista de disponibles no va de la más barata a la más cara")
+	# Siempre hay alguna a la vista mientras falte alguna por comprar.
+	if available.is_empty() and Upgrades.get_owned_count() < Upgrades.get_all().size():
+		_fail("mejoras: la tienda quedó sin mejoras a la vista")
+	# Las primeras del clic y de la tortillera se ven desde el inicio.
+	for id: StringName in [&"click_1", &"tortillera_1"]:
+		var first: UpgradeData = Upgrades.get_data(id)
+		if first == null or not first.always_visible:
+			_fail("mejoras: %s debería verse siempre" % id)
+	# Las de empleados no piden nivel: el nivel solo sirvió para calcular el precio.
+	for data: UpgradeData in Upgrades.get_all():
+		if data.family == UpgradeData.Family.EMPLOYEE and data.requires_employee_id != &"":
+			_fail("mejoras: %s no debería pedir nivel de empleado" % data.id)
+	_expect("mejoras: aparecen al ganar el 50 % del precio", Upgrades.VISIBLE_AT_PRICE_RATIO, 0.5)
