@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Bono vigente bajo el letrero: popularidad o estrellas (el del letrero con el que empezó
 ## el día), su multiplicador y cómo quedaría mañana si la jornada terminara ahora.
 ## Los niveles se dibujan con las texturas de abajo; mientras falte alguna, con símbolos
-## de texto. Se actualiza por señales; con cada clic solo redibuja si cambió la predicción.
+## de texto. Se actualiza por señales (bono, letrero, día y mini tacos del Rush).
 
 ## Iconos de nivel (opcionales). Con las dos de un bono puestas, se usan en lugar del texto.
 @export var star_on: Texture2D
@@ -15,7 +15,7 @@ const COLOR_UP := Color(0.55, 0.9, 0.5)
 const COLOR_SAME := Color(0.7, 0.7, 0.7)
 const COLOR_DOWN := Color(1.0, 0.45, 0.4)
 
-## Última predicción dibujada (para no redibujar en cada clic).
+## Última predicción dibujada.
 var _projected_level: int = -1
 var _icons: Array[TextureRect] = []
 
@@ -36,7 +36,9 @@ func _ready() -> void:
 	BonusManager.bonus_changed.connect(_refresh)
 	DayCycle.mode_changed.connect(_on_mode_changed)
 	DayCycle.state_changed.connect(_on_state_changed)
-	Wallet.clicked.connect(_on_clicked)
+	Rush.started.connect(_on_rush_started)
+	Rush.taco_caught.connect(_on_rush_caught)
+	Rush.finished.connect(_on_rush_finished)
 	_refresh()
 
 
@@ -55,9 +57,18 @@ func _on_state_changed(_new_state: DayCycle.State) -> void:
 	_refresh()
 
 
-func _on_clicked() -> void:
-	if is_visible_in_tree() and BonusManager.get_projected_level() != _projected_level:
+## Durante el Rush, cada mini taco atrapado puede cambiar la predicción de mañana.
+func _on_rush_caught(_index: int, _caught: int, _multiplier: float) -> void:
+	if BonusManager.get_projected_level() != _projected_level:
 		_refresh()
+
+
+func _on_rush_started(_total: int) -> void:
+	_refresh()
+
+
+func _on_rush_finished(_caught: int, _total: int) -> void:
+	_refresh()
 
 
 func _refresh() -> void:

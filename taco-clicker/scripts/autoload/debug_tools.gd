@@ -20,6 +20,7 @@ const HELP: String = """DebugTools activo (Shift+H: ayuda completa):
   1 / 2 / 3  velocidad del juego x1 / x5 / x20 (el día NO se acelera)
   4          adelantar el día 60 s
   9          terminar el día ahora
+  Y          saltar a las 13:59 (justo antes del Rush)
   H          simular un tirón de 3 s (prueba de la protección de fotograma)
   5          primer empleado a nivel 25
   6 / 7      +1,000 / +1,000,000 tacos
@@ -1034,3 +1035,37 @@ func _test_bonus_panel() -> void:
 			BonusManager.multiplier_for_level(BonusManager.get_level()), BonusManager.get_current_multiplier())
 	if &"bonus_panel" not in Tutorial.REVEAL_IDS:
 		_fail("bonos: el tutorial no revela el panel de bonos")
+
+
+func _key_Y() -> void:
+	var span: float = DayCycle.CLOSE_HOUR - DayCycle.OPEN_HOUR
+	var target: float = (Rush.START_HOUR - DayCycle.OPEN_HOUR) / span * DayCycle.DAY_DURATION - 1.0
+	if DayCycle.day_time < target:
+		GameClock.day_tick.emit(target - DayCycle.day_time)
+	print("Rush: 13:59. Solo empieza si el día empezó y sigue con el letrero en Abierto.")
+
+
+func _test_rush() -> void:
+	_expect("rush: 0 % es jornada mala", BonusManager.result_for_ratio(0.0), BonusManager.DayResult.BAD)
+	_expect("rush: 32 % es jornada mala", BonusManager.result_for_ratio(0.32), BonusManager.DayResult.BAD)
+	_expect("rush: 33 % es jornada regular", BonusManager.result_for_ratio(0.33), BonusManager.DayResult.REGULAR)
+	_expect("rush: 65 % es jornada regular", BonusManager.result_for_ratio(0.65), BonusManager.DayResult.REGULAR)
+	_expect("rush: 66 % es jornada excelente", BonusManager.result_for_ratio(0.66), BonusManager.DayResult.EXCELLENT)
+	_expect("rush: 100 % es jornada excelente", BonusManager.result_for_ratio(1.0), BonusManager.DayResult.EXCELLENT)
+	_expect("rush: 40 s reales son una hora del juego", Rush._seconds_to_hours(40.0), 1.0)
+	_expect("rush: la curva empieza en 0", Rush._decay_curve(0.0), 0.0)
+	_expect("rush: la curva termina en 1", Rush._decay_curve(1.0), 1.0)
+	# Curva exponencial: la mitad de los tacos sale antes del primer tercio del tiempo.
+	if Rush._decay_curve(0.5) >= 1.0 / 3.0:
+		_fail("rush: la mitad de los tacos debería salir antes del primer tercio")
+	_expect("rush: el premio por jornada excelente dura 5 s", Rush.EXCELLENT_BONUS_SECONDS, 5.0)
+	_expect("rush: la jornada perfecta se decide a mitad del premio", Rush.PERFECT_CHECK_SECONDS, 2.5)
+	_expect("rush: la jornada perfecta duplica el bono", Rush.PERFECT_MULTIPLIER, 2.0)
+	if Stats.DAYS_PERFECT not in Stats._entries:
+		_fail("rush: falta la estadística de jornadas perfectas")
+	if not Rush.is_running():
+		_expect("rush: fuera del Rush no hay premio", Rush.is_bonus_time(), false)
+	if not Rush.is_running():
+		_expect("rush: fuera del Rush no se atrapa nada", Rush.catch_taco(0), false)
+	var corner: Vector2 = (Rush.SCREEN_SIZE - Rush.AREA_SIZE) / 2.0
+	_expect("rush: la zona está centrada", corner, Vector2(160.0, 90.0))

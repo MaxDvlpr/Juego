@@ -55,7 +55,12 @@ SIGN_IDLE,Descanso,Resting
 SUMMARY_TITLE,Día {day} terminado,Day {day} finished
 SUMMARY_TACOS,Tacos ganados: {amount},Tacos earned: {amount}
 SUMMARY_CLICKS,Clics: {count},Clicks: {count}
+SUMMARY_RUSH,Rush: {caught}/{total} mini tacos,Rush: {caught}/{total} mini tacos
+RUSH_TITLE,¡RUSH!,RUSH!
+RUSH_EXCELLENT,¡Jornada excelente!,Excellent shift!
+RUSH_PERFECT,¡¡Jornada perfecta!!,PERFECT SHIFT!!
 SUMMARY_RESULT_EXCELLENT,Jornada excelente,Excellent shift
+SUMMARY_RESULT_PERFECT,Jornada perfecta,Perfect shift
 SUMMARY_RESULT_REGULAR,Jornada regular,Average shift
 SUMMARY_RESULT_BAD,Jornada mala,Bad shift
 SUMMARY_BONUS,Bono para mañana: x{bonus},Bonus for tomorrow: x{bonus}
@@ -145,6 +150,7 @@ STAT_DAYS_PLAYED,Días jugados,Days played
 STAT_DAYS_ACTIVE,En modo activo,In active mode
 STAT_DAYS_IDLE,En descanso,While resting
 STAT_DAYS_EXCELLENT,Jornadas excelentes,Excellent shifts
+STAT_DAYS_PERFECT,Jornadas perfectas,Perfect shifts
 STAT_DAYS_REGULAR,Jornadas normales,Average shifts
 STAT_DAYS_BAD,Jornadas malas,Bad shifts
 STAT_BEST_DAY_TACOS,Mejor día (tacos),Best day (tacos)

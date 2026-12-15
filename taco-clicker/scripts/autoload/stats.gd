@@ -32,6 +32,7 @@ const DAYS_PLAYED: StringName = &"days_played"
 const DAYS_ACTIVE: StringName = &"days_active"
 const DAYS_IDLE: StringName = &"days_idle"
 const DAYS_EXCELLENT: StringName = &"days_excellent"
+const DAYS_PERFECT: StringName = &"days_perfect"
 const DAYS_REGULAR: StringName = &"days_regular"
 const DAYS_BAD: StringName = &"days_bad"
 const BEST_DAY_TACOS: StringName = &"best_day_tacos"
@@ -91,6 +92,8 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_DAYS_IDLE"},
 	{"key": DAYS_EXCELLENT, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_DAYS_EXCELLENT"},
+	{"key": DAYS_PERFECT, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_DAYS_PERFECT"},
 	{"key": DAYS_REGULAR, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_DAYS_REGULAR"},
 	{"key": DAYS_BAD, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -334,6 +337,10 @@ func _count_report(store: StatsStore, report: DayReport, tps: float, click_value
 	if result_key != &"":
 		store.add(result_key, 1.0)
 		touched.append(result_key)
+	# Una jornada perfecta también es excelente: se cuenta en las dos.
+	if report.rush_perfect:
+		store.add(DAYS_PERFECT, 1.0)
+		touched.append(DAYS_PERFECT)
 	if store.record_max(BEST_DAY_TACOS, report.tacos):
 		store.set_value(BEST_DAY_NUMBER, float(report.day))
 		store.set_value(BEST_DAY_CLICK, click_value)

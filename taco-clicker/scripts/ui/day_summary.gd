@@ -55,10 +55,13 @@ func _show_panel(report: DayReport) -> void:
 	var evaluated: bool = report.result != DayReport.NO_RESULT
 	_title_label.text = tr("SUMMARY_TITLE").format({"day": report.day})
 	_tacos_label.text = tr("SUMMARY_TACOS").format({"amount": _format_tacos(report.tacos)})
-	_clicks_label.text = tr("SUMMARY_CLICKS").format({"count": report.clicks})
+	if report.rush_total > 0:
+		_clicks_label.text = tr("SUMMARY_RUSH").format({"caught": report.rush_caught, "total": report.rush_total})
+	else:
+		_clicks_label.text = tr("SUMMARY_CLICKS").format({"count": report.clicks})
 	_result_label.visible = evaluated
 	if evaluated:
-		_result_label.text = tr(RESULT_KEYS[report.result])
+		_result_label.text = tr("SUMMARY_RESULT_PERFECT") if report.rush_perfect else tr(RESULT_KEYS[report.result])
 	_bonus_label.text = tr("SUMMARY_BONUS").format({"bonus": _format_bonus(report.bonus)})
 	_note_label.visible = report.was_reset
 	_note_label.text = tr("SUMMARY_RESET_NOTE")

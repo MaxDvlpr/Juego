@@ -20,9 +20,10 @@ const MAX_LEVEL: int = 5
 ## Aporte base de cada nivel: 5 estrellas = 1.5x; popularidad al máximo = 2.0x.
 const BASE_STAR_STEP: float = 0.1
 const BASE_POPULARITY_STEP: float = 0.2
-## PROVISIONAL (hasta el Rush, Hito 5): clics por jornada para cada resultado.
-const CLICKS_EXCELLENT: int = 150
-const CLICKS_REGULAR: int = 50
+## Parte de los mini tacos del Rush que hay que atrapar: menos de REGULAR es una jornada
+## mala; desde REGULAR, regular; desde EXCELLENT, excelente.
+const RUSH_REGULAR_RATIO: float = 0.33
+const RUSH_EXCELLENT_RATIO: float = 0.66
 ## Nombre con el que este sistema registra su modificador en Modifiers.
 const BONUS_ID: StringName = &"restaurant"
 
@@ -75,6 +76,9 @@ func get_projected_level() -> int:
 		return 0
 	if DayCycle.mode == DayCycle.Mode.IDLE:
 		return mini(stars + 1, MAX_LEVEL)
+	# Antes del Rush todavía no se sabe: se muestra como que se mantiene.
+	if Rush.state == Rush.State.WAITING:
+		return popularity
 	match _evaluate_day():
 		DayResult.EXCELLENT:
 			return mini(popularity + 1, MAX_LEVEL)
@@ -131,6 +135,9 @@ func _on_day_finished(day_number: int) -> void:
 	report.mode = DayCycle.mode
 	report.tacos = Wallet.tacos_earned_total - _tacos_at_day_start
 	report.clicks = _clicks_today
+	report.rush_caught = Rush.caught
+	report.rush_total = Rush.total
+	report.rush_perfect = Rush.is_perfect() and result == DayResult.EXCELLENT
 	report.result = result
 	report.was_reset = was_reset
 	report.bonus = get_current_multiplier()
@@ -140,11 +147,16 @@ func _on_day_finished(day_number: int) -> void:
 	_last_report = report
 
 
-## PROVISIONAL: sustituir por el criterio real cuando exista el Rush.
+## La jornada activa se mide con el Rush: qué parte de los mini tacos se atrapó.
 func _evaluate_day() -> DayResult:
-	if _clicks_today >= CLICKS_EXCELLENT:
+	return result_for_ratio(Rush.get_ratio())
+
+
+## Resultado que corresponde a una parte atrapada del Rush (0 a 1).
+func result_for_ratio(ratio: float) -> DayResult:
+	if ratio >= RUSH_EXCELLENT_RATIO:
 		return DayResult.EXCELLENT
-	if _clicks_today >= CLICKS_REGULAR:
+	if ratio >= RUSH_REGULAR_RATIO:
 		return DayResult.REGULAR
 	return DayResult.BAD
 

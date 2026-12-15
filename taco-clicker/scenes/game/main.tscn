@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://nomns8v6f3ii" path="res://scenes/ui/confirm_dialog.tscn" id="12_4c6dq"]
 [ext_resource type="PackedScene" uid="uid://r5p1aujftbym" path="res://scenes/ui/settings_screen.tscn" id="12_lkswk"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bonus_panel.tscn" id="13_bonus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rush_layer.tscn" id="14_rush"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -200,3 +201,5 @@ layout_mode = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="RushLayer" parent="." instance=ExtResource("14_rush")]
