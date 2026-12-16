@@ -25,6 +25,7 @@ buses/default_bus_layout="uid://dcx56ylbrefd0"
 
 GameClock="*uid://cvhxyxns7te0j"
 SaveManager="*uid://qcwhnixp00iq"
+TrustedTime="*res://scripts/autoload/trusted_time.gd"
 Settings="*uid://beporbfl1nc7q"
 LocaleFonts="*uid://dty70dyi706nr"
 FpsCounter="*uid://2ss0urwfmw7k"

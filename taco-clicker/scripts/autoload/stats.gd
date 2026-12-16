@@ -147,6 +147,8 @@ var _global_dirty: bool = false
 ## false si el archivo global es de una versión más nueva: no se sobrescribe.
 var _global_writable: bool = true
 var _since_global_save: float = 0.0
+## Hubo alguna partida marcada (reloj o archivos alterados), o este archivo lo está.
+var global_tampered: bool = false
 
 
 func _init() -> void:
@@ -413,6 +415,9 @@ func _load_global() -> void:
 			_global_writable = false
 		var raw: Variant = data["global"]
 		global_stats.load_from(raw if raw is Dictionary else {}, _known_keys)
+		global_tampered = data.get("tampered", false) == true \
+				or FileSignature.check(data) == FileSignature.Result.INVALID
+		TrustedTime.note(SaveManager.read_int(data, "highest_seen", 0, 0, 9999999999))
 	_ensure_created(global_stats)
 	add_amount(APP_LAUNCHES, 1.0)
 	_save_global()
@@ -425,13 +430,24 @@ func _save_global() -> void:
 		return
 	var error: String = SaveManager.write_json_safely(GLOBAL_PATH, {
 		"format_version": GLOBAL_FILE_VERSION,
-		"saved_at": int(Time.get_unix_time_from_system()),
+		"saved_at": TrustedTime.now(),
+		"highest_seen": TrustedTime.get_highest_seen(),
+		"tampered": global_tampered,
 		"global": global_stats.to_dict(),
 	})
 	if error == "":
 		_global_dirty = false
 	else:
 		push_error("Stats: %s" % error)
+
+
+## Las globales recuerdan para siempre que hubo una partida marcada.
+func mark_global_tampered() -> void:
+	if global_tampered:
+		return
+	global_tampered = true
+	_global_dirty = true
+	_save_global()
 
 
 # --- Utilidades ---

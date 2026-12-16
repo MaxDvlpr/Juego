@@ -18,6 +18,7 @@ const TIPS: Array[Dictionary] = [
 	{"id": &"rush_intro", "text": "TIP_RUSH_INTRO", "lesson": true},
 	{"id": &"rush_result", "text": "TIP_RUSH_RESULT", "lesson": true},
 	{"id": &"rush_popularity", "text": "TIP_RUSH_POPULARITY", "lesson": true},
+	{"id": &"integrity_warning", "text": "TIP_INTEGRITY_WARNING", "lesson": true},
 ]
 const DIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.5)
 const FRAME_COLOR: Color = Color(1.0, 0.8, 0.35)

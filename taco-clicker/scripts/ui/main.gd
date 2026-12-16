@@ -32,6 +32,8 @@ var _tutorial_slot: int = 0
 var _upgrade_tip_done: bool = false
 ## Pasos de la lección del Rush que faltan por mostrar.
 var _lesson_queue: Array[StringName] = []
+## La partida cargada está marcada y hay que avisar al empezar a jugar.
+var _integrity_warning_pending: bool = false
 
 
 func _ready() -> void:
@@ -58,6 +60,7 @@ func _ready() -> void:
 	DayCycle.day_started.connect(_update_bonus_panel)
 	SaveManager.game_loaded.connect(_update_bonus_panel)
 	Tips.closed.connect(_on_tip_closed)
+	TrustedTime.warning_needed.connect(_on_integrity_warning_needed)
 	_update_bonus_panel()
 	_on_flow_state_changed(GameFlow.state)
 	_check_first_launch()
@@ -250,6 +253,8 @@ func _on_flow_state_changed(state: GameFlow.State) -> void:
 	var on_title: bool = state == GameFlow.State.TITLE
 	_place_windows(on_title)
 	_stats_panel.set_game_scope_available(not on_title)
+	if state == GameFlow.State.PLAYING and _integrity_warning_pending:
+		_show_integrity_warning.call_deferred()
 
 
 ## Godot dibuja según z_index, pero reparte los clics según el orden del árbol: hay que
@@ -316,3 +321,19 @@ func _on_tip_closed(_id: StringName) -> void:
 func _update_bonus_panel(_value: Variant = null) -> void:
 	$BonusPanel.visible = Rush.intro_seen or DayCycle.day_number > 1 \
 			or DayCycle.state == DayCycle.State.SUMMARY
+
+
+# --- Integridad ---
+
+func _on_integrity_warning_needed() -> void:
+	_integrity_warning_pending = true
+
+
+## Una sola vez por partida: se guarda que ya se avisó.
+func _show_integrity_warning() -> void:
+	if not _integrity_warning_pending or not GameFlow.is_playing():
+		return
+	if Tips.show_tip(&"integrity_warning"):
+		_integrity_warning_pending = false
+		TrustedTime.warned = true
+		SaveManager.save_if_automatic()

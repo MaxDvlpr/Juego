@@ -39,7 +39,8 @@ const SHIFT_HELP: String = """Shift + tecla (funcionan siempre, también en paus
   B FPS en segundo plano | K pantalla encendida | F mostrar FPS
   R restablecer ajustes | I imprimir ajustes
   S imprimir estadísticas | Z borrar estadísticas globales
-  N forzar el consejo del letrero | P rendimiento | J idioma de prueba (fuentes) | H esta ayuda"""
+  N forzar el consejo del letrero | P rendimiento | J idioma de prueba (fuentes)
+  T / Y / U reloj de prueba: -1 h / +1 h / hora real | H esta ayuda"""
 
 ## Nombre con el que las teclas registran sus modificadores.
 const DEBUG_SOURCE: StringName = &"debug"
@@ -1097,3 +1098,43 @@ func _test_available_upgrades() -> void:
 		if data.family == UpgradeData.Family.EMPLOYEE and data.requires_employee_id != &"":
 			_fail("mejoras: %s no debería pedir nivel de empleado" % data.id)
 	_expect("mejoras: aparecen al ganar el 50 % del precio", Upgrades.VISIBLE_AT_PRICE_RATIO, 0.5)
+
+
+func _test_integrity() -> void:
+	var data: Dictionary = {"format_version": 1, "game_version": "0.5.0", "whole": 3, "decimal": 2.5,
+			"nested": {"b": [1, 2.5, "x"], "a": true}}
+	FileSignature.sign_data(data)
+	# Lo que se lee de un archivo pasa por JSON: la firma debe seguir valiendo.
+	var from_file: Dictionary = JSON.parse_string(JSON.stringify(data, "\t"))
+	_expect("integridad: la firma vale tras escribir y leer", FileSignature.check(from_file), FileSignature.Result.VALID)
+	from_file["whole"] = 4
+	_expect("integridad: editar el archivo rompe la firma", FileSignature.check(from_file), FileSignature.Result.INVALID)
+	_expect("integridad: sin firma y de 0.4.5 se acepta", FileSignature.check({"game_version": "0.4.5"}),
+			FileSignature.Result.UNSIGNED_OLD)
+	_expect("integridad: sin firma y de 0.5.0 no se acepta", FileSignature.check({"game_version": "0.5.0"}),
+			FileSignature.Result.INVALID)
+	_expect("integridad: 0.10.0 es más nueva que 0.5.0", FileSignature.is_older_than_required("0.10.0"), false)
+	if TrustedTime.get_highest_seen() < TrustedTime.now() - TrustedTime.BACKWARD_TOLERANCE and not TrustedTime.tampered:
+		_fail("integridad: la hora más alta vista no se está guardando")
+
+
+# --- Teclas: reloj de prueba (TrustedTime) ---
+
+func _shift_T() -> void:
+	TrustedTime.debug_offset -= 3600
+	_print_clock()
+
+
+func _shift_Y() -> void:
+	TrustedTime.debug_offset += 3600
+	_print_clock()
+
+
+func _shift_U() -> void:
+	TrustedTime.debug_offset = 0
+	_print_clock()
+
+
+func _print_clock() -> void:
+	print("Reloj de prueba: %+d h -> %s (más alta vista %s)" % [TrustedTime.debug_offset / 3600,
+			NumberFormat.date(TrustedTime.now()), NumberFormat.date(TrustedTime.get_highest_seen())])

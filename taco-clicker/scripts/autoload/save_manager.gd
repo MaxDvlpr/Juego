@@ -5,6 +5,8 @@ extends Node
 ## load_data({}) deja un sistema en sus valores por defecto.
 ## Los datos se cargan en el orden de registro (el de Autoloads): BonusManager va después
 ## de Wallet y DayCycle porque se sanea contra ellos.
+## Todo archivo que escribe va firmado (FileSignature); al cargar una partida, TrustedTime
+## sabe si su firma era válida. La hora de guardado sale de TrustedTime.
 
 signal saved(slot: int)
 signal save_failed(slot: int)
@@ -38,6 +40,8 @@ var _sections: Dictionary = {}
 var _since_save: float = 0.0
 ## Texto del estado en el último guardado de la partida en curso (para detectar cambios).
 var _last_saved_text: String = ""
+## Hora de guardado de la partida que se cargó (0 si es nueva). La usa el progreso offline.
+var _loaded_saved_at: int = 0
 
 
 func _ready() -> void:
@@ -94,6 +98,7 @@ func new_game(slot: int) -> void:
 ## Partida nueva sin hueco todavía (la del tutorial): no se guarda nada hasta claim_slot().
 func start_unsaved_game() -> void:
 	close_game()
+	_loaded_saved_at = 0
 	apply_systems({})
 
 
@@ -117,6 +122,8 @@ func load_slot(slot: int) -> bool:
 	var data: Dictionary = _read_slot(slot)
 	if data.is_empty():
 		return false
+	_loaded_saved_at = read_int(data, "saved_at", 0, 0, 9999999999)
+	TrustedTime.begin_load(FileSignature.check(data) != FileSignature.Result.INVALID)
 	apply_systems(data["systems"])
 	current_slot = slot
 	return true
@@ -183,6 +190,8 @@ func delete_slot(slot: int) -> void:
 
 ## Todo lo que va al archivo: cabecera, ficha del hueco (summary) y una sección por sistema.
 func build_save() -> Dictionary:
+	var saved_at: int = TrustedTime.now()
+	TrustedTime.note(saved_at)
 	var systems: Dictionary = {}
 	var summary: Dictionary = {}
 	for key: StringName in _sections:
@@ -193,10 +202,15 @@ func build_save() -> Dictionary:
 	return {
 		"format_version": FORMAT_VERSION,
 		"game_version": str(ProjectSettings.get_setting("application/config/version", "")),
-		"saved_at": int(Time.get_unix_time_from_system()),
+		"saved_at": saved_at,
 		"summary": summary,
 		"systems": systems,
 	}
+
+
+## Hora de guardado (Unix) de la partida que se cargó; 0 si la partida es nueva.
+func get_loaded_saved_at() -> int:
+	return _loaded_saved_at
 
 
 # --- Lectura con saneo (las usan los sistemas dentro de load_data) ---
@@ -363,10 +377,13 @@ func get_latest_slot() -> int:
 
 # --- Archivos JSON seguros (los usan las partidas y las estadísticas globales) ---
 
-## Escribe un diccionario como JSON de forma segura: archivo temporal, comprobación de que se
-## lee de vuelta y, solo entonces, el anterior pasa a respaldo. Devuelve "" si salió bien o
+## Escribe un diccionario como JSON de forma segura y firmado: archivo temporal, comprobación
+## de que se lee de vuelta y, solo entonces, el anterior pasa a respaldo. Devuelve "" si salió bien o
 ## el motivo del fallo.
 func write_json_safely(path: String, data: Dictionary) -> String:
+	if not data.has("game_version"):
+		data["game_version"] = str(ProjectSettings.get_setting("application/config/version", ""))
+	FileSignature.sign_data(data)
 	var temp_path: String = path + TEMP_SUFFIX
 	var backup_path: String = path + BACKUP_SUFFIX
 	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
