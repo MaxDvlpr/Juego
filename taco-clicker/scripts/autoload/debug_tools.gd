@@ -40,7 +40,7 @@ const SHIFT_HELP: String = """Shift + tecla (funcionan siempre, también en paus
   R restablecer ajustes | I imprimir ajustes
   S imprimir estadísticas | Z borrar estadísticas globales
   N forzar el consejo del letrero | P rendimiento | J idioma de prueba (fuentes)
-  T / Y / U reloj de prueba: -1 h / +1 h / hora real | H esta ayuda"""
+  T / Y / U reloj de prueba: -1 h / +1 h / hora real (olvida las horas futuras) | H esta ayuda"""
 
 ## Nombre con el que las teclas registran sus modificadores.
 const DEBUG_SOURCE: StringName = &"debug"
@@ -1130,11 +1130,36 @@ func _shift_Y() -> void:
 	_print_clock()
 
 
+## Vuelve a la hora real y olvida las horas futuras de prueba (en el reloj y en las globales).
+## La partida que se guardó con el reloj adelantado sí quedará marcada al cargarla: es de prueba.
 func _shift_U() -> void:
-	TrustedTime.debug_offset = 0
+	TrustedTime.debug_reset_clock()
+	Stats.debug_rewrite_global()
 	_print_clock()
 
 
 func _print_clock() -> void:
-	print("Reloj de prueba: %+d h -> %s (más alta vista %s)" % [TrustedTime.debug_offset / 3600,
+	print("Reloj de prueba: %+d h -> %s (más alta vista %s)" % [roundi(TrustedTime.debug_offset / 3600.0),
 			NumberFormat.date(TrustedTime.now()), NumberFormat.date(TrustedTime.get_highest_seen())])
+
+
+func _test_offline() -> void:
+	var day: float = DayCycle.DAY_DURATION
+	# Dentro del mismo día: producción con el bono actual (3 estrellas, escalón 0.1 = x1.3).
+	var short: Dictionary = Offline.simulate_idle(100.0, 1.0, 0.0, 3, true, true, 0.1)
+	_expect("offline: 100 s con x1.3", short["tacos"], 130.0)
+	_expect("offline: dentro del día no pasan días", short["days"], 0)
+	_expect("offline: la hora avanza", short["day_time"], 100.0)
+	# Dos días y 100 s con 3 estrellas: x1.3, x1.4 y el resto a x1.5 (5 estrellas).
+	var long: Dictionary = Offline.simulate_idle(day * 2.0 + 100.0, 1.0, 0.0, 3, true, true, 0.1)
+	_expect("offline: tacos por tramos", long["tacos"], day * 1.3 + day * 1.4 + 100.0 * 1.5)
+	_expect("offline: pasaron 2 días", long["days"], 2)
+	_expect("offline: llega a 5 estrellas", long["stars"], 5)
+	# Si el día empezó en Abierto, al terminarlo las estrellas empiezan de cero.
+	var switched: Dictionary = Offline.simulate_idle(day + 10.0, 1.0, 0.0, 4, false, true, 0.1)
+	_expect("offline: día empezado en Abierto reinicia estrellas", switched["stars"], 0)
+	# Mucho tiempo: con 5 estrellas el resto se calcula de golpe.
+	var years: Dictionary = Offline.simulate_idle(day * 1000.0, 1.0, 0.0, 5, true, true, 0.1)
+	_expect("offline: mil días", years["days"], 1000)
+	_expect("offline: mil días al x1.5", years["tacos"], day * 1000.0 * 1.5)
+	_expect("offline: menos de 1 minuto no cuenta", Offline.MIN_SECONDS, 60)

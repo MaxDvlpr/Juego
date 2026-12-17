@@ -229,6 +229,26 @@ func get_bonus_mode() -> int:
 	return _bonus_mode
 
 
+## Progreso offline con el letrero en Abierto: se pierden los bonos. Devuelve el nivel perdido.
+func lose_bonus_offline() -> int:
+	var lost: int = get_level()
+	_reset_to_mode(DayCycle.Mode.ACTIVE)
+	_apply_bonus()
+	return lost
+
+
+## Progreso offline en Descanso: pasaron días completos. El bono queda en estrellas y la
+## jornada en curso empieza a contar desde aquí.
+func apply_offline_stars(new_stars: int) -> void:
+	_set_popularity(0)
+	_bonus_mode = DayCycle.Mode.IDLE
+	_set_stars(clampi(new_stars, 0, MAX_LEVEL))
+	_clicks_today = 0
+	_tacos_at_day_start = Wallet.tacos_earned_total
+	_last_report = null
+	_apply_bonus()
+
+
 ## ¿Se perdería el bono vigente si la jornada termina con el letrero actual?
 func is_bonus_at_risk() -> bool:
 	if DayCycle.state != DayCycle.State.RUNNING or DayCycle.mode == DayCycle.day_start_mode:

@@ -441,6 +441,12 @@ func _save_global() -> void:
 		push_error("Stats: %s" % error)
 
 
+## Solo para pruebas: reescribe las globales con la hora más alta actual (ver TrustedTime).
+func debug_rewrite_global() -> void:
+	_global_dirty = true
+	_save_global()
+
+
 ## Las globales recuerdan para siempre que hubo una partida marcada.
 func mark_global_tampered() -> void:
 	if global_tampered:

@@ -106,6 +106,13 @@ SUMMARY_BONUS,Bono para mañana: x{bonus},Bonus for tomorrow: x{bonus}
 SUMMARY_RESET_NOTE,Bono reiniciado: cambiaste de letrero,Bonus reset: you switched signs
 SUMMARY_NEXT,Siguiente día,Next day
 SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
+OFFLINE_TITLE,Mientras no estabas,While you were away
+OFFLINE_TIME,Estuviste fuera: {time},You were away: {time}
+OFFLINE_TACOS,Tacos generados: {amount},Tacos made: {amount}
+OFFLINE_DAYS,Jornadas en descanso: {days},Days resting: {days}
+OFFLINE_STARS,Estrellas: +{count},Stars: +{count}
+OFFLINE_POPULARITY_LOST,Perdiste tu popularidad (nivel {level}),You lost your popularity (level {level})
+OFFLINE_CONTINUE,Continuar,Continue
 EMPLOYEE_TAQUERO_NAME,Taquero,Taco chef
 EMPLOYEE_PARRILLERO_NAME,Parrillero,Grill cook
 EMPLOYEE_SALSERA_NAME,Salsera,Salsa maker

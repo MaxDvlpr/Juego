@@ -190,8 +190,10 @@ func delete_slot(slot: int) -> void:
 
 ## Todo lo que va al archivo: cabecera, ficha del hueco (summary) y una sección por sistema.
 func build_save() -> Dictionary:
-	var saved_at: int = TrustedTime.now()
-	TrustedTime.note(saved_at)
+	# Nunca antes de la hora más alta vista: guardar con el reloj atrasado no puede
+	# "fabricar" tiempo fuera para el progreso offline.
+	TrustedTime.note(TrustedTime.now())
+	var saved_at: int = TrustedTime.get_highest_seen()
 	var systems: Dictionary = {}
 	var summary: Dictionary = {}
 	for key: StringName in _sections:

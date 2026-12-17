@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://r5p1aujftbym" path="res://scenes/ui/settings_screen.tscn" id="12_lkswk"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bonus_panel.tscn" id="13_bonus"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rush_layer.tscn" id="14_rush"]
+[ext_resource type="PackedScene" path="res://scenes/ui/offline_summary.tscn" id="15_offline"]
 
 [node name="Main" type="Control" unique_id=1124435049]
 layout_mode = 3
@@ -171,6 +172,10 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="DaySummary" parent="." unique_id=2130830518 instance=ExtResource("8_5v64u")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="OfflineSummary" parent="." instance=ExtResource("15_offline")]
 unique_name_in_owner = true
 layout_mode = 1
 

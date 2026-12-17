@@ -34,6 +34,10 @@ var _upgrade_tip_done: bool = false
 var _lesson_queue: Array[StringName] = []
 ## La partida cargada está marcada y hay que avisar al empezar a jugar.
 var _integrity_warning_pending: bool = false
+## Informe de "Mientras no estabas" pendiente de mostrar ({} si no hay).
+var _offline_report: Dictionary = {}
+
+@onready var _offline_summary: OfflineSummary = %OfflineSummary
 
 
 func _ready() -> void:
@@ -61,6 +65,7 @@ func _ready() -> void:
 	SaveManager.game_loaded.connect(_update_bonus_panel)
 	Tips.closed.connect(_on_tip_closed)
 	TrustedTime.warning_needed.connect(_on_integrity_warning_needed)
+	Offline.report_ready.connect(_on_offline_report_ready)
 	_update_bonus_panel()
 	_on_flow_state_changed(GameFlow.state)
 	_check_first_launch()
@@ -253,8 +258,13 @@ func _on_flow_state_changed(state: GameFlow.State) -> void:
 	var on_title: bool = state == GameFlow.State.TITLE
 	_place_windows(on_title)
 	_stats_panel.set_game_scope_available(not on_title)
-	if state == GameFlow.State.PLAYING and _integrity_warning_pending:
-		_show_integrity_warning.call_deferred()
+	# Al empezar a jugar: primero "Mientras no estabas"; al cerrarla se vuelve a PLAYING y
+	# entonces sale la advertencia de integridad, si la hay.
+	if state == GameFlow.State.PLAYING:
+		if not _offline_report.is_empty():
+			_show_offline_summary.call_deferred()
+		elif _integrity_warning_pending:
+			_show_integrity_warning.call_deferred()
 
 
 ## Godot dibuja según z_index, pero reparte los clics según el orden del árbol: hay que
@@ -337,3 +347,17 @@ func _show_integrity_warning() -> void:
 		_integrity_warning_pending = false
 		TrustedTime.warned = true
 		SaveManager.save_if_automatic()
+
+
+# --- Mientras no estabas ---
+
+func _on_offline_report_ready(report: Dictionary) -> void:
+	_offline_report = report
+
+
+func _show_offline_summary() -> void:
+	if _offline_report.is_empty() or not GameFlow.is_playing():
+		return
+	var report: Dictionary = _offline_report
+	_offline_report = {}
+	_offline_summary.open(report)

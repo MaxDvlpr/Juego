@@ -113,6 +113,21 @@ func next_day() -> void:
 	day_started.emit(day_number)
 
 
+## Progreso offline en Descanso: pasaron `days` jornadas completas (sin resumen ni fin de día,
+## que no cuentan en las estadísticas) y la jornada en curso queda en `new_day_time`.
+func apply_offline(days: int, new_day_time: float) -> void:
+	if days > 0:
+		day_number += days
+		day_start_mode = mode
+		state = State.RUNNING
+	day_time = clampf(new_day_time, 0.0, DAY_DURATION)
+	phase = get_phase()
+	# Las mismas señales que al cargar, para que la barra, el fondo y el letrero se pongan al día.
+	_on_game_loaded()
+	if days > 0:
+		day_started.emit(day_number)
+
+
 func _on_day_tick(delta: float) -> void:
 	if state != State.RUNNING:
 		return

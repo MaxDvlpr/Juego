@@ -60,6 +60,14 @@ func is_clock_behind() -> bool:
 	return now() < _highest_seen - BACKWARD_TOLERANCE
 
 
+## Solo para pruebas: vuelve a la hora real y olvida las horas futuras que dejó el reloj de
+## prueba, para que las partidas de verdad no queden marcadas al volver.
+func debug_reset_clock() -> void:
+	debug_offset = 0
+	_highest_seen = mini(_highest_seen, now())
+	_save_file()
+
+
 ## SaveManager avisa, antes de entregar una partida cargada, si su firma era válida.
 func begin_load(signature_ok: bool) -> void:
 	_load_signature_ok = signature_ok
