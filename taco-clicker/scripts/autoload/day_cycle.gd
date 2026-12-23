@@ -2,20 +2,19 @@ extends Node
 ## Máquina de estados del día. Solo lleva la jornada: no sabe nada de pausa,
 ## menús ni cinemáticas (De eso se encarga GameFlow).
 
+## Al terminar una jornada, la siguiente empieza sola: el juego nunca se detiene.
+
 ## WAITING: antes del día 1. La producción corre, el reloj del día espera.
-## RUNNING: la jornada corre. SUMMARY: la jornada terminó.
-enum State { WAITING, RUNNING, SUMMARY }
+## RUNNING: la jornada corre.
+enum State { WAITING, RUNNING }
 ## El orden debe coincidir con PHASE_START_HOURS.
 enum Phase { MORNING, AFTERNOON, EVENING, NIGHT }
-## ACTIVE = letrero "Abierto"; IDLE = letrero en modo pasivo.
-enum Mode { ACTIVE, IDLE }
 
 signal state_changed(new_state: State)
 signal day_started(day_number: int)
 signal day_finished(day_number: int)
 signal day_time_changed(progress: float)
 signal phase_changed(new_phase: Phase)
-signal mode_changed(new_mode: Mode)
 
 ## Duración de la jornada en segundos (8 minutos).
 const DAY_DURATION: float = 480.0
@@ -27,9 +26,6 @@ const PHASE_START_HOURS: Array[float] = [8.0, 12.0, 17.0, 19.0]
 
 var state: State = State.WAITING
 var phase: Phase = Phase.MORNING
-var mode: Mode = Mode.ACTIVE
-## Letrero con el que empezó la jornada actual. Se compara con `mode` al terminar el día.
-var day_start_mode: Mode = Mode.ACTIVE
 var day_number: int = 1
 var day_time: float = 0.0
 
@@ -68,19 +64,12 @@ func get_phase() -> Phase:
 	return result
 
 
-## ¿La producción debe correr ahora? Solo se detiene en el resumen del día.
-## En modo idle el resumen nunca bloquea (el día siguiente arranca solo).
-func is_production_active() -> bool:
-	return state != State.SUMMARY
-
-
 ## Arranca la primera jornada. Antes de esto el reloj del día espera (estado WAITING).
 func begin_first_day() -> void:
 	if state != State.WAITING:
 		return
 	day_number = 1
 	day_time = 0.0
-	day_start_mode = mode
 	phase = get_phase()
 	day_time_changed.emit(get_progress())
 	state = State.RUNNING
@@ -88,44 +77,14 @@ func begin_first_day() -> void:
 	day_started.emit(day_number)
 
 
-## Cambia el modo (letrero). Qué bono corresponde lo decide BonusManager al terminar el día.
-func set_mode(new_mode: Mode) -> void:
-	if new_mode == mode:
-		return
-	mode = new_mode
-	mode_changed.emit(mode)
-	# Si se pasa a idle mientras se ve el resumen, se continúa solo.
-	if mode == Mode.IDLE and state == State.SUMMARY:
-		next_day()
-
-
-## Se llama desde el botón "Siguiente día" o solo, en modo idle.
-func next_day() -> void:
-	if state != State.SUMMARY:
-		return
+## Termina la jornada y empieza la siguiente en el acto.
+func _finish_day() -> void:
+	day_finished.emit(day_number)
 	day_number += 1
 	day_time = 0.0
-	day_start_mode = mode
 	day_time_changed.emit(get_progress())
 	_update_phase()
-	state = State.RUNNING
-	state_changed.emit(state)
 	day_started.emit(day_number)
-
-
-## Progreso offline en Descanso: pasaron `days` jornadas completas (sin resumen ni fin de día,
-## que no cuentan en las estadísticas) y la jornada en curso queda en `new_day_time`.
-func apply_offline(days: int, new_day_time: float) -> void:
-	if days > 0:
-		day_number += days
-		day_start_mode = mode
-		state = State.RUNNING
-	day_time = clampf(new_day_time, 0.0, DAY_DURATION)
-	phase = get_phase()
-	# Las mismas señales que al cargar, para que la barra, el fondo y el letrero se pongan al día.
-	_on_game_loaded()
-	if days > 0:
-		day_started.emit(day_number)
 
 
 func _on_day_tick(delta: float) -> void:
@@ -135,11 +94,7 @@ func _on_day_tick(delta: float) -> void:
 	day_time_changed.emit(get_progress())
 	_update_phase()
 	if day_time >= DAY_DURATION:
-		state = State.SUMMARY
-		state_changed.emit(state)
-		day_finished.emit(day_number)
-		if mode == Mode.IDLE:
-			next_day()
+		_finish_day()
 
 
 func _update_phase() -> void:
@@ -155,8 +110,6 @@ func _update_phase() -> void:
 func save_data() -> Dictionary:
 	return {
 		"state": state,
-		"mode": mode,
-		"day_start_mode": day_start_mode,
 		"day_number": day_number,
 		"day_time": day_time,
 	}
@@ -168,17 +121,14 @@ func save_summary() -> Dictionary:
 
 func load_data(data: Dictionary) -> void:
 	state = SaveManager.read_int(data, "state", State.WAITING, 0, State.size() - 1) as State
-	mode = SaveManager.read_int(data, "mode", Mode.ACTIVE, 0, Mode.size() - 1) as Mode
-	day_start_mode = SaveManager.read_int(data, "day_start_mode", Mode.ACTIVE, 0, Mode.size() - 1) as Mode
 	day_number = SaveManager.read_int(data, "day_number", 1, 1)
 	day_time = SaveManager.read_float(data, "day_time", 0.0, 0.0, DAY_DURATION)
 	phase = get_phase()
 
 
 ## Al cargar se avisa del estado nuevo con las señales de siempre, para que la barra del
-## día, el fondo y el letrero se pongan al día solos.
+## día y el fondo se pongan al día solos.
 func _on_game_loaded() -> void:
 	day_time_changed.emit(get_progress())
 	phase_changed.emit(phase)
-	mode_changed.emit(mode)
 	state_changed.emit(state)

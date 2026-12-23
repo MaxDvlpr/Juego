@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://csn3gpbisrpyq"]
 
-[ext_resource type="Script" path="res://scripts/ui/offline_summary.gd" id="1_offline"]
+[ext_resource type="Script" uid="uid://dh8ox8dv3pvf6" path="res://scripts/ui/offline_summary.gd" id="1_offline"]
 
-[node name="OfflineSummary" type="Control"]
+[node name="OfflineSummary" type="Control" unique_id=1699064455]
 z_index = 12
 layout_mode = 3
 anchors_preset = 15

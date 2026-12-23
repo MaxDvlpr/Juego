@@ -166,7 +166,7 @@ func describe(data: UpgradeData) -> String:
 				else "UPGRADE_EFFECT_ADD"
 		parts.append(tr(key).format({
 			"target": _target_name(effect),
-			"value": String.num(effect.value, 3),
+			"value": NumberFormat.plain(effect.value, 3),
 		}))
 	return ", ".join(parts)
 
@@ -177,7 +177,7 @@ func describe_long(data: UpgradeData) -> String:
 	if data.desc_key.is_empty():
 		return ""
 	var value: float = data.effects[0].value if not data.effects.is_empty() and data.effects[0] != null else 0.0
-	return tr(data.desc_key).format({"value": String.num(value, 3)})
+	return tr(data.desc_key).format({"value": NumberFormat.plain(value, 3)})
 
 
 func _stat_for(effect: UpgradeEffect) -> StringName:
@@ -188,8 +188,10 @@ func _stat_for(effect: UpgradeEffect) -> StringName:
 			return Modifiers.employee_tps_stat(effect.employee_id)
 		UpgradeEffect.Target.POPULARITY_STEP:
 			return Modifiers.POPULARITY_STEP
-		UpgradeEffect.Target.STAR_STEP:
-			return Modifiers.STAR_STEP
+		UpgradeEffect.Target.RUSH_TACOS:
+			return Modifiers.RUSH_TACOS
+		UpgradeEffect.Target.RUSH_LIFETIME:
+			return Modifiers.RUSH_LIFETIME
 		UpgradeEffect.Target.RUSH_BONUS_SECONDS:
 			return Modifiers.RUSH_BONUS_SECONDS
 	return Modifiers.CLICK
@@ -204,8 +206,10 @@ func _target_name(effect: UpgradeEffect) -> String:
 			return tr(employee.name_key) if employee != null else "???"
 		UpgradeEffect.Target.POPULARITY_STEP:
 			return tr("UPGRADE_TARGET_POPULARITY")
-		UpgradeEffect.Target.STAR_STEP:
-			return tr("UPGRADE_TARGET_STARS")
+		UpgradeEffect.Target.RUSH_TACOS:
+			return tr("UPGRADE_TARGET_RUSH_TACOS")
+		UpgradeEffect.Target.RUSH_LIFETIME:
+			return tr("UPGRADE_TARGET_RUSH_LIFETIME")
 		UpgradeEffect.Target.RUSH_BONUS_SECONDS:
 			return tr("UPGRADE_TARGET_RUSH_BONUS")
 	return tr("UPGRADE_TARGET_CLICK")

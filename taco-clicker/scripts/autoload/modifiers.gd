@@ -13,11 +13,10 @@ signal stat_changed(stat: StringName)
 ## Estadísticas conocidas.
 const CLICK: StringName = &"click"                      # tacos por clic
 const TPS: StringName = &"tps"                          # producción global
-const STAR_STEP: StringName = &"star_step"              # cuánto aporta cada estrella (idle)
-const POPULARITY_STEP: StringName = &"popularity_step"  # cuánto aporta cada nivel (activo)
+const POPULARITY_STEP: StringName = &"popularity_step"  # cuánto aporta cada nivel de popularidad
 const RUSH_STEP: StringName = &"rush_step"              # cuánto suma cada mini taco del Rush
-const RUSH_MIN_TACOS: StringName = &"rush_min_tacos"    # mínimo de mini tacos por Rush
-const RUSH_MAX_TACOS: StringName = &"rush_max_tacos"    # máximo de mini tacos por Rush
+const RUSH_TACOS: StringName = &"rush_tacos"            # mini tacos de más por Rush (al mínimo y al máximo)
+const RUSH_LIFETIME: StringName = &"rush_lifetime"      # segundos que dura cada mini taco en pantalla
 const RUSH_BONUS_TACOS: StringName = &"rush_bonus_tacos"  # mini tacos de regalo (no cuentan en el total)
 const RUSH_BONUS_SECONDS: StringName = &"rush_bonus_seconds"  # segundos de premio por jornada excelente
 ## La producción de un empleado concreto es "tps:" + su id (ver employee_tps_stat).

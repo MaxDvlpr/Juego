@@ -13,7 +13,8 @@ UPGRADE_EFFECT_ADD,{target} +{value},{target} +{value}
 UPGRADE_TARGET_CLICK,Clic,Click
 UPGRADE_TARGET_PRODUCTION,Producción,Production
 UPGRADE_TARGET_POPULARITY,Popularidad,Popularity
-UPGRADE_TARGET_STARS,Estrellas,Stars
+UPGRADE_TARGET_RUSH_TACOS,Mini tacos,Mini tacos
+UPGRADE_TARGET_RUSH_LIFETIME,Duración de mini tacos (s),Mini taco time (s)
 UPGRADE_TARGET_RUSH_BONUS,Premio del Rush,Rush bonus
 UPGRADE_REQUIRES_STAT,Req. {stat}: {amount},Req. {stat}: {amount}
 UPGRADE_REQUIRES_ALL,Req. todos Nv {level},Req. all Lv {level}
@@ -40,11 +41,11 @@ UPGRADE_TEAM_5_DESC,La mejor taquería de la ciudad: producción ×{value}.,The 
 UPGRADE_BONUS_1_NAME,Letrero luminoso,Neon sign
 UPGRADE_BONUS_1_DESC,Más gente conoce tu taquería: popularidad +{value} por nivel.,More people know your taquería: popularity +{value} per level.
 UPGRADE_BONUS_2_NAME,Mesas en la banqueta,Sidewalk tables
-UPGRADE_BONUS_2_DESC,Los clientes se quedan a gusto: estrellas +{value} cada una.,Customers stay longer: stars +{value} each.
+UPGRADE_BONUS_2_DESC,Caben más clientes: +{value} mini tacos en cada Rush.,Room for more customers: +{value} mini tacos in every Rush.
 UPGRADE_BONUS_3_NAME,Música en vivo,Live music
 UPGRADE_BONUS_3_DESC,El ambiente atrae clientes: popularidad +{value} por nivel.,The vibe draws a crowd: popularity +{value} per level.
 UPGRADE_BONUS_4_NAME,Reseñas de estrellas,Star reviews
-UPGRADE_BONUS_4_DESC,Las buenas reseñas corren solas: estrellas +{value} cada una.,Good reviews spread on their own: stars +{value} each.
+UPGRADE_BONUS_4_DESC,Los clientes esperan con gusto: los mini tacos duran +{value} s en pantalla.,Customers gladly wait: mini tacos stay +{value} s on screen.
 UPGRADE_GLOBAL_1_NAME,Taquería famosa,Famous taquería
 UPGRADE_GLOBAL_1_DESC,Todos hablan de tus tacos: clic y producción ×{value}.,Everyone talks about your tacos: click and production ×{value}.
 UPGRADE_GLOBAL_2_NAME,Franquicia,Franchise
@@ -89,29 +90,16 @@ UPGRADE_REPARTIDOR_DESC,El repartidor trabaja mejor: su producción ×{value}.,T
 EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
 TPS_LABEL,{rate} tacos/s,{rate} tacos/s
 DAY_LABEL,Día {day},Day {day}
-SIGN_ACTIVE,Abierto,Open
-SIGN_IDLE,Descanso,Resting
-SUMMARY_TITLE,Día {day} terminado,Day {day} finished
-SUMMARY_TACOS,Tacos ganados: {amount},Tacos earned: {amount}
-SUMMARY_CLICKS,Clics: {count},Clicks: {count}
-SUMMARY_RUSH,Rush: {caught}/{total} mini tacos,Rush: {caught}/{total} mini tacos
 RUSH_TITLE,¡RUSH!,RUSH!
 RUSH_EXCELLENT,¡Jornada excelente!,Excellent shift!
 RUSH_PERFECT,¡¡Jornada perfecta!!,PERFECT SHIFT!!
 SUMMARY_RESULT_EXCELLENT,Jornada excelente,Excellent shift
-SUMMARY_RESULT_PERFECT,Jornada perfecta,Perfect shift
 SUMMARY_RESULT_REGULAR,Jornada regular,Average shift
 SUMMARY_RESULT_BAD,Jornada mala,Bad shift
-SUMMARY_BONUS,Bono para mañana: x{bonus},Bonus for tomorrow: x{bonus}
-SUMMARY_RESET_NOTE,Bono reiniciado: cambiaste de letrero,Bonus reset: you switched signs
-SUMMARY_NEXT,Siguiente día,Next day
 SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
 OFFLINE_TITLE,Mientras no estabas,While you were away
 OFFLINE_TIME,Estuviste fuera: {time},You were away: {time}
 OFFLINE_TACOS,Tacos generados: {amount},Tacos made: {amount}
-OFFLINE_DAYS,Jornadas en descanso: {days},Days resting: {days}
-OFFLINE_STARS,Estrellas: +{count},Stars: +{count}
-OFFLINE_POPULARITY_LOST,Perdiste tu popularidad (nivel {level}),You lost your popularity (level {level})
 OFFLINE_CONTINUE,Continuar,Continue
 EMPLOYEE_TAQUERO_NAME,Taquero,Taco chef
 EMPLOYEE_PARRILLERO_NAME,Parrillero,Grill cook
@@ -193,8 +181,6 @@ STAT_TACOS_FROM_CLICKS,Por clics,From clicks
 STAT_TACOS_FROM_PRODUCTION,Por producción,From production
 STAT_CLICKS,Clics,Clicks
 STAT_DAYS_PLAYED,Días jugados,Days played
-STAT_DAYS_ACTIVE,En modo activo,In active mode
-STAT_DAYS_IDLE,En descanso,While resting
 STAT_DAYS_EXCELLENT,Jornadas excelentes,Excellent shifts
 STAT_DAYS_PERFECT,Jornadas perfectas,Perfect shifts
 STAT_DAYS_REGULAR,Jornadas normales,Average shifts
@@ -203,7 +189,6 @@ STAT_BEST_DAY_TACOS,Mejor día (tacos),Best day (tacos)
 STAT_BEST_DAY_NUMBER,Mejor día (número),Best day (number)
 STAT_BEST_DAY_CLICK,Tacos por clic ese día,Tacos per click that day
 STAT_BEST_DAY_TPS,Tacos/s ese día,Tacos/s that day
-STAT_MAX_STAR_BONUS,Bono máx. de estrellas,Max star bonus
 STAT_MAX_POPULARITY_BONUS,Bono máx. de popularidad,Max popularity bonus
 STAT_GAMES_CREATED,Partidas creadas,Games created
 STAT_GAMES_DELETED,Partidas borradas,Games deleted
@@ -231,21 +216,16 @@ TUT_TPS,Ahora tu taquería produce sola. Este número es lo que gana por segundo
 TUT_UPGRADES_TAB,Toca la pestaña Mejoras. Ahí compras mejoras únicas que multiplican tu clic y tu producción.,Tap the Upgrades tab. There you buy one-time upgrades that multiply your clicks and production.
 TUT_DRAG,Arrastra la ventana desde su barra de arriba.,Drag the window by its top bar.
 TUT_CLOSE,Ciérrala con la X.,Close it with the X.
-TUT_DAY_BAR,Cada jornada dura 8 minutos. El sol baja mientras avanza el día.,Each shift lasts 8 minutes. The sun goes down as the day goes on.
-TUT_SIGN,Abierto: juegas activo y ganas popularidad. Descanso: tu taquería produce sola y gana estrellas.,Open: play actively and earn popularity. Resting: your taqueria works alone and earns stars.
+TUT_DAY_BAR,Cada día dura 8 minutos y el siguiente empieza solo. El sol baja mientras avanza el día.,Each day lasts 8 minutes and the next one starts by itself. The sun goes down as the day goes on.
 TUT_READY,¡Todo listo! Vamos a abrir la taquería.,All set! Let's open the taqueria.
 TIP_OK,Entendido,Got it
 TIP_DONT_SHOW,No volver a mostrar,Don't show again
-TIP_BONUS_STARS,estrellas,stars
-TIP_BONUS_POPULARITY,popularidad,popularity
 BONUS_TITLE_POPULARITY,Popularidad,Popularity
-BONUS_TITLE_STARS,Estrellas,Stars
-BONUS_TOMORROW,Mañana {bonus} {arrow},Tomorrow {bonus} {arrow}
-BONUS_AT_RISK,Se perderá,Will be lost
-TIP_SIGN_CHANGE,Cambiaste el letrero a mitad de la jornada. Si termina con este letrero tu bono de {kind} ({bonus}) empezará de cero. Vuelve al letrero anterior antes del cierre para conservarlo.,You switched the sign mid-shift. If the shift ends with this sign your {kind} bonus ({bonus}) will start over from zero. Switch back before closing time to keep it.
+BONUS_FORECAST,Tras el Rush {bonus} {arrow},After Rush {bonus} {arrow}
 TIP_UPGRADE_READY,¡Ya puedes comprar una mejora! Abre la tienda y mira la pestaña Mejoras: multiplican tu clic y tu producción.,You can buy an upgrade! Open the shop and check the Upgrades tab: upgrades multiply your clicks and production.
-TIP_RUSH_INTRO,¡Se acerca la hora pico! A las 14:00 empieza el Rush: aparecerán mini tacos en el centro. Atrapa todos los que puedas: cada uno sube tu multiplicador mientras dure el Rush.,Rush hour is coming! At 2 PM the Rush begins: mini tacos will pop up in the middle. Catch as many as you can: each one raises your multiplier while the Rush lasts.
+TIP_RUSH_INTRO,¡Se acerca el Rush! Cada tarde llega la hora pico y aparecen mini tacos en el centro. Tócalos antes de que se vayan: cada uno sube tu multiplicador mientras dure el Rush.,The Rush is coming! Every afternoon rush hour hits and mini tacos pop up in the middle. Tap them before they leave: each one raises your multiplier while the Rush lasts.
+TIP_RUSH_BURNT,¡Cuidado con los tacos quemados! Son oscuros y si los tocas pierdes varios de los que ya atrapaste. Déjalos pasar.,Watch out for burnt tacos! They are dark and touching one makes you lose several you already caught. Let them go.
 TIP_RUSH_RESULT,Los mini tacos que atrapes deciden tu jornada: menos de un tercio es mala y hasta dos tercios es regular. Más que eso es una jornada excelente con unos segundos de premio... y quién sabe qué más.,The mini tacos you catch decide your shift: under a third is bad and up to two thirds is average. More than that is an excellent shift with a few bonus seconds... and who knows what else.
-TIP_RUSH_POPULARITY,Esta es tu popularidad. Cada jornada excelente la sube un nivel y multiplica tu producción del día siguiente. Una jornada mala la regresa a cero.,This is your popularity. Each excellent shift raises it one level and boosts your production the next day. A bad shift sends it back to zero.
+TIP_RUSH_POPULARITY,Esta es tu popularidad y multiplica tu producción. Un Rush excelente la sube un nivel. Uno regular la mantiene. Uno malo la baja un nivel.,This is your popularity and it boosts your production. An excellent Rush raises it one level. An average one keeps it. A bad one lowers it one level.
 TIP_INTEGRITY_WARNING,Detectamos un cambio en el reloj o en los archivos de esta partida. Puedes seguir jugando normalmente pero sus estadísticas no contarán en las clasificaciones ni en los clanes.,We detected a change in the clock or in this game's files. You can keep playing normally but its stats will not count in leaderboards or clans.
 SETTINGS_RESET_TIPS,Restablecer consejos,Reset tips

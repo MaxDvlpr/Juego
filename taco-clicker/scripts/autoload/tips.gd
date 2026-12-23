@@ -1,6 +1,6 @@
 extends CanvasLayer
-## Consejos contextuales: avisos breves que aparecen cuando pasa algo (por ejemplo, cambiar el
-## letrero con un bono en juego). Congelan el juego (GameFlow.State.TIP) hasta que el jugador
+## Consejos contextuales: avisos breves que aparecen cuando pasa algo (por ejemplo, poder pagar
+## la primera mejora). Congelan el juego (GameFlow.State.TIP) hasta que el jugador
 ## pulsa Entendido. Cada uno trae "No volver a mostrar"; esa elección es del equipo, no de la
 ## partida, y vive en su propio archivo (tips.cfg).
 ## Añadir un consejo = una entrada en TIPS + su clave de traducción + quien lo dispare.
@@ -13,10 +13,10 @@ signal closed(id: StringName)
 const TIPS_PATH: String = "user://tips.cfg"
 const FILE_VERSION: int = 1
 const TIPS: Array[Dictionary] = [
-	{"id": &"sign_change", "text": "TIP_SIGN_CHANGE"},
 	{"id": &"upgrade_ready", "text": "TIP_UPGRADE_READY"},
 	{"id": &"rush_intro", "text": "TIP_RUSH_INTRO", "lesson": true},
 	{"id": &"rush_result", "text": "TIP_RUSH_RESULT", "lesson": true},
+	{"id": &"rush_burnt", "text": "TIP_RUSH_BURNT", "lesson": true},
 	{"id": &"rush_popularity", "text": "TIP_RUSH_POPULARITY", "lesson": true},
 	{"id": &"integrity_warning", "text": "TIP_INTEGRITY_WARNING", "lesson": true},
 ]

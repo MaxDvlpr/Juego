@@ -4,6 +4,7 @@ extends CanvasLayer
 ## multiplicador, el contador (en verde si pasa del total) y el tiempo restante, y los mini
 ## tacos que hay que atrapar. Va en una capa por encima de las ventanas para que la tienda
 ## nunca los tape. Solo escucha a Rush; no cuenta nada.
+## Los tacos quemados se ven oscuros: tocarlos sacude el cartel y muestra lo que quitaron.
 ##
 ## Con jornada excelente llega el premio: un recuento (una barra que se llena desde los dos
 ## lados hacia el centro mientras el contador sube) con "¡Jornada excelente!" saltando y
@@ -14,17 +15,23 @@ extends CanvasLayer
 
 ## Arte del mini taco (opcional). Sin textura se dibuja un cuadro dorado.
 @export var mini_taco_texture: Texture2D
+## Arte del taco quemado (opcional). Sin textura se dibuja un cuadro oscuro con borde rojo.
+@export var burnt_taco_texture: Texture2D
 
 const TACO_SIZE := Vector2(16.0, 16.0)
 ## Mini tacos que pueden estar en pantalla a la vez (se reutilizan).
 const POOL_SIZE: int = 16
 const TACO_COLOR := Color(1.0, 0.78, 0.2)
+const BURNT_COLOR := Color(0.16, 0.1, 0.08)
+const BURNT_BORDER_COLOR := Color(0.85, 0.2, 0.12)
+const LOSS_COLOR := Color(1.0, 0.4, 0.35)
 const TINT_COLOR := Color(1.0, 0.45, 0.1)
 const TINT_LOW: float = 0.06
 const TINT_HIGH: float = 0.16
 const TITLE_COLOR := Color(1.0, 0.85, 0.3)
 const OVER_COLOR := Color(0.55, 0.9, 0.5)
 const BAR_BACK_COLOR := Color(0.0, 0.0, 0.0, 0.5)
+const BANNER_POSITION := Vector2(200.0, 52.0)
 const TIMER_WIDTH: float = 120.0
 const RECOUNT_WIDTH: float = 160.0
 const RECOUNT_HEIGHT: float = 5.0
@@ -38,6 +45,8 @@ var _tacos: Array[Control] = []
 ## Índice del Rush que muestra cada mini taco (-1 = libre).
 var _taco_index: Array[int] = []
 var _taco_tweens: Array[Tween] = []
+var _taco_pictures: Array[TextureRect] = []
+var _taco_borders: Array[ReferenceRect] = []
 var _tint_tween: Tween
 var _punch_tween: Tween
 var _bounce_tween: Tween
@@ -45,6 +54,8 @@ var _wobble_tween: Tween
 var _rainbow_tween: Tween
 var _recount_tween: Tween
 var _result_tween: Tween
+var _loss_tween: Tween
+var _shake_tween: Tween
 
 var _root: Control
 var _tint: ColorRect
@@ -58,6 +69,7 @@ var _timer_fill: ColorRect
 var _recount_back: ColorRect
 var _recount_left: ColorRect
 var _recount_right: ColorRect
+var _loss_label: Label
 
 
 func _ready() -> void:
@@ -68,6 +80,7 @@ func _ready() -> void:
 	Rush.started.connect(_on_started)
 	Rush.taco_spawned.connect(_on_taco_spawned)
 	Rush.taco_caught.connect(_on_taco_caught)
+	Rush.burnt_touched.connect(_on_burnt_touched)
 	Rush.bonus_time_started.connect(_on_bonus_time_started)
 	Rush.perfect_started.connect(_on_perfect_started)
 	Rush.finished.connect(_on_finished)
@@ -108,11 +121,12 @@ func _on_started(total: int) -> void:
 	_start_tint()
 
 
-func _on_taco_spawned(index: int, at: Vector2, lifetime: float) -> void:
+func _on_taco_spawned(index: int, at: Vector2, lifetime: float, burnt: bool) -> void:
 	var slot: int = _free_slot()
 	var taco: Control = _tacos[slot]
 	_kill(_taco_tweens[slot])
 	_taco_index[slot] = index
+	_dress_taco(slot, burnt)
 	taco.position = (at - TACO_SIZE / 2.0).round()
 	taco.scale = Vector2(0.2, 0.2)
 	taco.modulate.a = 1.0
@@ -129,6 +143,28 @@ func _on_taco_caught(_index: int, caught: int, multiplier: float) -> void:
 	_multiplier_label.text = _format_multiplier(multiplier)
 	_show_count(caught, Rush.total)
 	_punch(_multiplier_label, 1.5)
+
+
+## Taco quemado: muestra lo que quitó junto a él y sacude el cartel.
+func _on_burnt_touched(index: int, lost: int, caught: int, multiplier: float) -> void:
+	_multiplier_label.text = _format_multiplier(multiplier)
+	_show_count(caught, Rush.total)
+	var slot: int = _taco_index.find(index)
+	if slot >= 0:
+		_loss_label.position = (_tacos[slot].position + Vector2(-4.0, -14.0)).round()
+	_loss_label.text = "-%d" % lost
+	_loss_label.modulate.a = 1.0
+	_loss_label.show()
+	_kill(_loss_tween)
+	_loss_tween = create_tween()
+	_loss_tween.tween_interval(0.4)
+	_loss_tween.tween_property(_loss_label, "modulate:a", 0.0, 0.4)
+	_loss_tween.tween_callback(_loss_label.hide)
+	if _effects_full():
+		_kill(_shake_tween)
+		_shake_tween = create_tween()
+		for offset: float in [-4.0, 4.0, -3.0, 3.0, 0.0]:
+			_shake_tween.tween_property(_banner, "position:x", BANNER_POSITION.x + offset, 0.04)
 
 
 ## Premio por jornada excelente: se van los mini tacos, el cartel salta y empieza el recuento.
@@ -221,6 +257,15 @@ func _on_taco_input(event: InputEvent, slot: int) -> void:
 	tween.tween_property(taco, "modulate:a", 0.0, 0.15)
 	tween.chain().tween_callback(_free_taco.bind(slot))
 	_taco_tweens[slot] = tween
+
+
+## Aspecto del mini taco: normal o quemado, con textura si existe.
+func _dress_taco(slot: int, burnt: bool) -> void:
+	var texture: Texture2D = burnt_taco_texture if burnt else mini_taco_texture
+	_taco_pictures[slot].texture = texture
+	_taco_borders[slot].visible = burnt and texture == null
+	var color: Color = BURNT_COLOR if burnt else TACO_COLOR
+	(_tacos[slot] as ColorRect).color = Color.TRANSPARENT if texture != null else color
 
 
 func _free_slot() -> int:
@@ -316,6 +361,8 @@ func _hide_all() -> void:
 	_stop_celebration()
 	for slot: int in _tacos.size():
 		_free_taco(slot)
+	_kill(_loss_tween)
+	_loss_label.hide()
 	_banner.modulate.a = 1.0
 	_root.hide()
 
@@ -337,7 +384,7 @@ func _show_count(caught: int, total: int) -> void:
 
 
 func _format_multiplier(value: float) -> String:
-	return "×" + String.num(value, 2)
+	return "×" + NumberFormat.plain(value, 2)
 
 
 # --- Construcción ---
@@ -359,7 +406,7 @@ func _build_ui() -> void:
 	_banner.alignment = BoxContainer.ALIGNMENT_CENTER
 	_banner.add_theme_constant_override(&"separation", 1)
 	_root.add_child(_banner)
-	_banner.position = Vector2(200.0, 52.0)
+	_banner.position = BANNER_POSITION
 	_banner.custom_minimum_size = Vector2(240.0, 0.0)
 	_title_label = _make_label(true, TITLE_COLOR, _banner)
 	_multiplier_label = _make_label(true, Color.WHITE, _banner)
@@ -380,12 +427,10 @@ func _build_ui() -> void:
 	_recount_back.hide()
 
 	for slot: int in POOL_SIZE:
-		var taco: Control = _make_taco()
-		taco.gui_input.connect(_on_taco_input.bind(slot))
-		_root.add_child(taco)
-		_tacos.append(taco)
-		_taco_index.append(-1)
-		_taco_tweens.append(null)
+		_add_taco(slot)
+	_loss_label = _make_label(true, LOSS_COLOR, _root)
+	_loss_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loss_label.hide()
 
 
 func _make_label(large: bool, color: Color, parent: Control) -> Label:
@@ -421,20 +466,28 @@ func _make_fill(back: ColorRect, height: float) -> ColorRect:
 	return fill
 
 
-func _make_taco() -> Control:
-	var taco: Control
-	if mini_taco_texture != null:
-		var picture := TextureRect.new()
-		picture.texture = mini_taco_texture
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		taco = picture
-	else:
-		var placeholder := ColorRect.new()
-		placeholder.color = TACO_COLOR
-		taco = placeholder
+func _add_taco(slot: int) -> void:
+	var taco := ColorRect.new()
 	taco.size = TACO_SIZE
-	taco.custom_minimum_size = TACO_SIZE
 	taco.pivot_offset = TACO_SIZE / 2.0
 	taco.mouse_filter = Control.MOUSE_FILTER_STOP
+	var picture := TextureRect.new()
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	taco.add_child(picture)
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var border := ReferenceRect.new()
+	border.editor_only = false
+	border.border_color = BURNT_BORDER_COLOR
+	border.border_width = 1.0
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	taco.add_child(border)
+	border.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	taco.gui_input.connect(_on_taco_input.bind(slot))
 	taco.hide()
-	return taco
+	_root.add_child(taco)
+	_tacos.append(taco)
+	_taco_pictures.append(picture)
+	_taco_borders.append(border)
+	_taco_index.append(-1)
+	_taco_tweens.append(null)

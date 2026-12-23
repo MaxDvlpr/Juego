@@ -27,8 +27,6 @@ func _ready() -> void:
 
 
 func _on_game_tick(delta: float) -> void:
-	if not DayCycle.is_production_active():
-		return
 	if tacos_per_second > 0.0:
 		Wallet.add_tacos(tacos_per_second * delta, Wallet.SOURCE_PRODUCTION)
 

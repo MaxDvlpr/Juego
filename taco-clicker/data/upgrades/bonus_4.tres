@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="UpgradeData" format=3]
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://rpllmmicvuhf"]
 
-[ext_resource type="Script" path="res://scripts/core/upgrade_data.gd" id="1_data"]
-[ext_resource type="Script" path="res://scripts/core/upgrade_effect.gd" id="2_effect"]
+[ext_resource type="Script" uid="uid://bv53ihr73tq2x" path="res://scripts/core/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://dg2chaq26qkft" path="res://scripts/core/upgrade_effect.gd" id="2_effect"]
 
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("2_effect")
-target = 4
+target = 6
 kind = 1
-value = 0.025
+value = 0.5
 
 [resource]
 script = ExtResource("1_data")

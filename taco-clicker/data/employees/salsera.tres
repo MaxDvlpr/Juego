@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EmployeeData" format=3]
+[gd_resource type="Resource" script_class="EmployeeData" format=3 uid="uid://nudbc43bdia8"]
 
 [ext_resource type="Script" uid="uid://dn2b0hj2iqasx" path="res://scripts/core/employee_data.gd" id="1_emp"]
 

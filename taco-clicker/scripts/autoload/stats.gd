@@ -29,8 +29,6 @@ const TACOS_FROM_CLICKS: StringName = &"tacos_from_clicks"
 const TACOS_FROM_PRODUCTION: StringName = &"tacos_from_production"
 const CLICKS: StringName = &"clicks"
 const DAYS_PLAYED: StringName = &"days_played"
-const DAYS_ACTIVE: StringName = &"days_active"
-const DAYS_IDLE: StringName = &"days_idle"
 const DAYS_EXCELLENT: StringName = &"days_excellent"
 const DAYS_PERFECT: StringName = &"days_perfect"
 const DAYS_REGULAR: StringName = &"days_regular"
@@ -39,7 +37,6 @@ const BEST_DAY_TACOS: StringName = &"best_day_tacos"
 const BEST_DAY_NUMBER: StringName = &"best_day_number"
 const BEST_DAY_CLICK: StringName = &"best_day_click"
 const BEST_DAY_TPS: StringName = &"best_day_tps"
-const MAX_STAR_BONUS: StringName = &"max_star_bonus"
 const MAX_POPULARITY_BONUS: StringName = &"max_popularity_bonus"
 const GAMES_CREATED: StringName = &"games_created"
 const GAMES_DELETED: StringName = &"games_deleted"
@@ -90,10 +87,6 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_CLICKS"},
 	{"key": DAYS_PLAYED, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_DAYS_PLAYED"},
-	{"key": DAYS_ACTIVE, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_DAYS_ACTIVE"},
-	{"key": DAYS_IDLE, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_DAYS_IDLE"},
 	{"key": DAYS_EXCELLENT, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_DAYS_EXCELLENT"},
 	{"key": DAYS_PERFECT, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -110,8 +103,6 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_BEST_DAY_CLICK"},
 	{"key": BEST_DAY_TPS, "group": GROUP_RECORDS, "kind": Kind.VALUE, "format": Format.RATE,
 		"label": "STAT_BEST_DAY_TPS"},
-	{"key": MAX_STAR_BONUS, "group": GROUP_RECORDS, "kind": Kind.MAX, "format": Format.MULTIPLIER,
-		"label": "STAT_MAX_STAR_BONUS"},
 	{"key": MAX_POPULARITY_BONUS, "group": GROUP_RECORDS, "kind": Kind.MAX, "format": Format.MULTIPLIER,
 		"label": "STAT_MAX_POPULARITY_BONUS"},
 	{"key": EMPLOYEE_LEVELS_BOUGHT, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -169,7 +160,6 @@ func _ready() -> void:
 	Employees.hired.connect(_on_employee_hired)
 	Upgrades.purchased.connect(_on_upgrade_purchased)
 	BonusManager.day_report_ready.connect(_on_day_report)
-	BonusManager.stars_changed.connect(_on_bonus_level_changed)
 	BonusManager.popularity_changed.connect(_on_bonus_level_changed)
 	Modifiers.stat_changed.connect(_on_modifier_changed)
 	GameFlow.state_changed.connect(_on_flow_state_changed)
@@ -324,7 +314,7 @@ func _on_upgrade_purchased(id: StringName) -> void:
 
 
 func _on_day_report(report: DayReport) -> void:
-	# Al cargar una partida con el resumen abierto, BonusManager lo vuelve a emitir: no se cuenta dos veces.
+	# Un mismo día nunca se cuenta dos veces.
 	if report.day <= game_stats.last_report_day:
 		return
 	game_stats.last_report_day = report.day
@@ -344,9 +334,6 @@ func _on_day_report(report: DayReport) -> void:
 func _count_report(store: StatsStore, report: DayReport, tps: float, click_value: float) -> Array[StringName]:
 	var touched: Array[StringName] = [DAYS_PLAYED]
 	store.add(DAYS_PLAYED, 1.0)
-	var mode_key: StringName = DAYS_ACTIVE if report.mode == DayCycle.Mode.ACTIVE else DAYS_IDLE
-	store.add(mode_key, 1.0)
-	touched.append(mode_key)
 	var result_key: StringName = &""
 	if report.result == BonusManager.DayResult.EXCELLENT:
 		result_key = DAYS_EXCELLENT
@@ -374,16 +361,12 @@ func _on_bonus_level_changed(_level: int) -> void:
 
 
 func _on_modifier_changed(stat: StringName) -> void:
-	if stat == Modifiers.STAR_STEP or stat == Modifiers.POPULARITY_STEP:
+	if stat == Modifiers.POPULARITY_STEP:
 		_update_bonus_records()
 
 
-## Cada bono por separado: 1 + nivel x escalón (el escalón puede mejorarse).
 func _update_bonus_records() -> void:
-	var star_step: float = Modifiers.get_value(Modifiers.STAR_STEP, BonusManager.BASE_STAR_STEP)
-	var popularity_step: float = Modifiers.get_value(Modifiers.POPULARITY_STEP, BonusManager.BASE_POPULARITY_STEP)
-	record_max(MAX_STAR_BONUS, 1.0 + BonusManager.stars * star_step)
-	record_max(MAX_POPULARITY_BONUS, 1.0 + BonusManager.popularity * popularity_step)
+	record_max(MAX_POPULARITY_BONUS, BonusManager.get_current_multiplier())
 
 
 # --- Globales: archivo propio ---

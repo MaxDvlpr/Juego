@@ -87,3 +87,9 @@ static func duration(seconds: float) -> String:
 static func date(unix_time: int) -> String:
 	var bias_minutes: int = int(Time.get_time_zone_from_system()["bias"])
 	return Time.get_datetime_string_from_unix_time(unix_time + bias_minutes * 60, true).substr(0, 16)
+
+
+## Número corto sin ceros sobrantes: 2.0 -> "2", 2.50 -> "2.5" (multiplicadores y efectos).
+static func plain(value: float, decimals: int = 2) -> String:
+	var text: String = String.num(value, decimals)
+	return text.rstrip("0").rstrip(".") if "." in text else text

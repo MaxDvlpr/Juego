@@ -9,7 +9,7 @@ enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS, WATCH_TUTO
 ## Partidas (22), Ajustes (24) y el diálogo de confirmación (30).
 const TITLE_WINDOWS_Z: int = 21
 ## Pasos de la lección del Rush, en orden. Cada uno es un consejo con su zona enmarcada.
-const RUSH_LESSON: Array[StringName] = [&"rush_intro", &"rush_result", &"rush_popularity"]
+const RUSH_LESSON: Array[StringName] = [&"rush_intro", &"rush_burnt", &"rush_result", &"rush_popularity"]
 
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
@@ -60,7 +60,6 @@ func _ready() -> void:
 	GameFlow.state_changed.connect(_on_flow_state_changed)
 	Wallet.tacos_changed.connect(_on_tacos_changed)
 	DayCycle.day_time_changed.connect(_on_day_time_changed)
-	DayCycle.state_changed.connect(_update_bonus_panel)
 	DayCycle.day_started.connect(_update_bonus_panel)
 	SaveManager.game_loaded.connect(_update_bonus_panel)
 	Tips.closed.connect(_on_tip_closed)
@@ -151,7 +150,6 @@ func _tutorial_targets() -> Dictionary:
 		&"shop_title_bar": _shop_panel.get_node("%TitleBar"),
 		&"shop_close": _shop_panel.get_node("%CloseButton"),
 		&"day_bar": $DayBar,
-		&"sign": $SignButton,
 	}
 
 
@@ -161,7 +159,6 @@ func _tutorial_reveals() -> Dictionary:
 		&"shop_button": _shop_button,
 		&"tps": $CurrencyCounter/Content/TpsLabel,
 		&"day_bar": $DayBar,
-		&"sign": $SignButton,
 		&"stats_button": _stats_button,
 	}
 
@@ -283,7 +280,8 @@ func _place_windows(on_title: bool) -> void:
 ## Avisa la primera vez que se puede pagar una mejora en una partida que aún no tiene
 ## ninguna. Deja de mirar en cuanto el consejo sale o se compra la primera mejora.
 func _on_tacos_changed(_amount: float) -> void:
-	if _upgrade_tip_done or not GameFlow.is_playing():
+	# Durante el Rush no se interrumpe: el consejo sale al terminar.
+	if _upgrade_tip_done or not GameFlow.is_playing() or Rush.is_running():
 		return
 	if Upgrades.get_owned_count() > 0:
 		_upgrade_tip_done = true
@@ -296,7 +294,7 @@ func _on_tacos_changed(_amount: float) -> void:
 
 # --- Lección del Rush ---
 
-## A las 13:55 del primer día con Rush, el juego se congela y explica lo que viene.
+## Poco antes del primer Rush, el juego se congela y explica lo que viene.
 func _on_day_time_changed(_progress: float) -> void:
 	if _lesson_queue.is_empty() and GameFlow.is_playing() and Rush.is_intro_due():
 		Rush.intro_seen = true
@@ -326,11 +324,9 @@ func _on_tip_closed(_id: StringName) -> void:
 		_show_next_lesson_step.call_deferred()
 
 
-## El panel de bonos aparece con la lección del Rush o al terminar el primer día
-## (si se jugó en Descanso). Antes, no hay nada que mostrar en él.
+## El panel de popularidad aparece con la lección del Rush (o desde el día 2).
 func _update_bonus_panel(_value: Variant = null) -> void:
-	$BonusPanel.visible = Rush.intro_seen or DayCycle.day_number > 1 \
-			or DayCycle.state == DayCycle.State.SUMMARY
+	$BonusPanel.visible = Rush.intro_seen or DayCycle.day_number > 1
 
 
 # --- Integridad ---

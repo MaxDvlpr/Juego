@@ -20,13 +20,13 @@ const HELP: String = """DebugTools activo (Shift+H: ayuda completa):
   1 / 2 / 3  velocidad del juego x1 / x5 / x20 (el día NO se acelera)
   4          adelantar el día 60 s
   9          terminar el día ahora
-  Y          saltar a las 13:59 (justo antes del Rush)
+  Y          saltar a justo antes del Rush de hoy
   H          simular un tirón de 3 s (prueba de la protección de fotograma)
   5          primer empleado a nivel 25
   6 / 7      +1,000 / +1,000,000 tacos
   8          simular 150 clics
   C / T      activar/desactivar clic x2 / producción x2
-  E / R      activar/desactivar escalón de estrellas / popularidad +0.1
+  R          activar/desactivar escalón de popularidad +0.1
   G          guardar ahora
   L / B      cargar / borrar el hueco 1
   M          alternar autoguardado y solo manual
@@ -39,7 +39,7 @@ const SHIFT_HELP: String = """Shift + tecla (funcionan siempre, también en paus
   B FPS en segundo plano | K pantalla encendida | F mostrar FPS
   R restablecer ajustes | I imprimir ajustes
   S imprimir estadísticas | Z borrar estadísticas globales
-  N forzar el consejo del letrero | P rendimiento | J idioma de prueba (fuentes)
+  N forzar el consejo de la mejora | P rendimiento | J idioma de prueba (fuentes)
   T / Y / U reloj de prueba: -1 h / +1 h / hora real (olvida las horas futuras) | H esta ayuda"""
 
 ## Nombre con el que las teclas registran sus modificadores.
@@ -117,11 +117,10 @@ func _key_I() -> void:
 
 
 func _print_state() -> void:
-	print("Flujo %s | Día %d %s | modo %s (empezó %s) | estado %s | estrellas %d | popularidad %d | bono x%s | total x%s | clic %s | tps %s | tacos %s" % [
+	print("Flujo %s | Día %d %s | estado %s | popularidad %d | bono x%s | total x%s | clic %s | tps %s | tacos %s" % [
 		GameFlow.State.keys()[GameFlow.state],
 		DayCycle.day_number, DayCycle.get_clock_text(),
-		DayCycle.Mode.keys()[DayCycle.mode], DayCycle.Mode.keys()[DayCycle.day_start_mode],
-		DayCycle.State.keys()[DayCycle.state], BonusManager.stars, BonusManager.popularity,
+		DayCycle.State.keys()[DayCycle.state], BonusManager.popularity,
 		snappedf(BonusManager.get_current_multiplier(), 0.01),
 		snappedf(Employees.get_global_multiplier(), 0.01),
 		Wallet.get_tacos_per_click(), NumberFormat.rate(Employees.tacos_per_second),
@@ -189,10 +188,6 @@ func _key_C() -> void:
 
 func _key_T() -> void:
 	_toggle_modifier("producción x2", Modifiers.TPS, true, 2.0)
-
-
-func _key_E() -> void:
-	_toggle_modifier("escalón de estrellas +0.1", Modifiers.STAR_STEP, false, 0.1)
 
 
 func _key_R() -> void:
@@ -329,10 +324,9 @@ func _shift_Z() -> void:
 	print("Estadísticas globales borradas")
 
 
-## Muestra el consejo del letrero aunque esté oculto (para probarlo).
+## Muestra el consejo de la primera mejora aunque esté oculto (para probarlo).
 func _shift_N() -> void:
-	var shown: bool = Tips.show_tip(&"sign_change", null,
-			{"kind": tr("TIP_BONUS_POPULARITY"), "bonus": "x1.4"}, true)
+	var shown: bool = Tips.show_tip(&"upgrade_ready", null, {}, true)
 	print("Consejo mostrado: %s" % shown)
 
 
@@ -410,6 +404,9 @@ func _make_employee(employee_id: StringName, requires: StringName = &"") -> Empl
 # --- Autopruebas por sistema ---
 
 func _test_number_format() -> void:
+	_expect("plain(2.0)", NumberFormat.plain(2.0), "2")
+	_expect("plain(1.25)", NumberFormat.plain(1.25), "1.25")
+	_expect("plain(10.0)", NumberFormat.plain(10.0), "10")
 	_expect("compact(0)", NumberFormat.compact(0.0), "0")
 	_expect("compact(890010)", NumberFormat.compact(890010.0), "890,010")
 	_expect("compact(999999.99)", NumberFormat.compact(999999.99), "999,999")
@@ -550,9 +547,8 @@ func _test_save() -> void:
 	DayCycle.load_data({"state": 77, "day_time": 99999.0, "day_number": -4})
 	_expect("guardado: hora del día recortada", DayCycle.day_time, DayCycle.DAY_DURATION)
 	_expect("guardado: el día mínimo es 1", DayCycle.day_number, 1)
-	BonusManager.load_data({"stars": 99, "popularity": -2})
-	_expect("guardado: estrellas recortadas", BonusManager.stars, BonusManager.MAX_LEVEL)
-	_expect("guardado: popularidad recortada", BonusManager.popularity, 0)
+	BonusManager.load_data({"popularity": 99})
+	_expect("guardado: popularidad recortada", BonusManager.popularity, BonusManager.MAX_LEVEL)
 	SaveManager.apply_systems(snapshot)
 
 	# Ciclo completo con el hueco de pruebas, sin tocar la partida real
@@ -763,12 +759,10 @@ func _test_stats() -> void:
 
 	# Contar días terminados (función interna de Stats)
 	var counted := StatsStore.new()
-	Stats._count_report(counted, _make_report(5, DayCycle.Mode.ACTIVE, 1000.0, BonusManager.DayResult.EXCELLENT), 12.5, 3.0)
-	Stats._count_report(counted, _make_report(6, DayCycle.Mode.ACTIVE, 500.0, BonusManager.DayResult.REGULAR), 1.0, 1.0)
-	Stats._count_report(counted, _make_report(7, DayCycle.Mode.IDLE, 2000.0), 20.0, 4.0)
+	Stats._count_report(counted, _make_report(5, 1000.0, BonusManager.DayResult.EXCELLENT), 12.5, 3.0)
+	Stats._count_report(counted, _make_report(6, 500.0, BonusManager.DayResult.REGULAR), 1.0, 1.0)
+	Stats._count_report(counted, _make_report(7, 2000.0), 20.0, 4.0)
 	_expect("stats: días jugados", counted.get_value(Stats.DAYS_PLAYED), 3.0)
-	_expect("stats: días en modo activo", counted.get_value(Stats.DAYS_ACTIVE), 2.0)
-	_expect("stats: días en modo idle", counted.get_value(Stats.DAYS_IDLE), 1.0)
 	_expect("stats: jornadas excelentes", counted.get_value(Stats.DAYS_EXCELLENT), 1.0)
 	_expect("stats: jornadas normales", counted.get_value(Stats.DAYS_REGULAR), 1.0)
 	_expect("stats: jornadas malas", counted.get_value(Stats.DAYS_BAD), 0.0)
@@ -786,7 +780,7 @@ func _test_stats() -> void:
 	_expect("stats: tiempo total no es negativo", Stats.get_value(Stats.TOTAL_SECONDS) >= 0.0, true)
 
 	# Formato de los valores
-	_expect("stats: formato de bono", Stats.format_value(Stats.MAX_STAR_BONUS, 1.5), "1.5x")
+	_expect("stats: formato de bono", Stats.format_value(Stats.MAX_POPULARITY_BONUS, 1.5), "1.5x")
 	_expect("stats: lo no logrado se ve como guion", Stats.format_value(Stats.BEST_DAY_NUMBER, 0.0), "-")
 	_expect("stats: formato de duración", Stats.format_value(Stats.PLAYED_SECONDS, 12000.0), "3 h 20 min")
 	_expect("stats: formato de conteo", Stats.format_value(Stats.CLICKS, 1234.0), NumberFormat.compact(1234.0))
@@ -817,11 +811,10 @@ func _test_stats() -> void:
 
 
 ## Reporte de día de prueba para _test_stats.
-## Sin `result`, la jornada queda sin evaluar (como un día en descanso).
-func _make_report(day: int, mode: int, tacos: float, result: int = DayReport.NO_RESULT) -> DayReport:
+## Sin `result`, la jornada queda sin evaluar (como un día sin Rush).
+func _make_report(day: int, tacos: float, result: int = DayReport.NO_RESULT) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
-	report.mode = mode
 	report.tacos = tacos
 	report.result = result
 	return report
@@ -870,11 +863,11 @@ func _test_tips() -> void:
 	var previous: Dictionary = {}
 	for tip: Dictionary in Tips.TIPS:
 		previous[tip["id"]] = Tips.is_hidden(tip["id"])
-	Tips.set_hidden(&"sign_change", true)
-	_expect("consejos: se oculta", Tips.is_hidden(&"sign_change"), true)
-	_expect("consejos: oculto no se muestra", Tips.show_tip(&"sign_change"), false)
+	Tips.set_hidden(&"upgrade_ready", true)
+	_expect("consejos: se oculta", Tips.is_hidden(&"upgrade_ready"), true)
+	_expect("consejos: oculto no se muestra", Tips.show_tip(&"upgrade_ready"), false)
 	Tips.reset_hidden()
-	_expect("consejos: restablecer los vuelve a mostrar", Tips.is_hidden(&"sign_change"), false)
+	_expect("consejos: restablecer los vuelve a mostrar", Tips.is_hidden(&"upgrade_ready"), false)
 	for id: StringName in previous:
 		Tips.set_hidden(id, previous[id])
 
@@ -1027,25 +1020,26 @@ func _test_progress_stats() -> void:
 			_fail("estadísticas: falta la traducción de %s" % key)
 
 
-func _test_bonus_panel() -> void:
-	_expect("bonos: el nivel 0 da x1", BonusManager.multiplier_for_level(0), 1.0)
-	var projected: int = BonusManager.get_projected_level()
-	if projected < 0 or projected > BonusManager.MAX_LEVEL:
-		_fail("bonos: la predicción (%d) está fuera de 0..%d" % [projected, BonusManager.MAX_LEVEL])
-	_expect("bonos: el nivel vigente da el multiplicador actual",
-			BonusManager.multiplier_for_level(BonusManager.get_level()), BonusManager.get_current_multiplier())
-	if Rush.INTRO_HOUR >= Rush.START_HOUR:
-		_fail("rush: la lección debe aparecer antes del Rush")
-	if Tips.validate_tips().size() > 0:
-		_fail("consejos: %s" % ", ".join(Tips.validate_tips()))
+func _test_popularity() -> void:
+	_expect("popularidad: el nivel 0 da x1", BonusManager.multiplier_for_level(0), 1.0)
+	var before: int = BonusManager.popularity
+	BonusManager.popularity = 2
+	_expect("popularidad: un Rush excelente sube un nivel", BonusManager.level_after_rush(1.0), 3)
+	_expect("popularidad: uno regular la mantiene", BonusManager.level_after_rush(0.5), 2)
+	_expect("popularidad: uno malo baja un nivel", BonusManager.level_after_rush(0.0), 1)
+	BonusManager.popularity = 0
+	_expect("popularidad: no baja de 0", BonusManager.level_after_rush(0.0), 0)
+	BonusManager.popularity = BonusManager.MAX_LEVEL
+	_expect("popularidad: no pasa del máximo", BonusManager.level_after_rush(1.0), BonusManager.MAX_LEVEL)
+	BonusManager.popularity = before
 
 
 func _key_Y() -> void:
 	var span: float = DayCycle.CLOSE_HOUR - DayCycle.OPEN_HOUR
-	var target: float = (Rush.START_HOUR - DayCycle.OPEN_HOUR) / span * DayCycle.DAY_DURATION - 1.0
+	var target: float = (Rush.get_start_hour() - DayCycle.OPEN_HOUR) / span * DayCycle.DAY_DURATION - 1.0
 	if DayCycle.day_time < target:
 		GameClock.day_tick.emit(target - DayCycle.day_time)
-	print("Rush: 13:59. Solo empieza si el día empezó y sigue con el letrero en Abierto.")
+	print("Justo antes del Rush de hoy (%s)" % DayCycle.get_clock_text())
 
 
 func _test_rush() -> void:
@@ -1071,6 +1065,11 @@ func _test_rush() -> void:
 		_expect("rush: fuera del Rush no hay premio", Rush.is_bonus_time(), false)
 	if not Rush.is_running():
 		_expect("rush: fuera del Rush no se atrapa nada", Rush.catch_taco(0), false)
+	_expect("rush: con 50 tacos salen 5 quemados", Rush.burnt_amount(50, Rush.BURNT_COUNT_RATIO), 5)
+	_expect("rush: siempre hay al menos un quemado", Rush.burnt_amount(3, Rush.BURNT_COUNT_RATIO), 1)
+	for _i: int in 50:
+		if Rush.BIG_TACO_ZONE.has_point(Rush._pick_position(true)):
+			_fail("rush: un taco quemado no debe salir sobre el taco grande")
 	var corner: Vector2 = (Rush.SCREEN_SIZE - Rush.AREA_SIZE) / 2.0
 	_expect("rush: la zona está centrada", corner, Vector2(160.0, 90.0))
 
@@ -1144,22 +1143,6 @@ func _print_clock() -> void:
 
 
 func _test_offline() -> void:
-	var day: float = DayCycle.DAY_DURATION
-	# Dentro del mismo día: producción con el bono actual (3 estrellas, escalón 0.1 = x1.3).
-	var short: Dictionary = Offline.simulate_idle(100.0, 1.0, 0.0, 3, true, true, 0.1)
-	_expect("offline: 100 s con x1.3", short["tacos"], 130.0)
-	_expect("offline: dentro del día no pasan días", short["days"], 0)
-	_expect("offline: la hora avanza", short["day_time"], 100.0)
-	# Dos días y 100 s con 3 estrellas: x1.3, x1.4 y el resto a x1.5 (5 estrellas).
-	var long: Dictionary = Offline.simulate_idle(day * 2.0 + 100.0, 1.0, 0.0, 3, true, true, 0.1)
-	_expect("offline: tacos por tramos", long["tacos"], day * 1.3 + day * 1.4 + 100.0 * 1.5)
-	_expect("offline: pasaron 2 días", long["days"], 2)
-	_expect("offline: llega a 5 estrellas", long["stars"], 5)
-	# Si el día empezó en Abierto, al terminarlo las estrellas empiezan de cero.
-	var switched: Dictionary = Offline.simulate_idle(day + 10.0, 1.0, 0.0, 4, false, true, 0.1)
-	_expect("offline: día empezado en Abierto reinicia estrellas", switched["stars"], 0)
-	# Mucho tiempo: con 5 estrellas el resto se calcula de golpe.
-	var years: Dictionary = Offline.simulate_idle(day * 1000.0, 1.0, 0.0, 5, true, true, 0.1)
-	_expect("offline: mil días", years["days"], 1000)
-	_expect("offline: mil días al x1.5", years["tacos"], day * 1000.0 * 1.5)
+	_expect("offline: 100 s a 2 tacos/s", Offline.tacos_for(100.0, 2.0, 1.0), 200.0)
+	_expect("offline: la popularidad no cuenta", Offline.tacos_for(100.0, 3.0, 1.5), 200.0)
 	_expect("offline: menos de 1 minuto no cuenta", Offline.MIN_SECONDS, 60)

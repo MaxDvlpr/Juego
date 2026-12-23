@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://he7lglke8cok"]
 
-[ext_resource type="Script" path="res://scripts/ui/rush_layer.gd" id="1_rush"]
+[ext_resource type="Script" uid="uid://c1cxw67t8wn7o" path="res://scripts/ui/rush_layer.gd" id="1_rush"]
 
-[node name="RushLayer" type="CanvasLayer"]
+[node name="RushLayer" type="CanvasLayer" unique_id=46787900]
 layer = 5
 script = ExtResource("1_rush")
