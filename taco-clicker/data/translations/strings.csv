@@ -12,10 +12,10 @@ UPGRADE_EFFECT_MULTIPLY,{target} ×{value},{target} ×{value}
 UPGRADE_EFFECT_ADD,{target} +{value},{target} +{value}
 UPGRADE_TARGET_CLICK,Clic,Click
 UPGRADE_TARGET_PRODUCTION,Producción,Production
-UPGRADE_TARGET_POPULARITY,Popularidad,Popularity
+UPGRADE_TARGET_RUSH_STEP,Bono por mini taco,Bonus per mini taco
 UPGRADE_TARGET_RUSH_TACOS,Mini tacos,Mini tacos
 UPGRADE_TARGET_RUSH_LIFETIME,Duración de mini tacos (s),Mini taco time (s)
-UPGRADE_TARGET_RUSH_BONUS,Premio del Rush,Rush bonus
+UPGRADE_TARGET_RUSH_BONUS,Extra del Rush (s),Rush extra (s)
 UPGRADE_REQUIRES_STAT,Req. {stat}: {amount},Req. {stat}: {amount}
 UPGRADE_REQUIRES_ALL,Req. todos Nv {level},Req. all Lv {level}
 UPGRADE_CLICK_1_NAME,Más ingredientes,More ingredients
@@ -39,11 +39,11 @@ UPGRADE_TEAM_4_DESC,Un equipo bien comido rinde más: producción ×{value}.,A w
 UPGRADE_TEAM_5_NAME,Equipo legendario,Legendary crew
 UPGRADE_TEAM_5_DESC,La mejor taquería de la ciudad: producción ×{value}.,The best taco crew in town: production ×{value}.
 UPGRADE_BONUS_1_NAME,Letrero luminoso,Neon sign
-UPGRADE_BONUS_1_DESC,Más gente conoce tu taquería: popularidad +{value} por nivel.,More people know your taquería: popularity +{value} per level.
+UPGRADE_BONUS_1_DESC,Más gente llega al Rush: cada mini taco suma +{value} más al multiplicador.,More people join the Rush: each mini taco adds +{value} more to the multiplier.
 UPGRADE_BONUS_2_NAME,Mesas en la banqueta,Sidewalk tables
 UPGRADE_BONUS_2_DESC,Caben más clientes: +{value} mini tacos en cada Rush.,Room for more customers: +{value} mini tacos in every Rush.
 UPGRADE_BONUS_3_NAME,Música en vivo,Live music
-UPGRADE_BONUS_3_DESC,El ambiente atrae clientes: popularidad +{value} por nivel.,The vibe draws a crowd: popularity +{value} per level.
+UPGRADE_BONUS_3_DESC,El ambiente atrae clientes: cada mini taco suma +{value} más al multiplicador.,The vibe draws a crowd: each mini taco adds +{value} more to the multiplier.
 UPGRADE_BONUS_4_NAME,Reseñas de estrellas,Star reviews
 UPGRADE_BONUS_4_DESC,Los clientes esperan con gusto: los mini tacos duran +{value} s en pantalla.,Customers gladly wait: mini tacos stay +{value} s on screen.
 UPGRADE_GLOBAL_1_NAME,Taquería famosa,Famous taquería
@@ -51,7 +51,7 @@ UPGRADE_GLOBAL_1_DESC,Todos hablan de tus tacos: clic y producción ×{value}.,E
 UPGRADE_GLOBAL_2_NAME,Franquicia,Franchise
 UPGRADE_GLOBAL_2_DESC,Abres sucursales por toda la ciudad: clic y producción ×{value}.,You open branches all over town: click and production ×{value}.
 UPGRADE_RUSH_1_NAME,Clientes Rush,Rush customers
-UPGRADE_RUSH_1_DESC,Más clientes en la hora pico: el premio del Rush dura +{value} s.,More customers at rush hour: the Rush bonus lasts +{value} s.
+UPGRADE_RUSH_1_DESC,Con un Rush excelente el multiplicador dura +{value} s más.,After an excellent Rush the multiplier lasts +{value} s longer.
 UPGRADE_TORTILLERA_1_NAME,Tortillas a mano,Handmade tortillas
 UPGRADE_TORTILLERA_2_NAME,Comal doble,Double griddle
 UPGRADE_TORTILLERA_3_NAME,Prensa de hierro,Iron press
@@ -91,11 +91,9 @@ EMPLOYEE_TORTILLERA_NAME,Tortillera,Tortilla maker
 TPS_LABEL,{rate} tacos/s,{rate} tacos/s
 DAY_LABEL,Día {day},Day {day}
 RUSH_TITLE,¡RUSH!,RUSH!
-RUSH_EXCELLENT,¡Jornada excelente!,Excellent shift!
-RUSH_PERFECT,¡¡Jornada perfecta!!,PERFECT SHIFT!!
-SUMMARY_RESULT_EXCELLENT,Jornada excelente,Excellent shift
-SUMMARY_RESULT_REGULAR,Jornada regular,Average shift
-SUMMARY_RESULT_BAD,Jornada mala,Bad shift
+RUSH_EXCELLENT,¡Rush excelente!,Excellent Rush!
+RUSH_PERFECT,¡¡Rush perfecto!!,PERFECT RUSH!!
+RUSH_OVER,Fin del Rush,Rush over
 SUMMARY_TOAST,Día {day} completado: +{amount} tacos,Day {day} complete: +{amount} tacos
 OFFLINE_TITLE,Mientras no estabas,While you were away
 OFFLINE_TIME,Estuviste fuera: {time},You were away: {time}
@@ -169,7 +167,8 @@ STATS_SCOPE_GAME,Partida,This game
 STATS_SCOPE_GLOBAL,Global,All games
 STATS_GROUP_TIME,Tiempo,Time
 STATS_GROUP_TACOS,Tacos,Tacos
-STATS_GROUP_DAYS,Jornadas,Days
+STATS_GROUP_DAYS,Días,Days
+STATS_GROUP_RUSH,Rush,Rush
 STATS_GROUP_RECORDS,Récords,Records
 STATS_GROUP_GAMES,Partidas,Games
 STAT_CREATED,Partida creada,Game created
@@ -181,15 +180,18 @@ STAT_TACOS_FROM_CLICKS,Por clics,From clicks
 STAT_TACOS_FROM_PRODUCTION,Por producción,From production
 STAT_CLICKS,Clics,Clicks
 STAT_DAYS_PLAYED,Días jugados,Days played
-STAT_DAYS_EXCELLENT,Jornadas excelentes,Excellent shifts
-STAT_DAYS_PERFECT,Jornadas perfectas,Perfect shifts
-STAT_DAYS_REGULAR,Jornadas normales,Average shifts
-STAT_DAYS_BAD,Jornadas malas,Bad shifts
+STAT_RUSH_PERFECT,Perfectos,Perfect
+STAT_RUSH_EXCELLENT,Excelentes,Excellent
+STAT_RUSH_REGULAR,Normales,Average
+STAT_RUSH_BAD,Malos,Bad
+HINT_RUSH_PERFECT,Atrapaste todos los mini tacos. El multiplicador se duplica al final.,You caught every mini taco. The multiplier doubles at the end.
+HINT_RUSH_EXCELLENT,Atrapaste al menos dos tercios. El multiplicador dura unos segundos más. Incluye los perfectos.,You caught at least two thirds. The multiplier lasts a few extra seconds. Includes perfect ones.
+HINT_RUSH_REGULAR,Atrapaste entre uno y dos tercios de los mini tacos.,You caught between one and two thirds of the mini tacos.
+HINT_RUSH_BAD,Atrapaste menos de un tercio. Si no participas el Rush no cuenta.,You caught less than a third. If you do not take part the Rush does not count.
 STAT_BEST_DAY_TACOS,Mejor día (tacos),Best day (tacos)
 STAT_BEST_DAY_NUMBER,Mejor día (número),Best day (number)
 STAT_BEST_DAY_CLICK,Tacos por clic ese día,Tacos per click that day
 STAT_BEST_DAY_TPS,Tacos/s ese día,Tacos/s that day
-STAT_MAX_POPULARITY_BONUS,Bono máx. de popularidad,Max popularity bonus
 STAT_GAMES_CREATED,Partidas creadas,Games created
 STAT_GAMES_DELETED,Partidas borradas,Games deleted
 STAT_APP_LAUNCHES,Veces abierto,Times launched
@@ -198,7 +200,6 @@ STAT_UPGRADES_BOUGHT,Mejoras compradas,Upgrades bought
 STAT_UPGRADES_CLICK,De clic,Click
 STAT_UPGRADES_TEAM,De equipo,Team
 STAT_UPGRADES_EMPLOYEE,De empleados,Employee
-STAT_UPGRADES_BONUS,De bonos,Bonus
 STAT_UPGRADES_GLOBAL,Globales,Global
 STAT_UPGRADES_RUSH,Del Rush,Rush
 STATS_GROUP_PROGRESS,Progreso,Progress
@@ -220,12 +221,8 @@ TUT_DAY_BAR,Cada día dura 8 minutos y el siguiente empieza solo. El sol baja mi
 TUT_READY,¡Todo listo! Vamos a abrir la taquería.,All set! Let's open the taqueria.
 TIP_OK,Entendido,Got it
 TIP_DONT_SHOW,No volver a mostrar,Don't show again
-BONUS_TITLE_POPULARITY,Popularidad,Popularity
-BONUS_FORECAST,Tras el Rush {bonus} {arrow},After Rush {bonus} {arrow}
 TIP_UPGRADE_READY,¡Ya puedes comprar una mejora! Abre la tienda y mira la pestaña Mejoras: multiplican tu clic y tu producción.,You can buy an upgrade! Open the shop and check the Upgrades tab: upgrades multiply your clicks and production.
 TIP_RUSH_INTRO,¡Se acerca el Rush! Cada tarde llega la hora pico y aparecen mini tacos en el centro. Tócalos antes de que se vayan: cada uno sube tu multiplicador mientras dure el Rush.,The Rush is coming! Every afternoon rush hour hits and mini tacos pop up in the middle. Tap them before they leave: each one raises your multiplier while the Rush lasts.
 TIP_RUSH_BURNT,¡Cuidado con los tacos quemados! Son oscuros y si los tocas pierdes varios de los que ya atrapaste. Déjalos pasar.,Watch out for burnt tacos! They are dark and touching one makes you lose several you already caught. Let them go.
-TIP_RUSH_RESULT,Los mini tacos que atrapes deciden tu jornada: menos de un tercio es mala y hasta dos tercios es regular. Más que eso es una jornada excelente con unos segundos de premio... y quién sabe qué más.,The mini tacos you catch decide your shift: under a third is bad and up to two thirds is average. More than that is an excellent shift with a few bonus seconds... and who knows what else.
-TIP_RUSH_POPULARITY,Esta es tu popularidad y multiplica tu producción. Un Rush excelente la sube un nivel. Uno regular la mantiene. Uno malo la baja un nivel.,This is your popularity and it boosts your production. An excellent Rush raises it one level. An average one keeps it. A bad one lowers it one level.
 TIP_INTEGRITY_WARNING,Detectamos un cambio en el reloj o en los archivos de esta partida. Puedes seguir jugando normalmente pero sus estadísticas no contarán en las clasificaciones ni en los clanes.,We detected a change in the clock or in this game's files. You can keep playing normally but its stats will not count in leaderboards or clans.
 SETTINGS_RESET_TIPS,Restablecer consejos,Reset tips

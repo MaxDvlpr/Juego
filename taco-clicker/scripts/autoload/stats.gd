@@ -29,15 +29,14 @@ const TACOS_FROM_CLICKS: StringName = &"tacos_from_clicks"
 const TACOS_FROM_PRODUCTION: StringName = &"tacos_from_production"
 const CLICKS: StringName = &"clicks"
 const DAYS_PLAYED: StringName = &"days_played"
-const DAYS_EXCELLENT: StringName = &"days_excellent"
-const DAYS_PERFECT: StringName = &"days_perfect"
-const DAYS_REGULAR: StringName = &"days_regular"
-const DAYS_BAD: StringName = &"days_bad"
+const RUSH_EXCELLENT: StringName = &"days_excellent"
+const RUSH_PERFECT: StringName = &"days_perfect"
+const RUSH_REGULAR: StringName = &"days_regular"
+const RUSH_BAD: StringName = &"days_bad"
 const BEST_DAY_TACOS: StringName = &"best_day_tacos"
 const BEST_DAY_NUMBER: StringName = &"best_day_number"
 const BEST_DAY_CLICK: StringName = &"best_day_click"
 const BEST_DAY_TPS: StringName = &"best_day_tps"
-const MAX_POPULARITY_BONUS: StringName = &"max_popularity_bonus"
 const GAMES_CREATED: StringName = &"games_created"
 const GAMES_DELETED: StringName = &"games_deleted"
 const APP_LAUNCHES: StringName = &"app_launches"
@@ -45,7 +44,6 @@ const UPGRADES_BOUGHT: StringName = &"upgrades_bought"
 const UPGRADES_CLICK: StringName = &"upgrades_click"
 const UPGRADES_TEAM: StringName = &"upgrades_team"
 const UPGRADES_EMPLOYEE: StringName = &"upgrades_employee"
-const UPGRADES_BONUS: StringName = &"upgrades_bonus"
 const UPGRADES_GLOBAL: StringName = &"upgrades_global"
 const UPGRADES_RUSH: StringName = &"upgrades_rush"
 const EMPLOYEE_LEVELS_BOUGHT: StringName = &"employee_levels_bought"
@@ -54,6 +52,7 @@ const EMPLOYEE_LEVELS_BOUGHT: StringName = &"employee_levels_bought"
 const GROUP_TIME: StringName = &"time"
 const GROUP_TACOS: StringName = &"tacos"
 const GROUP_DAYS: StringName = &"days"
+const GROUP_RUSH: StringName = &"rush"
 const GROUP_RECORDS: StringName = &"records"
 const GROUP_GAMES: StringName = &"games"
 const GROUP_PROGRESS: StringName = &"progress"
@@ -63,12 +62,12 @@ const UPGRADE_FAMILY_STATS: Dictionary = {
 	UpgradeData.Family.CLICK: UPGRADES_CLICK,
 	UpgradeData.Family.TEAM: UPGRADES_TEAM,
 	UpgradeData.Family.EMPLOYEE: UPGRADES_EMPLOYEE,
-	UpgradeData.Family.BONUS: UPGRADES_BONUS,
 	UpgradeData.Family.GLOBAL: UPGRADES_GLOBAL,
 	UpgradeData.Family.RUSH: UPGRADES_RUSH,
 }
 
 ## "continuous": cambia cada fotograma (no emite `changed`).
+## "hint": explicación breve que sale al dejar el ratón sobre la fila.
 ## "global_only": solo existe en las globales. "label_global": etiqueta distinta en las globales.
 const STATS: Array[Dictionary] = [
 	{"key": CREATED_AT, "group": GROUP_TIME, "kind": Kind.VALUE, "format": Format.DATE,
@@ -87,14 +86,14 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_CLICKS"},
 	{"key": DAYS_PLAYED, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_DAYS_PLAYED"},
-	{"key": DAYS_EXCELLENT, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_DAYS_EXCELLENT"},
-	{"key": DAYS_PERFECT, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_DAYS_PERFECT"},
-	{"key": DAYS_REGULAR, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_DAYS_REGULAR"},
-	{"key": DAYS_BAD, "group": GROUP_DAYS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_DAYS_BAD"},
+	{"key": RUSH_PERFECT, "group": GROUP_RUSH, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_RUSH_PERFECT", "hint": "HINT_RUSH_PERFECT"},
+	{"key": RUSH_EXCELLENT, "group": GROUP_RUSH, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_RUSH_EXCELLENT", "hint": "HINT_RUSH_EXCELLENT"},
+	{"key": RUSH_REGULAR, "group": GROUP_RUSH, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_RUSH_REGULAR", "hint": "HINT_RUSH_REGULAR"},
+	{"key": RUSH_BAD, "group": GROUP_RUSH, "kind": Kind.COUNT, "format": Format.WHOLE,
+		"label": "STAT_RUSH_BAD", "hint": "HINT_RUSH_BAD"},
 	{"key": BEST_DAY_TACOS, "group": GROUP_RECORDS, "kind": Kind.MAX, "format": Format.COMPACT,
 		"label": "STAT_BEST_DAY_TACOS"},
 	{"key": BEST_DAY_NUMBER, "group": GROUP_RECORDS, "kind": Kind.VALUE, "format": Format.WHOLE,
@@ -103,8 +102,6 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_BEST_DAY_CLICK"},
 	{"key": BEST_DAY_TPS, "group": GROUP_RECORDS, "kind": Kind.VALUE, "format": Format.RATE,
 		"label": "STAT_BEST_DAY_TPS"},
-	{"key": MAX_POPULARITY_BONUS, "group": GROUP_RECORDS, "kind": Kind.MAX, "format": Format.MULTIPLIER,
-		"label": "STAT_MAX_POPULARITY_BONUS"},
 	{"key": EMPLOYEE_LEVELS_BOUGHT, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_EMPLOYEE_LEVELS_BOUGHT"},
 	{"key": UPGRADES_BOUGHT, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -115,8 +112,6 @@ const STATS: Array[Dictionary] = [
 		"label": "STAT_UPGRADES_TEAM"},
 	{"key": UPGRADES_EMPLOYEE, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_UPGRADES_EMPLOYEE"},
-	{"key": UPGRADES_BONUS, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
-		"label": "STAT_UPGRADES_BONUS"},
 	{"key": UPGRADES_GLOBAL, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
 		"label": "STAT_UPGRADES_GLOBAL"},
 	{"key": UPGRADES_RUSH, "group": GROUP_PROGRESS, "kind": Kind.COUNT, "format": Format.WHOLE,
@@ -151,7 +146,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	SaveManager.register_section(&"stats", self)
-	SaveManager.game_loaded.connect(_on_game_loaded)
 	SaveManager.saved.connect(_on_slot_saved)
 	SaveManager.game_created.connect(_on_game_created)
 	SaveManager.game_deleted.connect(_on_game_deleted)
@@ -159,13 +153,11 @@ func _ready() -> void:
 	Wallet.clicked.connect(_on_clicked)
 	Employees.hired.connect(_on_employee_hired)
 	Upgrades.purchased.connect(_on_upgrade_purchased)
-	BonusManager.day_report_ready.connect(_on_day_report)
-	BonusManager.popularity_changed.connect(_on_bonus_level_changed)
-	Modifiers.stat_changed.connect(_on_modifier_changed)
+	DayLog.day_report_ready.connect(_on_day_report)
+	Rush.finished.connect(_on_rush_finished)
 	GameFlow.state_changed.connect(_on_flow_state_changed)
 	_load_global()
 	_ensure_created(game_stats)
-	_update_bonus_records()
 
 
 func _process(delta: float) -> void:
@@ -283,10 +275,6 @@ func load_data(data: Dictionary) -> void:
 	_ensure_created(game_stats)
 
 
-func _on_game_loaded() -> void:
-	_update_bonus_records()
-
-
 # --- Quién alimenta los contadores ---
 
 func _on_tacos_earned(amount: float, source: StringName) -> void:
@@ -334,20 +322,6 @@ func _on_day_report(report: DayReport) -> void:
 func _count_report(store: StatsStore, report: DayReport, tps: float, click_value: float) -> Array[StringName]:
 	var touched: Array[StringName] = [DAYS_PLAYED]
 	store.add(DAYS_PLAYED, 1.0)
-	var result_key: StringName = &""
-	if report.result == BonusManager.DayResult.EXCELLENT:
-		result_key = DAYS_EXCELLENT
-	elif report.result == BonusManager.DayResult.REGULAR:
-		result_key = DAYS_REGULAR
-	elif report.result == BonusManager.DayResult.BAD:
-		result_key = DAYS_BAD
-	if result_key != &"":
-		store.add(result_key, 1.0)
-		touched.append(result_key)
-	# Una jornada perfecta también es excelente: se cuenta en las dos.
-	if report.rush_perfect:
-		store.add(DAYS_PERFECT, 1.0)
-		touched.append(DAYS_PERFECT)
 	if store.record_max(BEST_DAY_TACOS, report.tacos):
 		store.set_value(BEST_DAY_NUMBER, float(report.day))
 		store.set_value(BEST_DAY_CLICK, click_value)
@@ -356,17 +330,19 @@ func _count_report(store: StatsStore, report: DayReport, tps: float, click_value
 	return touched
 
 
-func _on_bonus_level_changed(_level: int) -> void:
-	_update_bonus_records()
-
-
-func _on_modifier_changed(stat: StringName) -> void:
-	if stat == Modifiers.POPULARITY_STEP:
-		_update_bonus_records()
-
-
-func _update_bonus_records() -> void:
-	record_max(MAX_POPULARITY_BONUS, BonusManager.get_current_multiplier())
+## Cuenta cómo salió el Rush. Si nadie participó, no cuenta.
+func _on_rush_finished(_caught: int, _total: int) -> void:
+	match Rush.get_result():
+		Rush.Result.PERFECT:
+			# Un Rush perfecto también es excelente: se cuenta en los dos.
+			add_amount(RUSH_PERFECT, 1.0)
+			add_amount(RUSH_EXCELLENT, 1.0)
+		Rush.Result.EXCELLENT:
+			add_amount(RUSH_EXCELLENT, 1.0)
+		Rush.Result.REGULAR:
+			add_amount(RUSH_REGULAR, 1.0)
+		Rush.Result.BAD:
+			add_amount(RUSH_BAD, 1.0)
 
 
 # --- Globales: archivo propio ---

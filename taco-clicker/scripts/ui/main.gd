@@ -9,7 +9,7 @@ enum Question { EXIT_TO_TITLE, EXIT_APP, DELETE_SLOT, RESET_SETTINGS, WATCH_TUTO
 ## Partidas (22), Ajustes (24) y el diálogo de confirmación (30).
 const TITLE_WINDOWS_Z: int = 21
 ## Pasos de la lección del Rush, en orden. Cada uno es un consejo con su zona enmarcada.
-const RUSH_LESSON: Array[StringName] = [&"rush_intro", &"rush_burnt", &"rush_result", &"rush_popularity"]
+const RUSH_LESSON: Array[StringName] = [&"rush_intro", &"rush_burnt"]
 
 @onready var _shop_panel: Control = %ShopPanel
 @onready var _shop_button: Button = %ShopButton
@@ -60,12 +60,9 @@ func _ready() -> void:
 	GameFlow.state_changed.connect(_on_flow_state_changed)
 	Wallet.tacos_changed.connect(_on_tacos_changed)
 	DayCycle.day_time_changed.connect(_on_day_time_changed)
-	DayCycle.day_started.connect(_update_bonus_panel)
-	SaveManager.game_loaded.connect(_update_bonus_panel)
 	Tips.closed.connect(_on_tip_closed)
 	TrustedTime.warning_needed.connect(_on_integrity_warning_needed)
 	Offline.report_ready.connect(_on_offline_report_ready)
-	_update_bonus_panel()
 	_on_flow_state_changed(GameFlow.state)
 	_check_first_launch()
 
@@ -298,7 +295,6 @@ func _on_tacos_changed(_amount: float) -> void:
 func _on_day_time_changed(_progress: float) -> void:
 	if _lesson_queue.is_empty() and GameFlow.is_playing() and Rush.is_intro_due():
 		Rush.intro_seen = true
-		_update_bonus_panel()
 		_lesson_queue = RUSH_LESSON.duplicate()
 		_show_next_lesson_step()
 
@@ -311,22 +307,12 @@ func _show_next_lesson_step() -> void:
 
 
 func _lesson_target(id: StringName) -> Control:
-	match id:
-		&"rush_intro":
-			return $DayBar
-		&"rush_popularity":
-			return $BonusPanel
-	return null
+	return $DayBar if id == &"rush_intro" else null
 
 
 func _on_tip_closed(_id: StringName) -> void:
 	if not _lesson_queue.is_empty():
 		_show_next_lesson_step.call_deferred()
-
-
-## El panel de popularidad aparece con la lección del Rush (o desde el día 2).
-func _update_bonus_panel(_value: Variant = null) -> void:
-	$BonusPanel.visible = Rush.intro_seen or DayCycle.day_number > 1
 
 
 # --- Integridad ---

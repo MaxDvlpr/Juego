@@ -8,7 +8,7 @@ extends Resource
 ## Familia, para las estadísticas. No cambia cómo funciona la mejora. TEAM = todos los
 ## empleados a la vez; EMPLOYEE = un empleado concreto.
 ## Las nuevas se añaden siempre al final (los .tres guardan el número).
-enum Family { CLICK, TEAM, BONUS, GLOBAL, RUSH, EMPLOYEE }
+enum Family { CLICK = 0, TEAM = 1, GLOBAL = 3, RUSH = 4, EMPLOYEE = 5 }
 
 @export var id: StringName = &""
 @export var name_key: String = ""
@@ -33,7 +33,7 @@ enum Family { CLICK, TEAM, BONUS, GLOBAL, RUSH, EMPLOYEE }
 ## Tacos ganados en la partida que hacen falta (0 = sin requisito).
 @export var requires_tacos_earned: float = 0.0
 ## Estadística de la partida que debe llegar a cierto valor (vacío = sin requisito).
-## Por ejemplo days_excellent = 1: después de la primera jornada excelente.
+## Por ejemplo days_excellent = 1: después del primer Rush excelente.
 @export var requires_stat: StringName = &""
 @export var requires_stat_amount: float = 0.0
 

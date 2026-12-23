@@ -6,10 +6,10 @@ extends CanvasLayer
 ## nunca los tape. Solo escucha a Rush; no cuenta nada.
 ## Los tacos quemados se ven oscuros: tocarlos sacude el cartel y muestra lo que quitaron.
 ##
-## Con jornada excelente llega el premio: un recuento (una barra que se llena desde los dos
-## lados hacia el centro mientras el contador sube) con "¡Jornada excelente!" saltando y
-## balanceándose. Si al terminar el recuento se atraparon todos, salta "¡¡Jornada perfecta!!"
-## con colores y el multiplicador doble. El cartel se desvanece justo cuando acaba el premio
+## Con un Rush excelente llega el extra: un recuento (una barra que se llena desde los dos
+## lados hacia el centro mientras el contador sube) con "¡Rush excelente!" saltando y
+## balanceándose. Si al terminar el recuento se atraparon todos, salta "¡¡Rush perfecto!!"
+## con colores y el multiplicador doble. El cartel se desvanece justo cuando acaba el extra
 ## (cuando el multiplicador deja de aplicar).
 ## Con efectos visuales reducidos no hay tinte, saltos, balanceo ni colores (el recuento sí).
 
@@ -38,8 +38,6 @@ const RECOUNT_HEIGHT: float = 5.0
 ## Segundos que se ve el resultado al terminar, y cuántos de ellos son el desvanecido.
 const RESULT_SECONDS: float = 2.5
 const FADE_SECONDS: float = 0.6
-## Texto de cada resultado, en el orden de BonusManager.DayResult (los mismos del resumen).
-const RESULT_KEYS: Array[String] = ["SUMMARY_RESULT_BAD", "SUMMARY_RESULT_REGULAR", "SUMMARY_RESULT_EXCELLENT"]
 
 var _tacos: Array[Control] = []
 ## Índice del Rush que muestra cada mini taco (-1 = libre).
@@ -167,7 +165,7 @@ func _on_burnt_touched(index: int, lost: int, caught: int, multiplier: float) ->
 			_shake_tween.tween_property(_banner, "position:x", BANNER_POSITION.x + offset, 0.04)
 
 
-## Premio por jornada excelente: se van los mini tacos, el cartel salta y empieza el recuento.
+## Extra por Rush excelente: se van los mini tacos, el cartel salta y empieza el recuento.
 func _on_bonus_time_started(seconds: float) -> void:
 	for slot: int in _tacos.size():
 		_free_taco(slot)
@@ -183,7 +181,7 @@ func _on_bonus_time_started(seconds: float) -> void:
 	_result_tween.tween_property(_banner, "modulate:a", 0.0, FADE_SECONDS)
 
 
-## Jornada perfecta: la barra se completa, destella y el cartel se pone eufórico.
+## Rush perfecto: la barra se completa, destella y el cartel se pone eufórico.
 func _on_perfect_started(multiplier: float) -> void:
 	_title_label.text = tr("RUSH_PERFECT")
 	_multiplier_label.text = _format_multiplier(multiplier)
@@ -203,15 +201,14 @@ func _on_finished(caught: int, total: int) -> void:
 		_free_taco(slot)
 	_multiplier_label.hide()
 	_timer_back.hide()
-	var result: int = BonusManager.result_for_ratio(Rush.get_ratio())
-	if result == BonusManager.DayResult.EXCELLENT and total > 0:
-		# Con premio, el cartel ya se desvaneció al acabarlo: no queda nada en pantalla.
+	if not Rush.participated or Rush.get_result() >= Rush.Result.EXCELLENT:
+		# Nadie jugó, o el cartel ya se desvaneció al acabar el extra: no queda nada que ver.
 		_hide_all()
 		return
 	_stop_celebration()
-	_title_label.text = tr(RESULT_KEYS[result]) if total > 0 else tr("RUSH_TITLE")
+	_title_label.text = tr("RUSH_OVER")
 	_show_count(caught, total)
-	# Sin premio: el resultado se ve un momento y se desvanece.
+	# El recuento se ve un momento y se desvanece.
 	_kill(_result_tween)
 	_result_tween = create_tween()
 	_result_tween.tween_interval(RESULT_SECONDS - FADE_SECONDS)

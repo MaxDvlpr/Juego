@@ -156,7 +156,7 @@ func remove_effects(data: UpgradeData) -> void:
 	Modifiers.remove_source(source_for(data.id))
 
 
-## Texto del efecto generado desde los datos, por ejemplo "Clic ×2" o "Popularidad +0.05".
+## Texto del efecto generado desde los datos, por ejemplo "Clic ×2" o "Mini tacos +5".
 func describe(data: UpgradeData) -> String:
 	var parts: PackedStringArray = []
 	for effect: UpgradeEffect in data.effects:
@@ -186,8 +186,8 @@ func _stat_for(effect: UpgradeEffect) -> StringName:
 			return Modifiers.TPS
 		UpgradeEffect.Target.EMPLOYEE:
 			return Modifiers.employee_tps_stat(effect.employee_id)
-		UpgradeEffect.Target.POPULARITY_STEP:
-			return Modifiers.POPULARITY_STEP
+		UpgradeEffect.Target.RUSH_STEP:
+			return Modifiers.RUSH_STEP
 		UpgradeEffect.Target.RUSH_TACOS:
 			return Modifiers.RUSH_TACOS
 		UpgradeEffect.Target.RUSH_LIFETIME:
@@ -204,8 +204,8 @@ func _target_name(effect: UpgradeEffect) -> String:
 		UpgradeEffect.Target.EMPLOYEE:
 			var employee: EmployeeData = Employees.get_data(effect.employee_id)
 			return tr(employee.name_key) if employee != null else "???"
-		UpgradeEffect.Target.POPULARITY_STEP:
-			return tr("UPGRADE_TARGET_POPULARITY")
+		UpgradeEffect.Target.RUSH_STEP:
+			return tr("UPGRADE_TARGET_RUSH_STEP")
 		UpgradeEffect.Target.RUSH_TACOS:
 			return tr("UPGRADE_TARGET_RUSH_TACOS")
 		UpgradeEffect.Target.RUSH_LIFETIME:

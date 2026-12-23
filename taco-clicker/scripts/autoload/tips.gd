@@ -15,9 +15,7 @@ const FILE_VERSION: int = 1
 const TIPS: Array[Dictionary] = [
 	{"id": &"upgrade_ready", "text": "TIP_UPGRADE_READY"},
 	{"id": &"rush_intro", "text": "TIP_RUSH_INTRO", "lesson": true},
-	{"id": &"rush_result", "text": "TIP_RUSH_RESULT", "lesson": true},
 	{"id": &"rush_burnt", "text": "TIP_RUSH_BURNT", "lesson": true},
-	{"id": &"rush_popularity", "text": "TIP_RUSH_POPULARITY", "lesson": true},
 	{"id": &"integrity_warning", "text": "TIP_INTEGRITY_WARNING", "lesson": true},
 ]
 const DIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.5)

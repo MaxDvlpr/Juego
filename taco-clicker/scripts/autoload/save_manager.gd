@@ -3,7 +3,7 @@ extends Node
 ## registra con register_section() y aporta save_data() / load_data(data) (y, si quiere,
 ## save_summary() para la ficha del hueco). Cargar y empezar de cero son lo mismo:
 ## load_data({}) deja un sistema en sus valores por defecto.
-## Los datos se cargan en el orden de registro (el de Autoloads): BonusManager va después
+## Los datos se cargan en el orden de registro (el de Autoloads): DayLog va después
 ## de Wallet y DayCycle porque se sanea contra ellos.
 ## Todo archivo que escribe va firmado (FileSignature); al cargar una partida, TrustedTime
 ## sabe si su firma era válida. La hora de guardado sale de TrustedTime.

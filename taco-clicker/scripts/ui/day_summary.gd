@@ -1,6 +1,6 @@
 extends Control
 ## Aviso breve al terminar cada día: qué día fue y cuántos tacos se ganaron. No detiene
-## nada. Solo muestra el informe que emite BonusManager.
+## nada. Solo muestra el informe que emite DayLog.
 
 const TOAST_SECONDS: float = 3.0
 const TOAST_FADE_SECONDS: float = 0.5
@@ -12,7 +12,7 @@ var _toast_tween: Tween
 
 func _ready() -> void:
 	_toast.hide()
-	BonusManager.day_report_ready.connect(_on_report_ready)
+	DayLog.day_report_ready.connect(_on_report_ready)
 
 
 func _on_report_ready(report: DayReport) -> void:

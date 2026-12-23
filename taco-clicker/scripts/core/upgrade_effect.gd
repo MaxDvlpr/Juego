@@ -5,7 +5,7 @@ extends Resource
 
 ## A qué afecta. EMPLOYEE usa además employee_id. Los nuevos se añaden siempre al final:
 ## los .tres guardan el número de cada opción.
-enum Target { CLICK, PRODUCTION, EMPLOYEE, POPULARITY_STEP, RUSH_TACOS, RUSH_BONUS_SECONDS, RUSH_LIFETIME }
+enum Target { CLICK, PRODUCTION, EMPLOYEE, RUSH_STEP, RUSH_TACOS, RUSH_BONUS_SECONDS, RUSH_LIFETIME }
 enum Kind { MULTIPLY, ADD }
 
 @export var target: Target = Target.CLICK

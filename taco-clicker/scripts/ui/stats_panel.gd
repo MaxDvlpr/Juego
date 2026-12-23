@@ -67,6 +67,7 @@ func set_game_scope_available(available: bool) -> void:
 	if not available:
 		set_scope(Stats.Scope.GLOBAL)
 
+
 # --- Para las autopruebas ---
 
 func get_row_count() -> int:
@@ -95,6 +96,8 @@ func _build_rows() -> void:
 			_list.add_child(box)
 			_groups[group] = {"box": box, "header": header}
 		var row := HBoxContainer.new()
+		if entry.has("hint"):
+			row.mouse_filter = Control.MOUSE_FILTER_STOP
 		var label := Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var value := Label.new()
@@ -120,6 +123,8 @@ func _refresh_texts() -> void:
 		(row["row"] as Control).visible = shown
 		var label_key: String = entry.get("label_global", entry["label"]) if global else entry["label"]
 		(row["label"] as Label).text = tr(label_key)
+		if entry.has("hint"):
+			(row["row"] as Control).tooltip_text = tr(entry["hint"])
 		if shown:
 			groups_with_rows[entry["group"]] = true
 	for group: StringName in _groups:

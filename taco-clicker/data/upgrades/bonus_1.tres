@@ -7,13 +7,13 @@
 script = ExtResource("2_effect")
 target = 3
 kind = 1
-value = 0.05
+value = 0.02
 
 [resource]
 script = ExtResource("1_data")
 id = &"bonus_1"
 name_key = "UPGRADE_BONUS_1_NAME"
 desc_key = "UPGRADE_BONUS_1_DESC"
-family = 2
+family = 4
 cost = 10000.0
 effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])

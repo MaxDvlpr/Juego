@@ -26,7 +26,6 @@ const HELP: String = """DebugTools activo (Shift+H: ayuda completa):
   6 / 7      +1,000 / +1,000,000 tacos
   8          simular 150 clics
   C / T      activar/desactivar clic x2 / producción x2
-  R          activar/desactivar escalón de popularidad +0.1
   G          guardar ahora
   L / B      cargar / borrar el hueco 1
   M          alternar autoguardado y solo manual
@@ -117,11 +116,10 @@ func _key_I() -> void:
 
 
 func _print_state() -> void:
-	print("Flujo %s | Día %d %s | estado %s | popularidad %d | bono x%s | total x%s | clic %s | tps %s | tacos %s" % [
+	print("Flujo %s | Día %d %s | estado %s | total x%s | clic %s | tps %s | tacos %s" % [
 		GameFlow.State.keys()[GameFlow.state],
 		DayCycle.day_number, DayCycle.get_clock_text(),
-		DayCycle.State.keys()[DayCycle.state], BonusManager.popularity,
-		snappedf(BonusManager.get_current_multiplier(), 0.01),
+		DayCycle.State.keys()[DayCycle.state],
 		snappedf(Employees.get_global_multiplier(), 0.01),
 		Wallet.get_tacos_per_click(), NumberFormat.rate(Employees.tacos_per_second),
 		NumberFormat.short(Wallet.tacos)])
@@ -188,10 +186,6 @@ func _key_C() -> void:
 
 func _key_T() -> void:
 	_toggle_modifier("producción x2", Modifiers.TPS, true, 2.0)
-
-
-func _key_R() -> void:
-	_toggle_modifier("escalón de popularidad +0.1", Modifiers.POPULARITY_STEP, false, 0.1)
 
 
 func _toggle_modifier(label: String, stat: StringName, is_mult: bool, value: float) -> void:
@@ -547,8 +541,6 @@ func _test_save() -> void:
 	DayCycle.load_data({"state": 77, "day_time": 99999.0, "day_number": -4})
 	_expect("guardado: hora del día recortada", DayCycle.day_time, DayCycle.DAY_DURATION)
 	_expect("guardado: el día mínimo es 1", DayCycle.day_number, 1)
-	BonusManager.load_data({"popularity": 99})
-	_expect("guardado: popularidad recortada", BonusManager.popularity, BonusManager.MAX_LEVEL)
 	SaveManager.apply_systems(snapshot)
 
 	# Ciclo completo con el hueco de pruebas, sin tocar la partida real
@@ -759,13 +751,10 @@ func _test_stats() -> void:
 
 	# Contar días terminados (función interna de Stats)
 	var counted := StatsStore.new()
-	Stats._count_report(counted, _make_report(5, 1000.0, BonusManager.DayResult.EXCELLENT), 12.5, 3.0)
-	Stats._count_report(counted, _make_report(6, 500.0, BonusManager.DayResult.REGULAR), 1.0, 1.0)
+	Stats._count_report(counted, _make_report(5, 1000.0), 12.5, 3.0)
+	Stats._count_report(counted, _make_report(6, 500.0), 1.0, 1.0)
 	Stats._count_report(counted, _make_report(7, 2000.0), 20.0, 4.0)
 	_expect("stats: días jugados", counted.get_value(Stats.DAYS_PLAYED), 3.0)
-	_expect("stats: jornadas excelentes", counted.get_value(Stats.DAYS_EXCELLENT), 1.0)
-	_expect("stats: jornadas normales", counted.get_value(Stats.DAYS_REGULAR), 1.0)
-	_expect("stats: jornadas malas", counted.get_value(Stats.DAYS_BAD), 0.0)
 	_expect("stats: mejor día en tacos", counted.get_value(Stats.BEST_DAY_TACOS), 2000.0)
 	_expect("stats: mejor día, número", counted.get_value(Stats.BEST_DAY_NUMBER), 7.0)
 	_expect("stats: mejor día, tacos por clic", counted.get_value(Stats.BEST_DAY_CLICK), 4.0)
@@ -780,7 +769,6 @@ func _test_stats() -> void:
 	_expect("stats: tiempo total no es negativo", Stats.get_value(Stats.TOTAL_SECONDS) >= 0.0, true)
 
 	# Formato de los valores
-	_expect("stats: formato de bono", Stats.format_value(Stats.MAX_POPULARITY_BONUS, 1.5), "1.5x")
 	_expect("stats: lo no logrado se ve como guion", Stats.format_value(Stats.BEST_DAY_NUMBER, 0.0), "-")
 	_expect("stats: formato de duración", Stats.format_value(Stats.PLAYED_SECONDS, 12000.0), "3 h 20 min")
 	_expect("stats: formato de conteo", Stats.format_value(Stats.CLICKS, 1234.0), NumberFormat.compact(1234.0))
@@ -811,12 +799,10 @@ func _test_stats() -> void:
 
 
 ## Reporte de día de prueba para _test_stats.
-## Sin `result`, la jornada queda sin evaluar (como un día sin Rush).
-func _make_report(day: int, tacos: float, result: int = DayReport.NO_RESULT) -> DayReport:
+func _make_report(day: int, tacos: float) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
 	report.tacos = tacos
-	report.result = result
 	return report
 
 
@@ -1020,20 +1006,6 @@ func _test_progress_stats() -> void:
 			_fail("estadísticas: falta la traducción de %s" % key)
 
 
-func _test_popularity() -> void:
-	_expect("popularidad: el nivel 0 da x1", BonusManager.multiplier_for_level(0), 1.0)
-	var before: int = BonusManager.popularity
-	BonusManager.popularity = 2
-	_expect("popularidad: un Rush excelente sube un nivel", BonusManager.level_after_rush(1.0), 3)
-	_expect("popularidad: uno regular la mantiene", BonusManager.level_after_rush(0.5), 2)
-	_expect("popularidad: uno malo baja un nivel", BonusManager.level_after_rush(0.0), 1)
-	BonusManager.popularity = 0
-	_expect("popularidad: no baja de 0", BonusManager.level_after_rush(0.0), 0)
-	BonusManager.popularity = BonusManager.MAX_LEVEL
-	_expect("popularidad: no pasa del máximo", BonusManager.level_after_rush(1.0), BonusManager.MAX_LEVEL)
-	BonusManager.popularity = before
-
-
 func _key_Y() -> void:
 	var span: float = DayCycle.CLOSE_HOUR - DayCycle.OPEN_HOUR
 	var target: float = (Rush.get_start_hour() - DayCycle.OPEN_HOUR) / span * DayCycle.DAY_DURATION - 1.0
@@ -1043,12 +1015,12 @@ func _key_Y() -> void:
 
 
 func _test_rush() -> void:
-	_expect("rush: 0 % es jornada mala", BonusManager.result_for_ratio(0.0), BonusManager.DayResult.BAD)
-	_expect("rush: 32 % es jornada mala", BonusManager.result_for_ratio(0.32), BonusManager.DayResult.BAD)
-	_expect("rush: 33 % es jornada regular", BonusManager.result_for_ratio(0.33), BonusManager.DayResult.REGULAR)
-	_expect("rush: 65 % es jornada regular", BonusManager.result_for_ratio(0.65), BonusManager.DayResult.REGULAR)
-	_expect("rush: 66 % es jornada excelente", BonusManager.result_for_ratio(0.66), BonusManager.DayResult.EXCELLENT)
-	_expect("rush: 100 % es jornada excelente", BonusManager.result_for_ratio(1.0), BonusManager.DayResult.EXCELLENT)
+	_expect("rush: 0 % es malo", Rush.result_for_ratio(0.0), Rush.Result.BAD)
+	_expect("rush: 32 % es malo", Rush.result_for_ratio(0.32), Rush.Result.BAD)
+	_expect("rush: 33 % es normal", Rush.result_for_ratio(0.33), Rush.Result.REGULAR)
+	_expect("rush: 65 % es normal", Rush.result_for_ratio(0.65), Rush.Result.REGULAR)
+	_expect("rush: 66 % es excelente", Rush.result_for_ratio(0.66), Rush.Result.EXCELLENT)
+	_expect("rush: 100 % es excelente", Rush.result_for_ratio(1.0), Rush.Result.EXCELLENT)
 	_expect("rush: 40 s reales son una hora del juego", Rush._seconds_to_hours(40.0), 1.0)
 	_expect("rush: la curva empieza en 0", Rush._decay_curve(0.0), 0.0)
 	_expect("rush: la curva termina en 1", Rush._decay_curve(1.0), 1.0)
@@ -1058,9 +1030,9 @@ func _test_rush() -> void:
 	_expect("rush: el premio base dura 5 s", Rush.BASE_BONUS_SECONDS, 5.0)
 	if Rush.get_bonus_seconds() < Rush.BASE_BONUS_SECONDS:
 		_fail("rush: el premio no puede durar menos que la base")
-	_expect("rush: la jornada perfecta duplica el bono", Rush.PERFECT_MULTIPLIER, 2.0)
-	if Stats.DAYS_PERFECT not in Stats._entries:
-		_fail("rush: falta la estadística de jornadas perfectas")
+	_expect("rush: el Rush perfecto duplica el bono", Rush.PERFECT_MULTIPLIER, 2.0)
+	if Stats.RUSH_PERFECT not in Stats._entries:
+		_fail("rush: falta la estadística de Rush perfectos")
 	if not Rush.is_running():
 		_expect("rush: fuera del Rush no hay premio", Rush.is_bonus_time(), false)
 	if not Rush.is_running():
@@ -1143,6 +1115,4 @@ func _print_clock() -> void:
 
 
 func _test_offline() -> void:
-	_expect("offline: 100 s a 2 tacos/s", Offline.tacos_for(100.0, 2.0, 1.0), 200.0)
-	_expect("offline: la popularidad no cuenta", Offline.tacos_for(100.0, 3.0, 1.5), 200.0)
 	_expect("offline: menos de 1 minuto no cuenta", Offline.MIN_SECONDS, 60)
