@@ -18,6 +18,8 @@ UPGRADE_TARGET_RUSH_LIFETIME,Duración de mini tacos (s),Mini taco time (s)
 UPGRADE_TARGET_RUSH_BONUS,Extra del Rush (s),Rush extra (s)
 UPGRADE_REQUIRES_STAT,Req. {stat}: {amount},Req. {stat}: {amount}
 UPGRADE_REQUIRES_ALL,Req. todos Nv {level},Req. all Lv {level}
+UPGRADE_CLICK_0_NAME,Tortilla doble,Double tortilla
+UPGRADE_CLICK_0_DESC,Sirve los tacos con doble tortilla e incrementa su valor ×{value}.,Serves your tacos on a double tortilla and boosts their value ×{value}.
 UPGRADE_CLICK_1_NAME,Más ingredientes,More ingredients
 UPGRADE_CLICK_1_DESC,Agrega jitomate a los tacos e incrementa su valor ×{value}.,Adds tomato to your tacos and boosts their value ×{value}.
 UPGRADE_CLICK_2_NAME,Más ingredientes!,More ingredients!
@@ -28,6 +30,12 @@ UPGRADE_CLICK_4_NAME,Más ingredientes!!!,More ingredients!!!
 UPGRADE_CLICK_4_DESC,Agrega cebolla y cilantro a los tacos e incrementa su valor ×{value}.,Adds onion and cilantro to your tacos and boosts their value ×{value}.
 UPGRADE_CLICK_5_NAME,Más ingredientes!!!!,More ingredients!!!!
 UPGRADE_CLICK_5_DESC,Agrega salsa de la casa a los tacos e incrementa su valor ×{value}.,Adds house salsa to your tacos and boosts their value ×{value}.
+UPGRADE_CLICK_6_NAME,Más ingredientes!!!!!,More ingredients!!!!!
+UPGRADE_CLICK_6_DESC,Agrega nopales a los tacos e incrementa su valor ×{value}.,Adds cactus to your tacos and boosts their value ×{value}.
+UPGRADE_CLICK_7_NAME,Más ingredientes!!!!!!,More ingredients!!!!!!
+UPGRADE_CLICK_7_DESC,Agrega queso asado a los tacos e incrementa su valor ×{value}.,Adds grilled cheese to your tacos and boosts their value ×{value}.
+UPGRADE_CLICK_8_NAME,Más ingredientes!!!!!!!,More ingredients!!!!!!!
+UPGRADE_CLICK_8_DESC,Agrega piña a los tacos e incrementa su valor ×{value}.,Adds pineapple to your tacos and boosts their value ×{value}.
 UPGRADE_TEAM_1_NAME,Uniformes nuevos,New uniforms
 UPGRADE_TEAM_1_DESC,Todo el equipo trabaja mejor: producción ×{value}.,The whole crew works better: production ×{value}.
 UPGRADE_TEAM_2_NAME,Capacitación,Staff training

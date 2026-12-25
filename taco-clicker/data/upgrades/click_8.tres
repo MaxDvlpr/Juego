@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3 uid="uid://c8pinatacock8"]
+
+[ext_resource type="Script" uid="uid://bv53ihr73tq2x" path="res://scripts/core/upgrade_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://dg2chaq26qkft" path="res://scripts/core/upgrade_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("2_effect")
+value = 50.0
+
+[resource]
+script = ExtResource("1_data")
+id = &"click_8"
+name_key = "UPGRADE_CLICK_8_NAME"
+desc_key = "UPGRADE_CLICK_8_DESC"
+cost = 5000000000.0
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])
+requires_upgrade_id = &"click_7"

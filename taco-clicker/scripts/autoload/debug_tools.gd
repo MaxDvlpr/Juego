@@ -38,6 +38,7 @@ const SHIFT_HELP: String = """Shift + tecla (funcionan siempre, también en paus
   B FPS en segundo plano | K pantalla encendida | F mostrar FPS
   R restablecer ajustes | I imprimir ajustes
   S imprimir estadísticas | Z borrar estadísticas globales
+  E simulador de economía (en qué minuto llega cada cosa)
   N forzar el consejo de la mejora | P rendimiento | J idioma de prueba (fuentes)
   T / Y / U reloj de prueba: -1 h / +1 h / hora real (olvida las horas futuras) | H esta ayuda"""
 
@@ -1060,7 +1061,7 @@ func _test_available_upgrades() -> void:
 	if available.is_empty() and Upgrades.get_owned_count() < Upgrades.get_all().size():
 		_fail("mejoras: la tienda quedó sin mejoras a la vista")
 	# Las primeras del clic y de la tortillera se ven desde el inicio.
-	for id: StringName in [&"click_1", &"tortillera_1"]:
+	for id: StringName in [&"click_0", &"tortillera_1"]:
 		var first: UpgradeData = Upgrades.get_data(id)
 		if first == null or not first.always_visible:
 			_fail("mejoras: %s debería verse siempre" % id)
@@ -1116,3 +1117,27 @@ func _print_clock() -> void:
 
 func _test_offline() -> void:
 	_expect("offline: menos de 1 minuto no cuenta", Offline.MIN_SECONDS, 60)
+
+
+## Shift+E: juega una partida entera por cada tipo de jugador e imprime cuándo llega cada cosa.
+func _shift_E() -> void:
+	for profile: Dictionary in EconomySimulator.PROFILES:
+		var simulator := EconomySimulator.new(Employees.get_all(), Upgrades.get_all())
+		simulator.run(profile)
+		print(simulator.report())
+
+
+func _test_economy_simulator() -> void:
+	var tacos_before: float = Wallet.tacos
+	var tps_before: float = Employees.tacos_per_second
+	var simulator := EconomySimulator.new(Employees.get_all(), Upgrades.get_all())
+	simulator.run(EconomySimulator.PROFILES[0])
+	_expect("simulador: se puede comprar todo", simulator.completed, true)
+	_expect("simulador: incluye todas las mejoras", simulator.owned.size(), Upgrades.get_all().size())
+	_expect("simulador: no toca los tacos reales", Wallet.tacos, tacos_before)
+	_expect("simulador: no toca la producción real", Employees.tacos_per_second, tps_before)
+
+
+func _test_offline_suspended() -> void:
+	var tps: float = Employees.tacos_per_second
+	_expect("offline: sin Rush paga la producción", Offline.get_base_production(), tps if not Rush.is_running() else tps / Rush.get_multiplier())

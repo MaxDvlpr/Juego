@@ -334,7 +334,14 @@ func _show_integrity_warning() -> void:
 # --- Mientras no estabas ---
 
 func _on_offline_report_ready(report: Dictionary) -> void:
-	_offline_report = report
+	# Si había otro sin mostrar, se juntan.
+	_offline_report = {
+		"seconds": _offline_report.get("seconds", 0) + report["seconds"],
+		"tacos": _offline_report.get("tacos", 0.0) + report["tacos"],
+	}
+	# Con el juego en marcha (el equipo se suspendió) sale ya; si no, al volver a jugar.
+	if GameFlow.is_playing():
+		_show_offline_summary.call_deferred()
 
 
 func _show_offline_summary() -> void:
