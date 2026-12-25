@@ -5,13 +5,13 @@
 
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("2_effect")
-value = 2.0
+value = 3.0
 
 [resource]
 script = ExtResource("1_data")
 id = &"click_2"
 name_key = "UPGRADE_CLICK_2_NAME"
 desc_key = "UPGRADE_CLICK_2_DESC"
-cost = 1000.0
+cost = 5000.0
 effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])
 requires_upgrade_id = &"click_1"

@@ -18,6 +18,8 @@ UPGRADE_TARGET_RUSH_LIFETIME,Duración de mini tacos (s),Mini taco time (s)
 UPGRADE_TARGET_RUSH_BONUS,Extra del Rush (s),Rush extra (s)
 UPGRADE_REQUIRES_STAT,Req. {stat}: {amount},Req. {stat}: {amount}
 UPGRADE_REQUIRES_ALL,Req. todos Nv {level},Req. all Lv {level}
+UPGRADE_CLICK_BIG_NAME,Tortilla más grande,Bigger tortilla
+UPGRADE_CLICK_BIG_DESC,Sirve los tacos en una tortilla más grande e incrementa su valor ×{value}.,Serves your tacos on a bigger tortilla and boosts their value ×{value}.
 UPGRADE_CLICK_0_NAME,Tortilla doble,Double tortilla
 UPGRADE_CLICK_0_DESC,Sirve los tacos con doble tortilla e incrementa su valor ×{value}.,Serves your tacos on a double tortilla and boosts their value ×{value}.
 UPGRADE_CLICK_1_NAME,Más ingredientes,More ingredients

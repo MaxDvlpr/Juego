@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("2_effect")
-value = 8.0
+value = 4.0
 
 [resource]
 script = ExtResource("1_data")

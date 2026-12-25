@@ -1061,7 +1061,7 @@ func _test_available_upgrades() -> void:
 	if available.is_empty() and Upgrades.get_owned_count() < Upgrades.get_all().size():
 		_fail("mejoras: la tienda quedó sin mejoras a la vista")
 	# Las primeras del clic y de la tortillera se ven desde el inicio.
-	for id: StringName in [&"click_0", &"tortillera_1"]:
+	for id: StringName in [&"click_big", &"tortillera_1"]:
 		var first: UpgradeData = Upgrades.get_data(id)
 		if first == null or not first.always_visible:
 			_fail("mejoras: %s debería verse siempre" % id)
